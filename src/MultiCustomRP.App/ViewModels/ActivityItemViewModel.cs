@@ -1,0 +1,515 @@
+using System.Collections;
+using System.ComponentModel;
+using System.Globalization;
+using CommunityToolkit.Mvvm.ComponentModel;
+using DiscordRPC;
+using MultiCustomRP.App.Services;
+using MultiCustomRP.Core.Models;
+using MultiCustomRP.Core.Validation;
+
+namespace MultiCustomRP.App.ViewModels;
+
+/// <summary>
+/// Editable view of one activity. Writes directly to its <see cref="ActivitySlot"/>
+/// and exposes localized validation through INotifyDataErrorInfo.
+/// </summary>
+public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorInfo
+{
+    private const string DateFormat = "yyyy-MM-dd HH:mm";
+
+    private readonly MainViewModel _owner;
+    private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
+
+    private bool _isConnected;
+    private bool _isConnecting;
+    private bool _isDragging;
+    private string _customStartText;
+    private string _customEndText;
+    private string _customStartError = "";
+    private string _customEndError = "";
+    private string _timestampText = "";
+    private DateTime _connectedAtUtc;
+    private DateTime _presenceUpdatedAtUtc;
+
+    public ActivityItemViewModel(ActivitySlot slot, MainViewModel owner)
+    {
+        Slot = slot;
+        _owner = owner;
+        _customStartText = FormatDate(slot.CustomTimestamp);
+        _customEndText = FormatDate(slot.CustomTimestampEnd);
+        _connectedAtUtc = owner.StartedAtUtc;
+        _presenceUpdatedAtUtc = owner.StartedAtUtc;
+    }
+
+    public ActivitySlot Slot { get; }
+
+    public event EventHandler<DataErrorsChangedEventArgs>? ErrorsChanged;
+
+    // ------------------------------------------------------------------ editable fields
+
+    public string Label
+    {
+        get => Slot.Label;
+        set { value ??= ""; if (Slot.Label == value) return; Slot.Label = value; Changed(nameof(Label)); }
+    }
+
+    public bool Enabled
+    {
+        get => Slot.Enabled;
+        set
+        {
+            if (Slot.Enabled == value) return;
+            if (!_owner.TrySetEnabled(this, value))
+            {
+                // Toggle refused (chart rules); re-notify so the switch snaps back.
+                OnPropertyChanged();
+                return;
+            }
+            Changed(nameof(Enabled));
+        }
+    }
+
+    public string ApplicationId
+    {
+        get => Slot.ApplicationId;
+        set { value ??= ""; if (Slot.ApplicationId == value) return; Slot.ApplicationId = value; Changed(nameof(ApplicationId)); }
+    }
+
+    public int Type
+    {
+        get => Slot.Type;
+        set { if (Slot.Type == value) return; Slot.Type = value; Changed(nameof(Type)); }
+    }
+
+    public int Display
+    {
+        get => Slot.Display;
+        set { if (Slot.Display == value) return; Slot.Display = value; Changed(nameof(Display)); }
+    }
+
+    public string Name
+    {
+        get => Slot.Name;
+        set { value ??= ""; if (Slot.Name == value) return; Slot.Name = value; Changed(nameof(Name)); }
+    }
+
+    public string Details
+    {
+        get => Slot.Details;
+        set { value ??= ""; if (Slot.Details == value) return; Slot.Details = value; Changed(nameof(Details)); }
+    }
+
+    public string DetailsUrl
+    {
+        get => Slot.DetailsUrl;
+        set { value ??= ""; if (Slot.DetailsUrl == value) return; Slot.DetailsUrl = value; Changed(nameof(DetailsUrl)); }
+    }
+
+    public string State
+    {
+        get => Slot.State;
+        set { value ??= ""; if (Slot.State == value) return; Slot.State = value; Changed(nameof(State)); }
+    }
+
+    public string StateUrl
+    {
+        get => Slot.StateUrl;
+        set { value ??= ""; if (Slot.StateUrl == value) return; Slot.StateUrl = value; Changed(nameof(StateUrl)); }
+    }
+
+    public int PartySize
+    {
+        get => Slot.PartySize;
+        set { if (Slot.PartySize == value) return; Slot.PartySize = value; Changed(nameof(PartySize)); }
+    }
+
+    public int PartyMax
+    {
+        get => Slot.PartyMax;
+        set { if (Slot.PartyMax == value) return; Slot.PartyMax = value; Changed(nameof(PartyMax)); }
+    }
+
+    public int Timestamps
+    {
+        get => Slot.Timestamps;
+        set { if (Slot.Timestamps == value) return; Slot.Timestamps = value; Changed(nameof(Timestamps)); }
+    }
+
+    public bool CustomTimestampEndEnabled
+    {
+        get => Slot.CustomTimestampEndEnabled;
+        set { if (Slot.CustomTimestampEndEnabled == value) return; Slot.CustomTimestampEndEnabled = value; Changed(nameof(CustomTimestampEndEnabled)); }
+    }
+
+    public string CustomStartText
+    {
+        get => _customStartText;
+        set
+        {
+            value ??= "";
+            if (_customStartText == value) return;
+            _customStartText = value;
+            OnPropertyChanged();
+
+            if (DateTime.TryParseExact(value.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+            {
+                _customStartError = "";
+                Slot.CustomTimestamp = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
+            }
+            else
+            {
+                _customStartError = Loc.Get("Validation.invalid_date");
+            }
+
+            Changed(nameof(CustomStartText));
+        }
+    }
+
+    public string CustomEndText
+    {
+        get => _customEndText;
+        set
+        {
+            value ??= "";
+            if (_customEndText == value) return;
+            _customEndText = value;
+            OnPropertyChanged();
+
+            if (DateTime.TryParseExact(value.Trim(), DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+            {
+                _customEndError = "";
+                Slot.CustomTimestampEnd = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
+            }
+            else
+            {
+                _customEndError = Loc.Get("Validation.invalid_date");
+            }
+
+            Changed(nameof(CustomEndText));
+        }
+    }
+
+    public string LargeImageKey
+    {
+        get => Slot.LargeImageKey;
+        set { value ??= ""; if (Slot.LargeImageKey == value) return; Slot.LargeImageKey = value; Changed(nameof(LargeImageKey)); }
+    }
+
+    public string LargeImageText
+    {
+        get => Slot.LargeImageText;
+        set { value ??= ""; if (Slot.LargeImageText == value) return; Slot.LargeImageText = value; Changed(nameof(LargeImageText)); }
+    }
+
+    public string LargeImageUrl
+    {
+        get => Slot.LargeImageUrl;
+        set { value ??= ""; if (Slot.LargeImageUrl == value) return; Slot.LargeImageUrl = value; Changed(nameof(LargeImageUrl)); }
+    }
+
+    public string SmallImageKey
+    {
+        get => Slot.SmallImageKey;
+        set { value ??= ""; if (Slot.SmallImageKey == value) return; Slot.SmallImageKey = value; Changed(nameof(SmallImageKey)); }
+    }
+
+    public string SmallImageText
+    {
+        get => Slot.SmallImageText;
+        set { value ??= ""; if (Slot.SmallImageText == value) return; Slot.SmallImageText = value; Changed(nameof(SmallImageText)); }
+    }
+
+    public string SmallImageUrl
+    {
+        get => Slot.SmallImageUrl;
+        set { value ??= ""; if (Slot.SmallImageUrl == value) return; Slot.SmallImageUrl = value; Changed(nameof(SmallImageUrl)); }
+    }
+
+    public string Button1Text
+    {
+        get => Slot.Button1Text;
+        set { value ??= ""; if (Slot.Button1Text == value) return; Slot.Button1Text = value; Changed(nameof(Button1Text)); }
+    }
+
+    public string Button1Url
+    {
+        get => Slot.Button1Url;
+        set { value ??= ""; if (Slot.Button1Url == value) return; Slot.Button1Url = value; Changed(nameof(Button1Url)); }
+    }
+
+    public string Button2Text
+    {
+        get => Slot.Button2Text;
+        set { value ??= ""; if (Slot.Button2Text == value) return; Slot.Button2Text = value; Changed(nameof(Button2Text)); }
+    }
+
+    public string Button2Url
+    {
+        get => Slot.Button2Url;
+        set { value ??= ""; if (Slot.Button2Url == value) return; Slot.Button2Url = value; Changed(nameof(Button2Url)); }
+    }
+
+    // ------------------------------------------------------------------ mock connection state
+
+    public bool IsConnected
+    {
+        get => _isConnected;
+        set { if (_isConnected == value) return; _isConnected = value; OnPropertyChanged(); }
+    }
+
+    public bool IsConnecting
+    {
+        get => _isConnecting;
+        set { if (_isConnecting == value) return; _isConnecting = value; OnPropertyChanged(); }
+    }
+
+    public bool IsDragging
+    {
+        get => _isDragging;
+        set { if (_isDragging == value) return; _isDragging = value; OnPropertyChanged(); }
+    }
+
+    public DateTime ConnectedAtUtc { get => _connectedAtUtc; set => _connectedAtUtc = value; }
+    public DateTime PresenceUpdatedAtUtc { get => _presenceUpdatedAtUtc; set => _presenceUpdatedAtUtc = value; }
+
+    // ------------------------------------------------------------------ preview (computed)
+
+    private string KindName => (ActivityType)Slot.Type switch
+    {
+        ActivityType.Listening => "Listening",
+        ActivityType.Watching => "Watching",
+        ActivityType.Competing => "Competing",
+        _ => "Playing",
+    };
+
+    public string TypeName => Loc.Get("Type." + KindName);
+    public string PreviewVerb => Loc.Get("Preview.Verb." + KindName);
+    public bool IsPlaying => Slot.Type == (int)ActivityType.Playing;
+    public bool IsCustomTimestamp => Slot.Timestamps == (int)ActivityTimestampType.Custom;
+
+    public string PreviewName
+    {
+        get
+        {
+            if (!string.IsNullOrWhiteSpace(Slot.Name)) return Slot.Name.Trim();
+            if (!string.IsNullOrWhiteSpace(Slot.Label)) return Slot.Label.Trim();
+            return Loc.Get("Preview.Empty");
+        }
+    }
+
+    public string PreviewInitial
+    {
+        get
+        {
+            string name = PreviewName;
+            return name.Length == 0 ? "?" : char.ToUpperInvariant(name[0]).ToString();
+        }
+    }
+
+    public string PreviewDetails => (Slot.Details ?? "").Trim();
+    public string PreviewState => (Slot.State ?? "").Trim();
+
+    public string PreviewSmallInitial =>
+        string.IsNullOrWhiteSpace(Slot.SmallImageText) ? "" : Slot.SmallImageText.Trim()[0].ToString();
+
+    public bool HasSmallImage =>
+        !string.IsNullOrWhiteSpace(Slot.SmallImageKey) || PreviewSmallInitial.Length > 0;
+
+    public bool ShowParty => IsPlaying && Slot.PartySize > 0 && Slot.PartyMax > 0;
+    public string PartyText => Loc.Format("Preview.PartyFormat", "{0} of {1}", Slot.PartySize, Slot.PartyMax);
+
+    public bool ShowButton1 => !string.IsNullOrWhiteSpace(Slot.Button1Text) && !string.IsNullOrWhiteSpace(Slot.Button1Url);
+    public bool ShowButton2 => !string.IsNullOrWhiteSpace(Slot.Button2Text) && !string.IsNullOrWhiteSpace(Slot.Button2Url);
+    public string PreviewButton1Text => (Slot.Button1Text ?? "").Trim();
+    public string PreviewButton2Text => (Slot.Button2Text ?? "").Trim();
+
+    public string TimestampText
+    {
+        get => _timestampText;
+        private set
+        {
+            if (_timestampText == value) return;
+            _timestampText = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(HasTimestamp));
+        }
+    }
+
+    public bool HasTimestamp => _timestampText.Length > 0;
+
+    public void UpdateTimestamp(DateTime utcNow, DateTime localNow)
+    {
+        string text = "";
+        switch (Slot.TimestampType)
+        {
+            case ActivityTimestampType.SinceLastConnection:
+                text = Elapsed(utcNow - _connectedAtUtc);
+                break;
+            case ActivityTimestampType.SinceStartup:
+                text = Elapsed(utcNow - _owner.StartedAtUtc);
+                break;
+            case ActivityTimestampType.SincePresenceUpdate:
+                text = Elapsed(utcNow - _presenceUpdatedAtUtc);
+                break;
+            case ActivityTimestampType.LocalTime:
+                text = localNow.ToString("HH:mm", CultureInfo.InvariantCulture);
+                break;
+            case ActivityTimestampType.Custom:
+                DateTime start = Slot.CustomTimestamp;
+                if (Slot.CustomTimestampEndEnabled)
+                    text = $"{Loc.Get("Preview.Remaining", "remaining")} {FormatDuration(Slot.CustomTimestampEnd - localNow)}";
+                else if (start <= localNow)
+                    text = Elapsed(localNow - start);
+                else
+                    text = $"{Loc.Get("Preview.StartsIn", "starts in")} {FormatDuration(start - localNow)}";
+                break;
+        }
+
+        TimestampText = text;
+    }
+
+    private static string Elapsed(TimeSpan span) =>
+        $"{FormatDuration(span)} {Loc.Get("Preview.Elapsed", "elapsed")}";
+
+    private static string FormatDuration(TimeSpan span)
+    {
+        if (span < TimeSpan.Zero) span = TimeSpan.Zero;
+        int totalHours = (int)span.TotalHours;
+        return totalHours >= 1
+            ? string.Create(CultureInfo.InvariantCulture, $"{totalHours}:{span.Minutes:00}:{span.Seconds:00}")
+            : string.Create(CultureInfo.InvariantCulture, $"{span.Minutes:00}:{span.Seconds:00}");
+    }
+
+    private static string FormatDate(DateTime value) => value.ToString(DateFormat, CultureInfo.InvariantCulture);
+
+    // ------------------------------------------------------------------ validation
+
+    public bool HasErrors => _errors.Count > 0;
+
+    public IEnumerable GetErrors(string? propertyName) =>
+        propertyName is not null && _errors.TryGetValue(propertyName, out List<string>? list)
+            ? list
+            : Array.Empty<string>();
+
+    public void Validate()
+    {
+        var newErrors = new Dictionary<string, List<string>>(StringComparer.Ordinal);
+
+        void Add(string field, string message)
+        {
+            if (!newErrors.TryGetValue(field, out List<string>? list))
+                newErrors[field] = list = [];
+            if (!list.Contains(message))
+                list.Add(message);
+        }
+
+        foreach (ValidationIssue issue in SlotValidator.Validate(Slot))
+            Add(issue.Field, Loc.ForIssue(issue));
+
+        if (_customStartError.Length > 0)
+            Add(nameof(Slot.CustomTimestamp), _customStartError);
+        if (_customEndError.Length > 0)
+            Add(nameof(Slot.CustomTimestampEnd), _customEndError);
+
+        if (Slot.Enabled)
+        {
+            foreach (ValidationIssue issue in ActivityChartValidator.CanEnable(Slot, _owner.Slots, RpcMode.Multi))
+            {
+                string field = issue.Code switch
+                {
+                    ValidationCodes.MultiplePlaying => nameof(Slot.Type),
+                    ValidationCodes.MaxEnabled => "Slots",
+                    _ => nameof(Slot.ApplicationId),
+                };
+                Add(field, Loc.ForIssue(issue));
+            }
+        }
+
+        var keys = new HashSet<string>(_errors.Keys, StringComparer.Ordinal);
+        foreach (string key in newErrors.Keys) keys.Add(key);
+
+        bool changed = false;
+        foreach (string key in keys)
+        {
+            _errors.TryGetValue(key, out List<string>? oldList);
+            newErrors.TryGetValue(key, out List<string>? newList);
+
+            bool same = (oldList is null && newList is null) ||
+                        (oldList is not null && newList is not null && oldList.SequenceEqual(newList));
+            if (same) continue;
+
+            if (newList is null)
+                _errors.Remove(key);
+            else
+                _errors[key] = newList;
+
+            ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(key));
+            changed = true;
+        }
+
+        if (changed)
+            OnPropertyChanged(nameof(HasErrors));
+    }
+
+    /// <summary>Rewrites custom date text boxes to the canonical value after focus leaves them.</summary>
+    public void NormalizeCustomDateTexts()
+    {
+        if (_customStartError.Length == 0 && _customEndError.Length == 0)
+            return;
+
+        _customStartError = "";
+        _customEndError = "";
+
+        string start = FormatDate(Slot.CustomTimestamp);
+        if (_customStartText != start)
+        {
+            _customStartText = start;
+            OnPropertyChanged(nameof(CustomStartText));
+        }
+
+        string end = FormatDate(Slot.CustomTimestampEnd);
+        if (_customEndText != end)
+        {
+            _customEndText = end;
+            OnPropertyChanged(nameof(CustomEndText));
+        }
+
+        _owner.OnActivityEdited(this);
+    }
+
+    // ------------------------------------------------------------------ notifications
+
+    private void Changed(string propertyName)
+    {
+        OnPropertyChanged(propertyName);
+        RefreshComputed();
+        _owner.OnActivityEdited(this);
+    }
+
+    public void RefreshComputed()
+    {
+        OnPropertyChanged(nameof(TypeName));
+        OnPropertyChanged(nameof(PreviewVerb));
+        OnPropertyChanged(nameof(IsPlaying));
+        OnPropertyChanged(nameof(IsCustomTimestamp));
+        OnPropertyChanged(nameof(PreviewName));
+        OnPropertyChanged(nameof(PreviewInitial));
+        OnPropertyChanged(nameof(PreviewDetails));
+        OnPropertyChanged(nameof(PreviewState));
+        OnPropertyChanged(nameof(PreviewSmallInitial));
+        OnPropertyChanged(nameof(HasSmallImage));
+        OnPropertyChanged(nameof(ShowParty));
+        OnPropertyChanged(nameof(PartyText));
+        OnPropertyChanged(nameof(ShowButton1));
+        OnPropertyChanged(nameof(ShowButton2));
+        OnPropertyChanged(nameof(PreviewButton1Text));
+        OnPropertyChanged(nameof(PreviewButton2Text));
+    }
+
+    public void RefreshLocalization()
+    {
+        RefreshComputed();
+        UpdateTimestamp(DateTime.UtcNow, DateTime.Now);
+        Validate();
+    }
+}

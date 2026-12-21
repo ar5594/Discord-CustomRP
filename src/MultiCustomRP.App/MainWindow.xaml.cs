@@ -1,11 +1,449 @@
-using Wpf.Ui.Controls;
+using System.ComponentModel;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Threading;
+using MultiCustomRP.App.Controls;
+using MultiCustomRP.App.ViewModels;
+using UiToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
 
 namespace MultiCustomRP.App;
 
-public partial class MainWindow : FluentWindow
+public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
+    private const string DragFormat = "MultiCustomRP.Activity";
+    private const double PreviewCollapseWidth = 1240;
+
+    private readonly MainViewModel _vm;
+    private DispatcherTimer? _tickTimer;
+    private bool _initialized;
+    private bool _pulsing;
+
+    private Point _dragStartPoint;
+    private ActivityItemViewModel? _dragCandidate;
+    private ListBoxItem? _dropTargetContainer;
+    private InsertPosition _dropPosition = InsertPosition.None;
+
     public MainWindow()
     {
         InitializeComponent();
+
+        _vm = new MainViewModel();
+        DataContext = _vm;
+        _vm.PropertyChanged += Vm_PropertyChanged;
+
+        ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        MoveIndicator(_vm.CurrentPage, animate: false);
+    }
+
+    // ------------------------------------------------------------------ lifecycle
+
+    private void Window_Loaded(object sender, RoutedEventArgs e)
+    {
+        _initialized = true;
+
+        App.CurrentApp?.ApplyTheme(_vm.IsDark);
+        App.CurrentApp?.ApplyLanguage(_vm.Language);
+
+        UpdateStatusVisual();
+        UpdatePulse();
+
+        _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+        _tickTimer.Tick += (_, _) => _vm.Tick();
+        _tickTimer.Start();
+        _vm.Tick();
+    }
+
+    private void Window_Closed(object? sender, EventArgs e)
+    {
+        _tickTimer?.Stop();
+        _vm.PropertyChanged -= Vm_PropertyChanged;
+    }
+
+    private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        if (PreviewColumn is null) return;
+
+        bool showPreview = ActualWidth >= PreviewCollapseWidth;
+        double target = showPreview ? 320 : 0;
+        if (Math.Abs(PreviewColumn.Width.Value - target) < 0.5) return;
+
+        PreviewColumn.Width = new GridLength(target);
+        PreviewCardHost.Visibility = showPreview ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    // ------------------------------------------------------------------ view model events
+
+    private void Vm_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        switch (e.PropertyName)
+        {
+            case nameof(MainViewModel.CurrentPage):
+                MoveIndicator(_vm.CurrentPage, animate: _initialized && !_vm.ReduceMotion);
+                ShowPage(_vm.CurrentPage, animate: _initialized && !_vm.ReduceMotion);
+                break;
+
+            case nameof(MainViewModel.SelectedActivity):
+                AnimatePreviewSwitch();
+                break;
+
+            case nameof(MainViewModel.IsConnecting):
+                UpdatePulse();
+                UpdateStatusVisual();
+                break;
+
+            case nameof(MainViewModel.ConnectedCount):
+            case nameof(MainViewModel.IsAnyConnected):
+            case nameof(MainViewModel.IsDark):
+                UpdateStatusVisual();
+                break;
+
+            case nameof(MainViewModel.ReduceMotion):
+                UpdatePulse();
+                break;
+
+            case nameof(MainViewModel.Language):
+                ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                MoveIndicator(_vm.CurrentPage, animate: false);
+                break;
+        }
+    }
+
+    // ------------------------------------------------------------------ quick controls
+
+    private void ThemeButton_Click(object sender, RoutedEventArgs e) => _vm.IsDark = !_vm.IsDark;
+
+    private void LanguageButton_Click(object sender, RoutedEventArgs e) => _vm.ToggleLanguage();
+
+    private void MotionButton_Click(object sender, RoutedEventArgs e) => _vm.ReduceMotion = !_vm.ReduceMotion;
+
+    // ------------------------------------------------------------------ navigation
+
+    private void MoveIndicator(int page, bool animate)
+    {
+        double to = page * 44.0;
+
+        if (!animate || _vm.ReduceMotion)
+        {
+            IndicatorTransform.BeginAnimation(TranslateTransform.YProperty, null);
+            IndicatorTransform.Y = to;
+            return;
+        }
+
+        IndicatorTransform.BeginAnimation(TranslateTransform.YProperty,
+            new DoubleAnimation(to, TimeSpan.FromMilliseconds(200))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+            });
+    }
+
+    private void ShowPage(int page, bool animate)
+    {
+        FrameworkElement show = page == 0 ? ActivitiesPage : SettingsPage;
+        FrameworkElement hide = page == 0 ? SettingsPage : ActivitiesPage;
+
+        hide.Visibility = Visibility.Collapsed;
+        show.Visibility = Visibility.Visible;
+
+        var transform = show.RenderTransform as TranslateTransform;
+        double offset = _vm.IsArabic ? 16 : -16;
+
+        if (!animate || _vm.ReduceMotion)
+        {
+            show.BeginAnimation(OpacityProperty, null);
+            transform?.BeginAnimation(TranslateTransform.XProperty, null);
+            show.Opacity = 1;
+            if (transform is not null) transform.X = 0;
+            return;
+        }
+
+        var duration = TimeSpan.FromMilliseconds(220);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        show.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
+        transform?.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(offset, 0, duration) { EasingFunction = ease });
+    }
+
+    private void AnimatePreviewSwitch()
+    {
+        if (!_initialized || _vm.ReduceMotion)
+        {
+            PreviewBody.BeginAnimation(OpacityProperty, null);
+            PreviewBody.Opacity = 1;
+            return;
+        }
+
+        PreviewBody.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(200)));
+    }
+
+    // ------------------------------------------------------------------ status indicator + pulse
+
+    private void UpdateStatusVisual()
+    {
+        Brush brush = (Application.Current.TryFindResource(
+            _vm.IsConnecting ? "WarningBrush" : _vm.IsAnyConnected ? "SuccessBrush" : "TextTertiaryBrush") as Brush) ?? Brushes.Gray;
+        StatusDot.Fill = brush;
+    }
+
+    private void UpdatePulse()
+    {
+        bool run = _vm.IsConnecting && !_vm.ReduceMotion;
+
+        if (run && !_pulsing)
+        {
+            _pulsing = true;
+            var duration = TimeSpan.FromMilliseconds(1800);
+            var ease = new SineEase { EasingMode = EasingMode.EaseOut };
+
+            StatusRing.BeginAnimation(OpacityProperty,
+                new DoubleAnimation(0.9, 0, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease });
+            var scaleX = new DoubleAnimation(0.5, 1.6, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease };
+            var scaleY = new DoubleAnimation(0.5, 1.6, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease };
+            StatusRingScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
+            StatusRingScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
+        }
+        else if (!run && _pulsing)
+        {
+            _pulsing = false;
+            StatusRing.BeginAnimation(OpacityProperty, null);
+            StatusRingScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+            StatusRingScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            StatusRing.Opacity = 0;
+        }
+    }
+
+    // ------------------------------------------------------------------ list actions
+
+    private void AddActivity_Click(object sender, RoutedEventArgs e)
+    {
+        ActivityItemViewModel item = _vm.AddActivity();
+        ActivitiesList.ScrollIntoView(item);
+        Dispatcher.BeginInvoke(new Action(() => AnimateAppear(item)), DispatcherPriority.Loaded);
+    }
+
+    private void DuplicateActivity_Click(object sender, RoutedEventArgs e)
+    {
+        ActivityItemViewModel? item = _vm.DuplicateActivity(_vm.SelectedActivity);
+        if (item is null) return;
+        ActivitiesList.ScrollIntoView(item);
+        Dispatcher.BeginInvoke(new Action(() => AnimateAppear(item)), DispatcherPriority.Loaded);
+    }
+
+    private async void DeleteActivity_Click(object sender, RoutedEventArgs e)
+    {
+        var selected = ActivitiesList.SelectedItems.Cast<ActivityItemViewModel>().ToList();
+        if (selected.Count == 0 && _vm.SelectedActivity is not null)
+            selected.Add(_vm.SelectedActivity);
+        if (selected.Count == 0) return;
+
+        var animated = new List<FrameworkElement>();
+
+        if (!_vm.ReduceMotion)
+        {
+            var tasks = new List<Task>();
+            foreach (ActivityItemViewModel item in selected)
+            {
+                if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is FrameworkElement fe && fe.IsVisible)
+                {
+                    var tcs = new TaskCompletionSource();
+                    var fade = new DoubleAnimation(1, 0, TimeSpan.FromMilliseconds(180))
+                    {
+                        EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseIn },
+                    };
+                    fade.Completed += (_, _) => tcs.TrySetResult();
+                    fe.BeginAnimation(OpacityProperty, fade);
+                    animated.Add(fe);
+                    tasks.Add(tcs.Task);
+                }
+            }
+
+            if (tasks.Count > 0)
+                await Task.WhenAny(Task.WhenAll(tasks), Task.Delay(400));
+        }
+
+        foreach (FrameworkElement fe in animated)
+        {
+            fe.BeginAnimation(OpacityProperty, null);
+            fe.Opacity = 1;
+        }
+
+        _vm.RemoveActivities(selected);
+    }
+
+    private void AnimateAppear(ActivityItemViewModel item)
+    {
+        if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is not FrameworkElement fe)
+            return;
+
+        fe.ApplyTemplate();
+        if (_vm.ReduceMotion || !fe.IsVisible)
+            return;
+
+        double target = fe.ActualHeight;
+        if (target <= 0)
+            return;
+
+        var duration = TimeSpan.FromMilliseconds(220);
+        var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+        fe.ClipToBounds = true;
+        fe.Height = 0;
+        fe.Opacity = 0;
+        var translate = new TranslateTransform(_vm.IsArabic ? 16 : -16, 0);
+        fe.RenderTransform = translate;
+
+        var heightAnim = new DoubleAnimation(0, target, duration) { EasingFunction = ease };
+        heightAnim.Completed += (_, _) =>
+        {
+            fe.BeginAnimation(HeightProperty, null);
+            fe.Height = double.NaN;
+            fe.ClipToBounds = false;
+            fe.RenderTransform = Transform.Identity;
+        };
+
+        fe.BeginAnimation(HeightProperty, heightAnim);
+        fe.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
+        translate.BeginAnimation(TranslateTransform.XProperty,
+            new DoubleAnimation(_vm.IsArabic ? 16 : -16, 0, duration) { EasingFunction = ease });
+    }
+
+    private void ContentRoot_LostFocus(object sender, RoutedEventArgs e)
+    {
+        if (e.OriginalSource is TextBox && e.OriginalSource is FrameworkElement { DataContext: ActivityItemViewModel item })
+            item.NormalizeCustomDateTexts();
+    }
+
+    // ------------------------------------------------------------------ drag & drop reorder
+
+    private void ActivitiesList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _dragCandidate = null;
+
+        if (e.OriginalSource is not DependencyObject source)
+            return;
+
+        ListBoxItem? container = FindAncestor<ListBoxItem>(source);
+        if (container is null)
+            return;
+
+        // Do not start a drag from the enable switch or from buttons.
+        if (FindAncestor<UiToggleSwitch>(source, typeof(ListBoxItem)) is not null)
+            return;
+        if (FindAncestor<ButtonBase>(source, typeof(ListBoxItem)) is not null)
+            return;
+
+        _dragCandidate = container.DataContext as ActivityItemViewModel;
+        _dragStartPoint = e.GetPosition(null);
+    }
+
+    private void ActivitiesList_PreviewMouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _dragCandidate is null)
+            return;
+
+        Point position = e.GetPosition(null);
+        if (Math.Abs(position.X - _dragStartPoint.X) < SystemParameters.MinimumHorizontalDragDistance &&
+            Math.Abs(position.Y - _dragStartPoint.Y) < SystemParameters.MinimumVerticalDragDistance)
+            return;
+
+        ActivityItemViewModel dragged = _dragCandidate;
+        _dragCandidate = null;
+
+        dragged.IsDragging = true;
+        try
+        {
+            DragDrop.DoDragDrop(ActivitiesList, new DataObject(DragFormat, dragged), DragDropEffects.Move);
+        }
+        finally
+        {
+            dragged.IsDragging = false;
+            ClearInsertMarks();
+        }
+    }
+
+    private void ActivitiesList_DragOver(object sender, DragEventArgs e)
+    {
+        if (!e.Data.GetDataPresent(DragFormat))
+        {
+            e.Effects = DragDropEffects.None;
+            e.Handled = true;
+            return;
+        }
+
+        e.Effects = DragDropEffects.Move;
+        e.Handled = true;
+
+        ClearInsertMarks();
+        _dropTargetContainer = null;
+        _dropPosition = InsertPosition.None;
+
+        if (e.OriginalSource is not DependencyObject source)
+            return;
+
+        ListBoxItem? container = FindAncestor<ListBoxItem>(source);
+        if (container is null || container.DataContext is not ActivityItemViewModel target)
+            return;
+
+        if (e.Data.GetData(DragFormat) is ActivityItemViewModel dragged && ReferenceEquals(dragged, target))
+            return;
+
+        Point position = e.GetPosition(container);
+        _dropPosition = position.Y < container.ActualHeight / 2 ? InsertPosition.Before : InsertPosition.After;
+        _dropTargetContainer = container;
+        DragDropHelper.SetInsert(container, _dropPosition);
+    }
+
+    private void ActivitiesList_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(DragFormat) is ActivityItemViewModel dragged)
+        {
+            ActivityItemViewModel? target = _dropTargetContainer?.DataContext as ActivityItemViewModel;
+            bool before = _dropPosition != InsertPosition.After;
+            _vm.MoveActivity(dragged, target, before);
+            _vm.SelectedActivity = dragged;
+            ActivitiesList.SelectedItem = dragged;
+        }
+
+        ClearInsertMarks();
+        _dropTargetContainer = null;
+        _dropPosition = InsertPosition.None;
+        e.Handled = true;
+    }
+
+    private void ClearInsertMarks()
+    {
+        foreach (ActivityItemViewModel item in _vm.Activities)
+        {
+            if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is ListBoxItem container)
+                DragDropHelper.SetInsert(container, InsertPosition.None);
+        }
+    }
+
+    private static T? FindAncestor<T>(DependencyObject? start, Type? stopAt = null) where T : DependencyObject
+    {
+        DependencyObject? current = start;
+        while (current is not null)
+        {
+            if (current is T match)
+                return match;
+
+            if (stopAt is not null && current.GetType() == stopAt)
+                return null;
+
+            DependencyObject? parent = current is Visual or System.Windows.Media.Media3D.Visual3D
+                ? VisualTreeHelper.GetParent(current)
+                : LogicalTreeHelper.GetParent(current);
+
+            if (parent is null && current is FrameworkElement fe)
+                parent = fe.Parent;
+
+            current = parent;
+        }
+
+        return null;
     }
 }

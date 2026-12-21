@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Dark theme colors from the approved design -->
+    <SolidColorBrush x:Key="CardBgBrush" Color="#202020" />
+    <SolidColorBrush x:Key="CardHoverBrush" Color="#262628" />
+    <SolidColorBrush x:Key="CardBorderBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="SidebarBgBrush" Color="#0DFFFFFF" />
+    <SolidColorBrush x:Key="FieldBgBrush" Color="#2D2D2D" />
+    <SolidColorBrush x:Key="FieldBorderBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5C5C5" />
+    <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8E8E8E" />
+    <SolidColorBrush x:Key="AccentBrush" Color="#5865F2" />
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#4752C4" />
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#3C45A5" />
+    <SolidColorBrush x:Key="AccentSoftBrush" Color="#335865F2" />
+    <SolidColorBrush x:Key="NavActiveBgBrush" Color="#335865F2" />
+    <SolidColorBrush x:Key="GradientStartBrush" Color="#5865F2" />
+    <SolidColorBrush x:Key="GradientEndBrush" Color="#8B5CF6" />
+    <SolidColorBrush x:Key="SuccessBrush" Color="#3FB950" />
+    <SolidColorBrush x:Key="WarningBrush" Color="#D9A441" />
+    <SolidColorBrush x:Key="DangerBrush" Color="#F85149" />
+    <SolidColorBrush x:Key="DangerFieldBgBrush" Color="#5A2A2A" />
+    <SolidColorBrush x:Key="DangerSoftBrush" Color="#26F85149" />
+    <SolidColorBrush x:Key="PreviewBgBrush" Color="#2B2D31" />
+    <SolidColorBrush x:Key="PreviewTextBrush" Color="#DBDEE1" />
+    <SolidColorBrush x:Key="PreviewMutedBrush" Color="#A9AEB5" />
+    <SolidColorBrush x:Key="PreviewDividerBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="PreviewButtonBgBrush" Color="#4E5058" />
+    <SolidColorBrush x:Key="PreviewButtonHoverBrush" Color="#5D6069" />
+    <SolidColorBrush x:Key="PreviewTimeBrush" Color="#3FB950" />
+</ResourceDictionary>
