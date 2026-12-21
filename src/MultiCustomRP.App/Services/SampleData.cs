@@ -18,7 +18,7 @@ public static class SampleData
         {
             Label = "Freebuff",
             Enabled = true,
-            ApplicationId = "896771305108553788",
+            ApplicationId = "1440799915340206191",
             Type = (int)ActivityType.Playing,
             Display = (int)StatusDisplayType.State,
             Name = "Freebuff",
