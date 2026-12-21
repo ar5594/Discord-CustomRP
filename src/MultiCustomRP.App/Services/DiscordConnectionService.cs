@@ -1,0 +1,268 @@
+using DiscordRPC;
+using DiscordRPC.Logging;
+using MultiCustomRP.Core.Discord;
+using MultiCustomRP.Core.Models;
+
+namespace MultiCustomRP.App.Services;
+
+public sealed record ConnectResult(bool Success, string Error = "");
+
+/// <summary>
+/// Real Discord Rich Presence connections. Each activity gets its own
+/// <see cref="DiscordRpcClient"/> with a fake process ID so several activities can be
+/// shown at the same time from one process (same approach verified by DiscordProbe).
+/// </summary>
+public sealed class DiscordConnectionService : IDisposable
+{
+    private sealed class ActiveConnection
+    {
+        public string SlotId = "";
+        public DiscordRpcClient Client = null!;
+        public int ProcessId;
+        public DateTime ConnectedAtUtc;
+        public RichPresence? PendingPresence;
+        public volatile bool Ready;
+        public volatile bool Closing;
+        public readonly TaskCompletionSource<bool> ReadySignal = new(TaskCreationOptions.RunContinuationsAsynchronously);
+    }
+
+    private readonly Dictionary<string, ActiveConnection> _connections = new(StringComparer.Ordinal);
+    private readonly object _gate = new();
+    private readonly DateTime _startedUtc;
+
+    public DiscordConnectionService(DateTime startedUtc) => _startedUtc = startedUtc;
+
+    /// <summary>Raised when an active connection closes unexpectedly. (slotId, message)</summary>
+    public event Action<string, string>? ConnectionLost;
+
+    /// <summary>Raised when Discord reports an error for an active connection. (slotId, message)</summary>
+    public event Action<string, string>? PresenceRejected;
+
+    public bool IsConnected(string slotId)
+    {
+        lock (_gate)
+            return _connections.TryGetValue(slotId, out ActiveConnection? connection) && connection.Ready;
+    }
+
+    public async Task<ConnectResult> ConnectAsync(ActivitySlot slot, int index, DateTime connectedAtUtc)
+    {
+        string appId = (slot.ApplicationId ?? "").Trim();
+        if (appId.Length == 0)
+            return new ConnectResult(false, Loc.Get("Validation.required"));
+
+        PresenceBuildContext context = CreateContext(connectedAtUtc);
+        PresenceBuilder.BuildResult build = PresenceBuilder.Build(slot, context);
+        if (!build.Success || build.Presence is null)
+            return new ConnectResult(false, DescribeBuildError(build));
+
+        ActiveConnection? connection;
+        try
+        {
+            connection = await Task.Run(() =>
+            {
+                var active = new ActiveConnection
+                {
+                    SlotId = slot.SlotId,
+                    ConnectedAtUtc = connectedAtUtc,
+                    PendingPresence = build.Presence,
+                };
+
+                var client = new DiscordRpcClient(appId, pipe: slot.Pipe, logger: new NullLogger());
+                int fakePid = DiscordProcessId.AllocateFakeProcessId(slot.SlotId, index);
+                if (!DiscordProcessId.TrySetProcessId(client, fakePid))
+                    fakePid = client.ProcessID;
+
+                active.ProcessId = fakePid;
+                active.Client = client;
+
+                client.OnReady += (_, _) =>
+                {
+                    active.Ready = true;
+                    try
+                    {
+                        client.SetPresence(active.PendingPresence);
+                    }
+                    catch (Exception ex)
+                    {
+                        active.ReadySignal.TrySetException(ex);
+                        return;
+                    }
+
+                    active.ReadySignal.TrySetResult(true);
+                };
+
+                client.OnError += (_, e) =>
+                {
+                    string message = $"{e.Code}: {e.Message}";
+                    if (!active.ReadySignal.Task.IsCompleted)
+                        active.ReadySignal.TrySetResult(false);
+                    else if (!active.Closing)
+                        PresenceRejected?.Invoke(active.SlotId, message);
+                };
+
+                client.OnConnectionFailed += (_, _) => active.ReadySignal.TrySetResult(false);
+
+                client.OnClose += (_, _) =>
+                {
+                    active.Ready = false;
+                    if (!active.ReadySignal.Task.IsCompleted)
+                        active.ReadySignal.TrySetResult(false);
+                    else if (!active.Closing)
+                        ConnectionLost?.Invoke(active.SlotId, Loc.Get("Error.ConnectionLost"));
+                };
+
+                try
+                {
+                    if (!client.Initialize())
+                    {
+                        active.Closing = true;
+                        try { client.Dispose(); } catch { }
+                        active.ReadySignal.TrySetResult(false);
+                    }
+                }
+                catch (Exception ex)
+                {
+                    active.Closing = true;
+                    try { client.Dispose(); } catch { }
+                    active.ReadySignal.TrySetException(ex);
+                }
+
+                return active;
+            });
+        }
+        catch (Exception ex)
+        {
+            return new ConnectResult(false, ex.Message);
+        }
+
+        Task<bool> readyTask = connection.ReadySignal.Task;
+        Task finished = await Task.WhenAny(readyTask, Task.Delay(10000));
+        bool ready = finished == readyTask && readyTask.Status == TaskStatus.RanToCompletion && readyTask.Result;
+
+        if (!ready)
+        {
+            connection.Closing = true;
+            try
+            {
+                ActiveConnection failed = connection;
+                await Task.Run(() => failed.Client.Dispose());
+            }
+            catch
+            {
+                // Ignore cleanup errors on a failed connection.
+            }
+
+            string error = readyTask.Status == TaskStatus.Faulted && readyTask.Exception?.InnerException is { } ex
+                ? ex.Message
+                : Loc.Get("Error.ConnectFailed");
+            return new ConnectResult(false, error);
+        }
+
+        lock (_gate)
+            _connections[slot.SlotId] = connection;
+
+        return new ConnectResult(true);
+    }
+
+    public Task<ConnectResult> UpdateAsync(ActivitySlot slot)
+    {
+        ActiveConnection? connection;
+        lock (_gate)
+            _connections.TryGetValue(slot.SlotId, out connection);
+
+        if (connection is null || !connection.Ready || connection.Closing)
+            return Task.FromResult(new ConnectResult(false, Loc.Get("Error.NotConnected")));
+
+        PresenceBuilder.BuildResult build = PresenceBuilder.Build(slot, CreateContext(connection.ConnectedAtUtc));
+        if (!build.Success || build.Presence is null)
+            return Task.FromResult(new ConnectResult(false, DescribeBuildError(build)));
+
+        try
+        {
+            connection.PendingPresence = build.Presence;
+            connection.Client.SetPresence(build.Presence);
+        }
+        catch (Exception ex)
+        {
+            return Task.FromResult(new ConnectResult(false, ex.Message));
+        }
+
+        return Task.FromResult(new ConnectResult(true));
+    }
+
+    public async Task DisconnectAsync(string slotId)
+    {
+        ActiveConnection? connection;
+        lock (_gate)
+        {
+            if (!_connections.Remove(slotId, out connection))
+                return;
+        }
+
+        connection.Closing = true;
+        await Task.Run(() =>
+        {
+            try
+            {
+                if (connection.Ready)
+                    connection.Client.ClearPresence();
+            }
+            catch
+            {
+                // Connection may already be gone.
+            }
+
+            try { connection.Client.Dispose(); } catch { }
+        });
+    }
+
+    /// <summary>Clears and closes every connection synchronously (used when the app exits).</summary>
+    public void DisconnectAllSync()
+    {
+        List<ActiveConnection> list;
+        lock (_gate)
+        {
+            list = _connections.Values.ToList();
+            _connections.Clear();
+        }
+
+        foreach (ActiveConnection connection in list)
+        {
+            connection.Closing = true;
+            try
+            {
+                if (connection.Ready)
+                    connection.Client.ClearPresence();
+            }
+            catch
+            {
+                // Ignore cleanup errors during shutdown.
+            }
+
+            try { connection.Client.Dispose(); } catch { }
+        }
+    }
+
+    public void Dispose() => DisconnectAllSync();
+
+    private PresenceBuildContext CreateContext(DateTime connectedAtUtc) => new()
+    {
+        TimestampConnectedUtc = connectedAtUtc,
+        TimestampStartedUtc = _startedUtc,
+        UtcNow = DateTime.UtcNow,
+        LocalNow = DateTime.Now,
+    };
+
+    private static string DescribeBuildError(PresenceBuilder.BuildResult build)
+    {
+        if (build.ImageErrorField == "Large")
+            return Loc.Get("Error.InvalidImageLarge");
+        if (build.ImageErrorField == "Small")
+            return Loc.Get("Error.InvalidImageSmall");
+        if (build.ErrorMessage == PresenceBuildErrors.InvalidUrl)
+            return Loc.Get("Error.InvalidUrl");
+        if (!string.IsNullOrWhiteSpace(build.ErrorMessage))
+            return build.ErrorMessage;
+        return Loc.Get("Error.InvalidPresence");
+    }
+}

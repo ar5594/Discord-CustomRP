@@ -7,7 +7,7 @@
     <sys:String x:Key="Nav.Section">القائمة</sys:String>
     <sys:String x:Key="Nav.Activities">الأنشطة</sys:String>
     <sys:String x:Key="Nav.Settings">الإعدادات</sys:String>
-    <sys:String x:Key="Sidebar.Mock">بيانات تجريبية</sys:String>
+    <sys:String x:Key="Sidebar.Mock">Rich Presence</sys:String>
     <sys:String x:Key="Sidebar.Disconnected">غير متصل</sys:String>
     <sys:String x:Key="Sidebar.Connecting">جارٍ الاتصال…</sys:String>
     <sys:String x:Key="Sidebar.ConnectedCount">متصل ({0}/{1})</sys:String>
@@ -15,7 +15,7 @@
     <sys:String x:Key="Tooltip.Theme">تبديل المظهر (داكن / فاتح)</sys:String>
     <sys:String x:Key="Tooltip.Language">Switch to English</sys:String>
     <sys:String x:Key="Tooltip.ReduceMotion">تشغيل / إيقاف الأنميشن</sys:String>
-    <sys:String x:Key="Tooltip.MockStatus">حالة الاتصال تجريبية الآن. ربط Discord يُضاف بعد الموافقة على الشكل.</sys:String>
+    <sys:String x:Key="Tooltip.MockStatus">حالة الاتصال بـ Discord. للتشغيل: افتح Discord ثم اضغط اتصال.</sys:String>
 
     <sys:String x:Key="Activities.Title">الأنشطة</sys:String>
     <sys:String x:Key="Activities.Add">إضافة نشاط</sys:String>
@@ -118,7 +118,7 @@
     <sys:String x:Key="Settings.AboutText">Multi-CustomRP — إعادة بناء Multi-CustomRP بـ WPF و.NET 11.</sys:String>
     <sys:String x:Key="Settings.Credits">حقوق التطوير الأصلي: maximmax42، وفرع Multi: landnthrn.</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
-    <sys:String x:Key="Settings.MockNote">الواجهة الآن ببيانات تجريبية. ربط Discord يُضاف بعد الموافقة على الشكل.</sys:String>
+    <sys:String x:Key="Settings.MockNote">الأنشطة المعروضة بيانات تجريبية. يتصل التطبيق بـ Discord عبر Rich Presence، وحتى 5 أنشطة مفعّلة.</sys:String>
 
     <sys:String x:Key="Validation.required">هذا الحقل مطلوب.</sys:String>
     <sys:String x:Key="Validation.too_long">النص أطول من الحد المسموح.</sys:String>
@@ -133,4 +133,15 @@
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>
     <sys:String x:Key="Validation.invalid_date">صيغة التاريخ غير صحيحة. استخدم: 2026-12-21 23:45</sys:String>
+
+    <sys:String x:Key="Error.ConnectFailed">تعذر الاتصال بـ Discord. تأكد أن Discord مفتوح.</sys:String>
+    <sys:String x:Key="Error.ConnectFailedDetail">تعذر الاتصال: {0}</sys:String>
+    <sys:String x:Key="Error.UpdateFailed">تعذر التحديث: {0}</sys:String>
+    <sys:String x:Key="Error.ConnectionLost">انقطع الاتصال بـ Discord.</sys:String>
+    <sys:String x:Key="Error.NotConnected">النشاط غير متصل.</sys:String>
+    <sys:String x:Key="Error.InvalidUrl">رابط الأزرار غير صالح أو النص طويل جدًا.</sys:String>
+    <sys:String x:Key="Error.InvalidImageLarge">رابط الصورة الكبيرة طويل جدًا.</sys:String>
+    <sys:String x:Key="Error.InvalidImageSmall">رابط الصورة الصغيرة طويل جدًا.</sys:String>
+    <sys:String x:Key="Error.InvalidPresence">تعذر تجهيز النشاط.</sys:String>
+    <sys:String x:Key="Error.PresenceRejected">رفض Discord النشاط: {0}</sys:String>
 </ResourceDictionary>

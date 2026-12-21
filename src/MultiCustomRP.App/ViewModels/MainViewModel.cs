@@ -11,12 +11,13 @@ using MultiCustomRP.Core.Validation;
 namespace MultiCustomRP.App.ViewModels;
 
 /// <summary>
-/// Root view model for the UI shell. Connection actions use mock state only;
-/// Discord wiring is deferred.
+/// Root view model for the UI shell. Connection commands talk to Discord through
+/// <see cref="DiscordConnectionService"/>.
 /// </summary>
 public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 {
-    private const int MockConnectDelayMs = 650;
+    private readonly DiscordConnectionService _discord;
+    private int _lastLocalTimeMinute = -1;
 
     private bool _isDark = true;
     private string _language = "ar";
@@ -35,30 +36,21 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
     public MainViewModel()
     {
+        _discord = new DiscordConnectionService(StartedAtUtc);
+        _discord.ConnectionLost += OnDiscordConnectionLost;
+        _discord.PresenceRejected += OnDiscordPresenceRejected;
+
         ConnectCommand = new AsyncRelayCommand(ConnectSelectedAsync, CanConnectSelected);
-        DisconnectCommand = new RelayCommand(DisconnectSelected, CanDisconnectSelected);
-        UpdateCommand = new RelayCommand(UpdateSelected, CanUpdateSelected);
+        DisconnectCommand = new AsyncRelayCommand(DisconnectSelectedAsync, CanDisconnectSelected);
+        UpdateCommand = new AsyncRelayCommand(UpdateSelectedAsync, CanUpdateSelected);
         ConnectAllCommand = new AsyncRelayCommand(ConnectAllAsync, CanConnectAll);
-        DisconnectAllCommand = new RelayCommand(DisconnectAll, CanDisconnectAll);
-        UpdateAllCommand = new RelayCommand(UpdateAll, CanUpdateAll);
+        DisconnectAllCommand = new AsyncRelayCommand(DisconnectAllAsync, CanDisconnectAll);
+        UpdateAllCommand = new AsyncRelayCommand(UpdateAllAsync, CanUpdateAll);
 
         BuildOptions();
 
         foreach (ActivitySlot slot in SampleData.CreateSlots(StartedAtUtc))
             Activities.Add(new ActivityItemViewModel(slot, this));
-
-        // Mock starting state: the first enabled activities are "connected".
-        int connected = 0;
-        foreach (ActivityItemViewModel item in Activities)
-        {
-            if (item.Slot.Enabled && connected < 3)
-            {
-                item.IsConnected = true;
-                item.ConnectedAtUtc = StartedAtUtc;
-                item.PresenceUpdatedAtUtc = StartedAtUtc;
-                connected++;
-            }
-        }
 
         _selectedActivity = Activities.FirstOrDefault();
         RecomputeCounts();
@@ -358,6 +350,17 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         DateTime local = DateTime.Now;
         foreach (ActivityItemViewModel item in Activities)
             item.UpdateTimestamp(utc, local);
+
+        // Local-time presences must be refreshed once per minute.
+        if (local.Minute != _lastLocalTimeMinute)
+        {
+            _lastLocalTimeMinute = local.Minute;
+            foreach (ActivityItemViewModel item in Activities)
+            {
+                if (item.IsConnected && item.Slot.TimestampType == ActivityTimestampType.LocalTime)
+                    _ = _discord.UpdateAsync(item.Slot);
+            }
+        }
     }
 
     // ------------------------------------------------------------------ edit callbacks
@@ -380,6 +383,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         {
             item.IsConnected = false;
             item.IsConnecting = false;
+            _ = _discord.DisconnectAsync(item.Slot.SlotId);
         }
 
         foreach (ActivityItemViewModel a in Activities)
@@ -438,7 +442,16 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         int selectedIndex = SelectedActivity is null ? -1 : Activities.IndexOf(SelectedActivity);
 
         foreach (ActivityItemViewModel item in list)
+        {
+            if (item.IsConnected || item.IsConnecting)
+            {
+                item.IsConnected = false;
+                item.IsConnecting = false;
+                _ = _discord.DisconnectAsync(item.Slot.SlotId);
+            }
+
             Activities.Remove(item);
+        }
 
         ActivityItemViewModel? next = SelectedActivity;
         if (next is null || list.Contains(next))
@@ -484,14 +497,14 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         NotifyCommands();
     }
 
-    // ------------------------------------------------------------------ commands (mock)
+    // ------------------------------------------------------------------ commands (Discord RPC)
 
     public IAsyncRelayCommand ConnectCommand { get; }
-    public IRelayCommand DisconnectCommand { get; }
-    public IRelayCommand UpdateCommand { get; }
+    public IAsyncRelayCommand DisconnectCommand { get; }
+    public IAsyncRelayCommand UpdateCommand { get; }
     public IAsyncRelayCommand ConnectAllCommand { get; }
-    public IRelayCommand DisconnectAllCommand { get; }
-    public IRelayCommand UpdateAllCommand { get; }
+    public IAsyncRelayCommand DisconnectAllCommand { get; }
+    public IAsyncRelayCommand UpdateAllCommand { get; }
 
     private void NotifyCommands()
     {
@@ -503,6 +516,36 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         UpdateAllCommand.NotifyCanExecuteChanged();
     }
 
+    private ValidationIssue? FirstConnectIssue(ActivityItemViewModel item)
+    {
+        IReadOnlyList<ValidationIssue> chart = ActivityChartValidator.ValidateSlotForConnect(item.Slot, Slots, RpcMode.Multi);
+        if (chart.Count > 0) return chart[0];
+
+        foreach (ValidationIssue issue in SlotValidator.Validate(item.Slot, connectRequirements: true))
+        {
+            if (issue.IsError) return issue;
+        }
+
+        return null;
+    }
+
+    private ValidationIssue? FirstConnectAllIssue()
+    {
+        IReadOnlyList<ValidationIssue> chart = ActivityChartValidator.ValidateForConnectAll(Slots, RpcMode.Multi);
+        if (chart.Count > 0) return chart[0];
+
+        foreach (ActivityItemViewModel item in Activities)
+        {
+            if (!item.Slot.Enabled) continue;
+            foreach (ValidationIssue issue in SlotValidator.Validate(item.Slot, connectRequirements: true))
+            {
+                if (issue.IsError) return issue;
+            }
+        }
+
+        return null;
+    }
+
     private bool CanConnectSelected() =>
         !IsBusy && SelectedActivity is { IsConnected: false, IsConnecting: false } item && item.Slot.Enabled;
 
@@ -511,17 +554,41 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         ActivityItemViewModel? item = SelectedActivity;
         if (item is null || !CanConnectSelected()) return;
 
+        ValidationIssue? issue = FirstConnectIssue(item);
+        if (issue is not null)
+        {
+            ShowNotice(Loc.ForIssue(issue));
+            return;
+        }
+
         IsBusy = true;
         item.IsConnecting = true;
         RecomputeCounts();
         NotifyCommands();
 
-        await Task.Delay(MockConnectDelayMs);
+        DateTime now = DateTime.UtcNow;
+        int index = Activities.IndexOf(item);
+        ConnectResult result = await _discord.ConnectAsync(item.Slot, index, now);
 
         item.IsConnecting = false;
-        item.IsConnected = true;
-        item.ConnectedAtUtc = DateTime.UtcNow;
-        item.PresenceUpdatedAtUtc = DateTime.UtcNow;
+        if (result.Success)
+        {
+            if (Activities.Contains(item) && item.Slot.Enabled)
+            {
+                item.IsConnected = true;
+                item.ConnectedAtUtc = now;
+                item.PresenceUpdatedAtUtc = now;
+            }
+            else
+            {
+                _ = _discord.DisconnectAsync(item.Slot.SlotId);
+            }
+        }
+        else
+        {
+            ShowNotice(Loc.Format("Error.ConnectFailedDetail", "Connection failed: {0}", result.Error));
+        }
+
         IsBusy = false;
         AfterConnectionChanged();
     }
@@ -529,23 +596,36 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     private bool CanDisconnectSelected() =>
         !IsBusy && SelectedActivity is { IsConnected: true };
 
-    private void DisconnectSelected()
+    private async Task DisconnectSelectedAsync()
     {
         ActivityItemViewModel? item = SelectedActivity;
         if (item is null || !CanDisconnectSelected()) return;
+
+        IsBusy = true;
+        await _discord.DisconnectAsync(item.Slot.SlotId);
         item.IsConnected = false;
+        IsBusy = false;
         AfterConnectionChanged();
     }
 
     private bool CanUpdateSelected() =>
         !IsBusy && SelectedActivity is { IsConnected: true };
 
-    private void UpdateSelected()
+    private async Task UpdateSelectedAsync()
     {
         ActivityItemViewModel? item = SelectedActivity;
         if (item is null || !CanUpdateSelected()) return;
-        item.PresenceUpdatedAtUtc = DateTime.UtcNow;
-        Tick();
+
+        ConnectResult result = await _discord.UpdateAsync(item.Slot);
+        if (result.Success)
+        {
+            item.PresenceUpdatedAtUtc = DateTime.UtcNow;
+            Tick();
+        }
+        else
+        {
+            ShowNotice(Loc.Format("Error.UpdateFailed", "Update failed: {0}", result.Error));
+        }
     }
 
     private bool CanConnectAll() =>
@@ -555,25 +635,55 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     {
         if (!CanConnectAll()) return;
 
+        ValidationIssue? issue = FirstConnectAllIssue();
+        if (issue is not null)
+        {
+            ShowNotice(Loc.ForIssue(issue));
+            return;
+        }
+
         List<ActivityItemViewModel> pending = Activities
             .Where(a => a.Slot.Enabled && !a.IsConnected && !a.IsConnecting)
             .ToList();
 
         IsBusy = true;
-        foreach (ActivityItemViewModel item in pending)
-            item.IsConnecting = true;
-        RecomputeCounts();
-        NotifyCommands();
 
-        await Task.Delay(MockConnectDelayMs);
-
-        DateTime now = DateTime.UtcNow;
         foreach (ActivityItemViewModel item in pending)
         {
+            item.IsConnecting = true;
+            RecomputeCounts();
+            NotifyCommands();
+
+            DateTime now = DateTime.UtcNow;
+            int index = Activities.IndexOf(item);
+            ConnectResult result = await _discord.ConnectAsync(item.Slot, index, now);
             item.IsConnecting = false;
-            item.IsConnected = true;
-            item.ConnectedAtUtc = now;
-            item.PresenceUpdatedAtUtc = now;
+
+            if (!result.Success)
+            {
+                ShowNotice(Loc.Format("Error.ConnectFailedDetail", "Connection failed: {0}", result.Error));
+                break;
+            }
+
+            if (Activities.Contains(item) && item.Slot.Enabled)
+            {
+                item.IsConnected = true;
+                item.ConnectedAtUtc = now;
+                item.PresenceUpdatedAtUtc = now;
+            }
+            else
+            {
+                _ = _discord.DisconnectAsync(item.Slot.SlotId);
+            }
+
+            RecomputeCounts();
+            NotifyCommands();
+
+            bool isLast = ReferenceEquals(item, pending[^1]);
+            bool needsDelay = MatchOrder && !isLast &&
+                (item.Slot.ActivityType == ActivityType.Listening || item.Slot.ActivityType == ActivityType.Watching);
+            if (needsDelay)
+                await Task.Delay(Math.Clamp(MatchDelaySeconds, 1, 300) * 1000);
         }
 
         IsBusy = false;
@@ -583,29 +693,44 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     private bool CanDisconnectAll() =>
         !IsBusy && Activities.Any(a => a.IsConnected || a.IsConnecting);
 
-    private void DisconnectAll()
+    private async Task DisconnectAllAsync()
     {
         if (!CanDisconnectAll()) return;
-        foreach (ActivityItemViewModel item in Activities)
-        {
+
+        IsBusy = true;
+        List<ActivityItemViewModel> list = Activities.Where(a => a.IsConnected || a.IsConnecting).ToList();
+        foreach (ActivityItemViewModel item in list)
             item.IsConnecting = false;
+
+        await Task.WhenAll(list.Select(i => _discord.DisconnectAsync(i.Slot.SlotId)));
+
+        foreach (ActivityItemViewModel item in list)
             item.IsConnected = false;
-        }
+
+        IsBusy = false;
         AfterConnectionChanged();
     }
 
     private bool CanUpdateAll() =>
         !IsBusy && Activities.Any(a => a.IsConnected);
 
-    private void UpdateAll()
+    private async Task UpdateAllAsync()
     {
         if (!CanUpdateAll()) return;
+
         DateTime now = DateTime.UtcNow;
-        foreach (ActivityItemViewModel item in Activities)
+        string? error = null;
+        foreach (ActivityItemViewModel item in Activities.Where(a => a.IsConnected))
         {
-            if (item.IsConnected)
+            ConnectResult result = await _discord.UpdateAsync(item.Slot);
+            if (result.Success)
                 item.PresenceUpdatedAtUtc = now;
+            else
+                error ??= result.Error;
         }
+
+        if (error is not null)
+            ShowNotice(Loc.Format("Error.UpdateFailed", "Update failed: {0}", error));
         Tick();
     }
 
@@ -614,5 +739,46 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         RecomputeCounts();
         NotifyCommands();
         Tick();
+    }
+
+    // ------------------------------------------------------------------ Discord service events
+
+    private void OnDiscordConnectionLost(string slotId, string message) => RunOnUi(() =>
+    {
+        ActivityItemViewModel? item = Activities.FirstOrDefault(a => a.Slot.SlotId == slotId);
+        if (item is null) return;
+
+        item.IsConnected = false;
+        item.IsConnecting = false;
+        ShowNotice(message);
+        AfterConnectionChanged();
+    });
+
+    private void OnDiscordPresenceRejected(string slotId, string message) => RunOnUi(() =>
+    {
+        ShowNotice(Loc.Format("Error.PresenceRejected", "Discord rejected the activity: {0}", message));
+    });
+
+    private static void RunOnUi(Action action)
+    {
+        System.Windows.Threading.Dispatcher? dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is null)
+        {
+            action();
+            return;
+        }
+
+        if (dispatcher.CheckAccess())
+            action();
+        else
+            dispatcher.BeginInvoke(action);
+    }
+
+    /// <summary>Clears every Discord presence and closes connections (app exit).</summary>
+    public void Shutdown()
+    {
+        _discord.ConnectionLost -= OnDiscordConnectionLost;
+        _discord.PresenceRejected -= OnDiscordPresenceRejected;
+        _discord.Dispose();
     }
 }

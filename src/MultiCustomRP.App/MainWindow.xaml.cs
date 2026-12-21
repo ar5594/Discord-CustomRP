@@ -61,6 +61,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     {
         _tickTimer?.Stop();
         _vm.PropertyChanged -= Vm_PropertyChanged;
+        _vm.Shutdown();
     }
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
