@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Vendored copy of Lachee/discord-rpc-csharp (tag v1.6.1, MIT, https://github.com/Lachee/discord-rpc-csharp).
+    Local changes:
+      1. Assets.Merge null-safety fix (taken from upstream master, unreleased on NuGet).
+      2. DiscordRpcClient.OverrideProcessID sets the PID of every RPC command (fake PID per slot).
+    The NuGet package 1.6.1.70 crashes with NullReferenceException when Discord echoes
+    empty image assets; see tools/DiscordProbe.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>DiscordRPC</AssemblyName>
+    <RootNamespace>DiscordRPC</RootNamespace>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- Upstream code predates nullable annotations. Keep its warnings out of our build. -->
+    <Nullable>disable</Nullable>
+    <NoWarn>$(NoWarn);CS1591;CA1416;SYSLIB0014</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
+
+</Project>

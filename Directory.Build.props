@@ -1,0 +1,13 @@
+<Project>
+  <!-- Applies to the new SDK-style projects only. The legacy WinForms project stays untouched. -->
+  <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
+    <LangVersion>15</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <Version>2.0.0</Version>
+    <Product>Multi-CustomRP</Product>
+    <Company>Multi-CustomRP</Company>
+    <NeutralLanguage>en</NeutralLanguage>
+  </PropertyGroup>
+</Project>

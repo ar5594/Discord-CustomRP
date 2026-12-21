@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <RootNamespace>MultiCustomRP.Core</RootNamespace>
+    <AssemblyName>MultiCustomRP.Core</AssemblyName>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DiscordRPC\DiscordRPC.csproj" />
+  </ItemGroup>
+
+</Project>

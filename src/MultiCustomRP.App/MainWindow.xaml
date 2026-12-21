@@ -1,0 +1,35 @@
+<ui:FluentWindow x:Class="MultiCustomRP.App.MainWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="Multi-CustomRP"
+                 Width="1100"
+                 Height="720"
+                 MinWidth="980"
+                 MinHeight="640"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowStartupLocation="CenterScreen"
+                 FlowDirection="RightToLeft">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Multi-CustomRP" />
+
+        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <ui:SymbolIcon Symbol="PaintBrush24" FontSize="40" HorizontalAlignment="Center" />
+            <TextBlock Margin="0,12,0,0"
+                       Text="مرحلة 0: الهيكل جاهز"
+                       FontSize="22"
+                       FontWeight="SemiBold"
+                       HorizontalAlignment="Center" />
+            <TextBlock Margin="0,6,0,0"
+                       Text="Multi-CustomRP • .NET 11 • WPF • WPF-UI 4.3.0"
+                       Opacity="0.7"
+                       HorizontalAlignment="Center" />
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>
