@@ -9,20 +9,23 @@
                  MinHeight="640"
                  ExtendsContentIntoTitleBar="True"
                  WindowBackdropType="Mica"
-                 WindowStartupLocation="CenterScreen"
-                 FlowDirection="RightToLeft">
+                 WindowStartupLocation="CenterScreen">
+    <!-- RTL is applied to the content only, so the window title and caption stay LTR. -->
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
         </Grid.RowDefinitions>
 
-        <ui:TitleBar Grid.Row="0" Title="Multi-CustomRP" />
+        <ui:TitleBar Grid.Row="0" Title="Multi-CustomRP" FlowDirection="LeftToRight" />
 
-        <StackPanel Grid.Row="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+        <StackPanel Grid.Row="1"
+                    FlowDirection="RightToLeft"
+                    VerticalAlignment="Center"
+                    HorizontalAlignment="Center">
             <ui:SymbolIcon Symbol="PaintBrush24" FontSize="40" HorizontalAlignment="Center" />
             <TextBlock Margin="0,12,0,0"
-                       Text="مرحلة 0: الهيكل جاهز"
+                       Text="مرحلة 1: النواة جاهزة"
                        FontSize="22"
                        FontWeight="SemiBold"
                        HorizontalAlignment="Center" />

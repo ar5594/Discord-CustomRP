@@ -3,8 +3,11 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <RootNamespace>MultiCustomRP.Core</RootNamespace>
-    <AssemblyName>MultiCustomRP.Core</AssemblyName>
   </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" />
+  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\DiscordRPC\DiscordRPC.csproj" />
