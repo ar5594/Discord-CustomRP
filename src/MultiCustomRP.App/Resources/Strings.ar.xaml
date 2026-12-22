@@ -142,6 +142,7 @@
     <sys:String x:Key="Validation.max_enabled">الحد الأقصى 5 أنشطة مفعّلة. عطّل نشاطًا آخر أولًا.</sys:String>
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>
+    <sys:String x:Key="Validation.empty_activity">أضف اسمًا أو نصًا أو صورة قبل الاتصال. ديسكورد لا يعرض نشاطًا فارغًا.</sys:String>
     <sys:String x:Key="Validation.invalid_date">صيغة التاريخ غير صحيحة. استخدم: 2026-12-21 23:45</sys:String>
 
     <sys:String x:Key="Error.ConnectFailed">تعذر الاتصال بـ Discord. تأكد أن Discord مفتوح.</sys:String>

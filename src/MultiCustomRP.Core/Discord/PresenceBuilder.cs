@@ -65,6 +65,10 @@ public static partial class PresenceBuilder
 
         string details = NormalizeLeadingSpace(slot.Details);
         string state = NormalizeLeadingSpace(slot.State);
+        // DiscordRPC accepts at most 256 characters for the custom activity name.
+        string name = (slot.Name ?? "").Trim();
+        if (name.Length > FieldLimits.Name)
+            name = name.Substring(0, FieldLimits.Name);
 
         if (slot.PartySize > slot.PartyMax)
             slot.PartyMax = slot.PartySize;
@@ -80,6 +84,7 @@ public static partial class PresenceBuilder
 
         var rp = new RichPresence
         {
+            Name = name,
             Type = slot.ActivityType,
             StatusDisplay = slot.StatusDisplay,
             Details = details,

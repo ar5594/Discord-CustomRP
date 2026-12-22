@@ -15,7 +15,9 @@ public static class SampleData
             Label = "MoonRider",
             Enabled = true,
             ApplicationId = "1440799915340206191",
-            Type = (int)ActivityType.Playing,
+            // Watching shows next to another app's Playing card (e.g. the Freebuff app),
+            // while Discord keeps only one Playing card per user.
+            Type = (int)ActivityType.Watching,
             Display = (int)StatusDisplayType.State,
             Name = "MoonRider",
             Details = "Random test 4729",

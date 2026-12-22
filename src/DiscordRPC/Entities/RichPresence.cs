@@ -52,6 +52,24 @@ namespace DiscordRPC
         protected internal string _stateUrl;
 
         /// <summary>
+        /// The custom application name shown in Discord instead of the registered app name.
+        /// (Multi-CustomRP: restored from the upstream app, which sends this field.)
+        /// <para>Max 256 characters</para>
+        /// </summary>
+        [JsonProperty("name", NullValueHandling = NullValueHandling.Ignore)]
+        public string Name
+        {
+            get { return _name; }
+            set
+            {
+                if (!ValidateString(value, out _name, false, 256))
+                    throw new StringOutOfRangeException("Name", 0, 256);
+            }
+        }
+        /// <summary>Inernal inner name string</summary>
+        protected internal string _name;
+
+        /// <summary>
         /// What the user is currently doing. For example, "Competitive - Total Mayhem".
         /// <para>Max 128 characters</para>
         /// </summary>
@@ -230,6 +248,7 @@ namespace DiscordRPC
 
             if (State != other.State ||
                 StateUrl != other.StateUrl ||
+                Name != other.Name ||
                 Details != other.Details ||
                 DetailsUrl != other.DetailsUrl ||
                 Type != other.Type)
@@ -305,6 +324,7 @@ namespace DiscordRPC
             var presence = new RichPresence();
             presence.State = State;
             presence.StateUrl = StateUrl;
+            presence.Name = Name;
             presence.Details = Details;
             presence.DetailsUrl = DetailsUrl;
             presence.Type = Type;
@@ -509,6 +529,7 @@ namespace DiscordRPC
             {
                 State = this._state != null ? _state.Clone() as string : null,
                 StateUrl = this._stateUrl != null ? _stateUrl.Clone() as string : null,
+                Name = this._name != null ? _name.Clone() as string : null,
                 Details = this._details != null ? _details.Clone() as string : null,
                 DetailsUrl = this._detailsUrl != null ? _detailsUrl.Clone() as string : null,
                 Type = this.Type,
@@ -557,6 +578,7 @@ namespace DiscordRPC
         {
             this._state = presence.State;
             this._stateUrl = presence.StateUrl;
+            this._name = presence.Name;
             this._details = presence.Details;
             this._detailsUrl = presence.DetailsUrl;
             this.Type = presence.Type;
@@ -633,11 +655,6 @@ namespace DiscordRPC
         [JsonProperty("application_id")]
         public string ClientID { get; private set; }
 
-        /// <summary>
-        /// Name of the bot
-        /// </summary>
-        [JsonProperty("name")]
-        public string Name { get; private set; }
-
+        // The application name from Discord is read through BaseRichPresence.Name ("name").
     }
 }
