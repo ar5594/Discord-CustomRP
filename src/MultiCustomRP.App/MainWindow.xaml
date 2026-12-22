@@ -617,13 +617,33 @@
                                         </Grid>
 
                                         <TextBlock Text="{DynamicResource Editor.LargeImage}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
-                                                           Text="{Binding SelectedActivity.LargeImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                           Placeholder="{DynamicResource Ph.ImageKey}"
-                                                           MaxLength="256"
-                                                           CounterKind="Characters"
-                                                           IsLtr="True"
-                                                           FieldName="LargeImageKey" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
+                                                               Text="{Binding SelectedActivity.LargeImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                               Placeholder="{DynamicResource Ph.ImageKey}"
+                                                               MaxLength="256"
+                                                               CounterKind="Characters"
+                                                               IsLtr="True"
+                                                               FieldName="LargeImageKey" />
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding UploadLargeImageCommand}"
+                                                    ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                    Height="36"
+                                                    MinHeight="36"
+                                                    Padding="10,6"
+                                                    Margin="8,22,0,12"
+                                                    VerticalAlignment="Top">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="15" />
+                                                    <TextBlock Text="{Binding UploadLargeImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />
@@ -648,13 +668,33 @@
                                         <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,12" />
 
                                         <TextBlock Text="{DynamicResource Editor.SmallImage}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
-                                                           Text="{Binding SelectedActivity.SmallImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                           Placeholder="{DynamicResource Ph.ImageKey}"
-                                                           MaxLength="256"
-                                                           CounterKind="Characters"
-                                                           IsLtr="True"
-                                                           FieldName="SmallImageKey" />
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
+                                                               Text="{Binding SelectedActivity.SmallImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                               Placeholder="{DynamicResource Ph.ImageKey}"
+                                                               MaxLength="256"
+                                                               CounterKind="Characters"
+                                                               IsLtr="True"
+                                                               FieldName="SmallImageKey" />
+                                            <Button Grid.Column="1"
+                                                    Style="{StaticResource SecondaryButtonStyle}"
+                                                    Command="{Binding UploadSmallImageCommand}"
+                                                    ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                    Height="36"
+                                                    MinHeight="36"
+                                                    Padding="10,6"
+                                                    Margin="8,22,0,12"
+                                                    VerticalAlignment="Top">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="15" />
+                                                    <TextBlock Text="{Binding UploadSmallImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
                                         <Grid>
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="*" />

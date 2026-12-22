@@ -58,6 +58,16 @@
     <sys:String x:Key="Editor.ImageKey">مفتاح الصورة أو رابطها</sys:String>
     <sys:String x:Key="Editor.ImageText">نص الصورة</sys:String>
     <sys:String x:Key="Editor.ImageUrl">رابط الصورة</sys:String>
+    <sys:String x:Key="Editor.UploadImage">رفع صورة</sys:String>
+    <sys:String x:Key="Editor.UploadingImage">جارٍ الرفع…</sys:String>
+    <sys:String x:Key="Tooltip.UploadImage">اختر صورة من جهازك. تُرفع الصورة إلى catbox.moe للحصول على رابط وتوضع في حقل الصورة.</sys:String>
+    <sys:String x:Key="Upload.DialogTitle">اختر صورة</sys:String>
+    <sys:String x:Key="Upload.Filter">ملفات الصور (*.png;*.jpg;*.jpeg;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.gif;*.webp</sys:String>
+    <sys:String x:Key="Upload.Uploading">جارٍ رفع الصورة…</sys:String>
+    <sys:String x:Key="Upload.Success">تم رفع الصورة ووضع رابطها في الحقل.</sys:String>
+    <sys:String x:Key="Upload.Failed">تعذر رفع الصورة: {0}</sys:String>
+    <sys:String x:Key="Upload.TooLarge">حجم الصورة أكبر من 10 ميغابايت.</sys:String>
+    <sys:String x:Key="Upload.Unsupported">نوع الصورة غير مدعوم. استخدم PNG أو JPG أو GIF أو WebP.</sys:String>
     <sys:String x:Key="Editor.Buttons">الأزرار</sys:String>
     <sys:String x:Key="Editor.Button1">الزر الأول</sys:String>
     <sys:String x:Key="Editor.Button2">الزر الثاني</sys:String>

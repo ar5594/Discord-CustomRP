@@ -58,6 +58,16 @@
     <sys:String x:Key="Editor.ImageKey">Image key or URL</sys:String>
     <sys:String x:Key="Editor.ImageText">Image text</sys:String>
     <sys:String x:Key="Editor.ImageUrl">Image URL</sys:String>
+    <sys:String x:Key="Editor.UploadImage">Upload image</sys:String>
+    <sys:String x:Key="Editor.UploadingImage">Uploading…</sys:String>
+    <sys:String x:Key="Tooltip.UploadImage">Pick an image from your PC. It is uploaded to catbox.moe to get a link and placed in the image field.</sys:String>
+    <sys:String x:Key="Upload.DialogTitle">Choose an image</sys:String>
+    <sys:String x:Key="Upload.Filter">Image files (*.png;*.jpg;*.jpeg;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.gif;*.webp</sys:String>
+    <sys:String x:Key="Upload.Uploading">Uploading image…</sys:String>
+    <sys:String x:Key="Upload.Success">Image uploaded. Its link is in the field.</sys:String>
+    <sys:String x:Key="Upload.Failed">Could not upload the image: {0}</sys:String>
+    <sys:String x:Key="Upload.TooLarge">The image is larger than 10 MB.</sys:String>
+    <sys:String x:Key="Upload.Unsupported">Unsupported image type. Use PNG, JPG, GIF or WebP.</sys:String>
     <sys:String x:Key="Editor.Buttons">Buttons</sys:String>
     <sys:String x:Key="Editor.Button1">Button 1</sys:String>
     <sys:String x:Key="Editor.Button2">Button 2</sys:String>

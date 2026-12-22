@@ -29,6 +29,8 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     private int _connectedCount;
     private int _connectingCount;
     private bool _isBusy;
+    private bool _isUploadingLargeImage;
+    private bool _isUploadingSmallImage;
     private string _noticeText = "";
     private CancellationTokenSource? _noticeCts;
 
@@ -46,6 +48,8 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         ConnectAllCommand = new AsyncRelayCommand(ConnectAllAsync, CanConnectAll);
         DisconnectAllCommand = new AsyncRelayCommand(DisconnectAllAsync, CanDisconnectAll);
         UpdateAllCommand = new AsyncRelayCommand(UpdateAllAsync, CanUpdateAll);
+        UploadLargeImageCommand = new AsyncRelayCommand(() => UploadImageAsync(true), CanUploadImage);
+        UploadSmallImageCommand = new AsyncRelayCommand(() => UploadImageAsync(false), CanUploadImage);
 
         BuildOptions();
 
@@ -256,6 +260,113 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         foreach (ActivityItemViewModel item in Activities)
             item.RefreshLocalization();
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(UploadLargeImageText));
+        OnPropertyChanged(nameof(UploadSmallImageText));
+    }
+
+    // ------------------------------------------------------------------ image upload
+
+    public IAsyncRelayCommand UploadLargeImageCommand { get; }
+    public IAsyncRelayCommand UploadSmallImageCommand { get; }
+
+    public bool IsUploadingLargeImage
+    {
+        get => _isUploadingLargeImage;
+        private set
+        {
+            if (_isUploadingLargeImage == value) return;
+            _isUploadingLargeImage = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(UploadLargeImageText));
+            NotifyUploadCommands();
+        }
+    }
+
+    public bool IsUploadingSmallImage
+    {
+        get => _isUploadingSmallImage;
+        private set
+        {
+            if (_isUploadingSmallImage == value) return;
+            _isUploadingSmallImage = value;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(UploadSmallImageText));
+            NotifyUploadCommands();
+        }
+    }
+
+    public string UploadLargeImageText =>
+        Loc.Get(_isUploadingLargeImage ? "Editor.UploadingImage" : "Editor.UploadImage");
+
+    public string UploadSmallImageText =>
+        Loc.Get(_isUploadingSmallImage ? "Editor.UploadingImage" : "Editor.UploadImage");
+
+    private bool CanUploadImage() =>
+        SelectedActivity is not null && !_isUploadingLargeImage && !_isUploadingSmallImage;
+
+    private void NotifyUploadCommands()
+    {
+        UploadLargeImageCommand.NotifyCanExecuteChanged();
+        UploadSmallImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private async Task UploadImageAsync(bool large)
+    {
+        ActivityItemViewModel? item = SelectedActivity;
+        if (item is null || !CanUploadImage()) return;
+
+        var dialog = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = Loc.Get("Upload.DialogTitle", "Choose an image"),
+            Filter = Loc.Get("Upload.Filter", "Image files|*.png;*.jpg;*.jpeg;*.gif;*.webp"),
+            CheckFileExists = true,
+            Multiselect = false,
+        };
+
+        if (dialog.ShowDialog() != true) return;
+
+        string path = dialog.FileName;
+        if (!ImageUploadService.IsSupported(path))
+        {
+            ShowNotice(Loc.Get("Upload.Unsupported"));
+            return;
+        }
+
+        try
+        {
+            var info = new System.IO.FileInfo(path);
+            if (!info.Exists || info.Length == 0 || info.Length > ImageUploadService.MaxFileBytes)
+            {
+                ShowNotice(Loc.Get("Upload.TooLarge"));
+                return;
+            }
+        }
+        catch (Exception ex)
+        {
+            ShowNotice(Loc.Format("Upload.Failed", "Could not upload the image: {0}", ex.Message));
+            return;
+        }
+
+        if (large) IsUploadingLargeImage = true;
+        else IsUploadingSmallImage = true;
+        ShowNotice(Loc.Get("Upload.Uploading"));
+
+        try
+        {
+            string url = await ImageUploadService.UploadAsync(path);
+            if (large) item.LargeImageKey = url;
+            else item.SmallImageKey = url;
+            ShowNotice(Loc.Get("Upload.Success"));
+        }
+        catch (Exception ex)
+        {
+            ShowNotice(Loc.Format("Upload.Failed", "Could not upload the image: {0}", ex.Message));
+        }
+        finally
+        {
+            if (large) IsUploadingLargeImage = false;
+            else IsUploadingSmallImage = false;
+        }
     }
 
     // ------------------------------------------------------------------ toolbar state
@@ -514,6 +625,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         ConnectAllCommand.NotifyCanExecuteChanged();
         DisconnectAllCommand.NotifyCanExecuteChanged();
         UpdateAllCommand.NotifyCanExecuteChanged();
+        NotifyUploadCommands();
     }
 
     private ValidationIssue? FirstConnectIssue(ActivityItemViewModel item)
