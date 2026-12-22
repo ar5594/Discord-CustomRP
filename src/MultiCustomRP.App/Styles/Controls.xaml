@@ -447,8 +447,11 @@
                             <Border x:Name="Overlay" Background="{DynamicResource TextPrimaryBrush}" Opacity="0" CornerRadius="5" />
                         </Border>
                         <ToggleButton x:Name="ToggleButton"
+                                      Style="{x:Null}"
                                       Focusable="False"
                                       ClickMode="Press"
+                                      HorizontalAlignment="Stretch"
+                                      VerticalAlignment="Stretch"
                                       Background="Transparent"
                                       IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
                             <ToggleButton.Template>
