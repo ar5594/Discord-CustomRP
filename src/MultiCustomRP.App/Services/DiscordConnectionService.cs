@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using DiscordRPC;
 using DiscordRPC.Logging;
 using MultiCustomRP.Core.Discord;
@@ -19,6 +20,7 @@ public sealed class DiscordConnectionService : IDisposable
         public string SlotId = "";
         public DiscordRpcClient Client = null!;
         public int ProcessId;
+        public Process? Helper;
         public DateTime ConnectedAtUtc;
         public RichPresence? PendingPresence;
         public volatile bool Ready;
@@ -68,11 +70,18 @@ public sealed class DiscordConnectionService : IDisposable
                 };
 
                 var client = new DiscordRpcClient(appId, pipe: slot.Pipe, logger: new NullLogger());
-                int fakePid = DiscordProcessId.AllocateFakeProcessId(slot.SlotId, index);
+
+                // Discord shows an activity only while its PID is a running process, so
+                // each activity owns a hidden helper process and uses its real PID.
+                Process? helper = PresenceHelper.Start();
+                int fakePid = helper is not null
+                    ? helper.Id
+                    : DiscordProcessId.AllocateFakeProcessId(slot.SlotId, index);
                 if (!DiscordProcessId.TrySetProcessId(client, fakePid))
                     fakePid = client.ProcessID;
 
                 active.ProcessId = fakePid;
+                active.Helper = helper;
                 active.Client = client;
 
                 client.OnReady += (_, _) =>
@@ -117,6 +126,7 @@ public sealed class DiscordConnectionService : IDisposable
                     {
                         active.Closing = true;
                         try { client.Dispose(); } catch { }
+                        PresenceHelper.Stop(active.Helper);
                         active.ReadySignal.TrySetResult(false);
                     }
                 }
@@ -124,6 +134,7 @@ public sealed class DiscordConnectionService : IDisposable
                 {
                     active.Closing = true;
                     try { client.Dispose(); } catch { }
+                    PresenceHelper.Stop(active.Helper);
                     active.ReadySignal.TrySetException(ex);
                 }
 
@@ -151,6 +162,8 @@ public sealed class DiscordConnectionService : IDisposable
             {
                 // Ignore cleanup errors on a failed connection.
             }
+
+            PresenceHelper.Stop(connection.Helper);
 
             string error = readyTask.Status == TaskStatus.Faulted && readyTask.Exception?.InnerException is { } ex
                 ? ex.Message
@@ -211,8 +224,15 @@ public sealed class DiscordConnectionService : IDisposable
             {
                 // Connection may already be gone.
             }
+        });
 
+        // Give the IPC thread time to write the clear frame before the pipe closes.
+        await Task.Delay(350);
+
+        await Task.Run(() =>
+        {
             try { connection.Client.Dispose(); } catch { }
+            PresenceHelper.Stop(connection.Helper);
         });
     }
 
@@ -238,8 +258,16 @@ public sealed class DiscordConnectionService : IDisposable
             {
                 // Ignore cleanup errors during shutdown.
             }
+        }
 
+        // Give the IPC threads time to write the clear frames before the pipes close.
+        if (list.Count > 0)
+            Thread.Sleep(350);
+
+        foreach (ActiveConnection connection in list)
+        {
             try { connection.Client.Dispose(); } catch { }
+            PresenceHelper.Stop(connection.Helper);
         }
     }
 

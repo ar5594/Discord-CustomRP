@@ -1,4 +1,5 @@
 using System.Windows;
+using MultiCustomRP.App.Services;
 using Wpf.Ui.Appearance;
 using Wpf.Ui.Controls;
 
@@ -7,6 +8,18 @@ namespace MultiCustomRP.App;
 public partial class App : Application
 {
     public static App? CurrentApp => Current as App;
+
+    protected override void OnStartup(StartupEventArgs e)
+    {
+        if (e.Args.Length >= 2 && e.Args[0] == PresenceHelper.Argument &&
+            int.TryParse(e.Args[1], out int parentProcessId))
+        {
+            PresenceHelper.Run(parentProcessId);
+            return;
+        }
+
+        base.OnStartup(e);
+    }
 
     public void ApplyTheme(bool dark)
     {

@@ -5,6 +5,7 @@
     Local changes:
       1. Assets.Merge null-safety fix (taken from upstream master, unreleased on NuGet).
       2. DiscordRpcClient.OverrideProcessID sets the PID of every RPC command (fake PID per slot).
+      3. RpcConnection.EnqueueCommand signals the IPC thread so queued commands are sent at once.
     The NuGet package 1.6.1.70 crashes with NullReferenceException when Discord echoes
     empty image assets; see tools/DiscordProbe.
   -->

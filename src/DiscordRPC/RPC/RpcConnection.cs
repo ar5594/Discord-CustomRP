@@ -182,6 +182,10 @@ namespace DiscordRPC.RPC
 				//Enqueue the message
 				_rtqueue.Enqueue(command);
 			}
+
+			//Multi-CustomRP patch: wake the IPC thread so the command is written at once
+			//instead of waiting for the next poll or shutdown.
+			queueUpdatedEvent.Set();
 		}
 
 		/// <summary>
