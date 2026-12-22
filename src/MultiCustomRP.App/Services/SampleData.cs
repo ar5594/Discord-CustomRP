@@ -12,25 +12,25 @@ public static class SampleData
 
         var activity = new ActivitySlot
         {
-            Label = "Freebuff",
+            Label = "MoonRider",
             Enabled = true,
             ApplicationId = "1440799915340206191",
             Type = (int)ActivityType.Playing,
             Display = (int)StatusDisplayType.State,
-            Name = "Freebuff",
-            Details = "Coding with Freebuff",
-            State = "Building Multi-CustomRP in .NET 11",
+            Name = "MoonRider",
+            Details = "Random test 4729",
+            State = "Checking presence 8391",
             PartySize = 2,
             PartyMax = 5,
             Timestamps = (int)ActivityTimestampType.SinceLastConnection,
             LargeImageKey = "freebuff",
-            LargeImageText = "Freebuff",
+            LargeImageText = "MoonRider",
             SmallImageKey = "code",
-            SmallImageText = ".NET 11",
-            Button1Text = "Freebuff",
-            Button1Url = "https://freebuff.com/",
-            Button2Text = "GitHub",
-            Button2Url = "https://github.com/",
+            SmallImageText = "Small 42",
+            Button1Text = "Moon Site",
+            Button1Url = "https://example.com/",
+            Button2Text = "Second Link",
+            Button2Url = "https://example.org/",
         };
 
         return [activity];
