@@ -922,6 +922,10 @@
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center" />
                                                     </Border>
+                                                    <!-- Configured large image URL, drawn over the placeholder -->
+                                                    <Border Width="72" Height="72"
+                                                            CornerRadius="16"
+                                                            Background="{Binding SelectedActivity.PreviewLargeImage, Converter={StaticResource ImageToBrush}}" />
                                                     <Border Width="26" Height="26"
                                                             CornerRadius="13"
                                                             Background="{DynamicResource PreviewBgBrush}"
@@ -929,20 +933,26 @@
                                                             VerticalAlignment="Bottom"
                                                             Margin="0,0,-4,-4"
                                                             Visibility="{Binding SelectedActivity.HasSmallImage, Converter={StaticResource BoolToVis}}">
-                                                        <Border Width="21" Height="21" CornerRadius="11" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                            <Border.Background>
-                                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
-                                                                    <GradientStop Color="#3FB950" Offset="0" />
-                                                                    <GradientStop Color="#1E8E3E" Offset="1" />
-                                                                </LinearGradientBrush>
-                                                            </Border.Background>
-                                                            <TextBlock Text="{Binding SelectedActivity.PreviewSmallInitial}"
-                                                                       FontSize="10"
-                                                                       FontWeight="Bold"
-                                                                       Foreground="White"
-                                                                       HorizontalAlignment="Center"
-                                                                       VerticalAlignment="Center" />
-                                                        </Border>
+                                                        <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
+                                                            <Border Width="21" Height="21" CornerRadius="11">
+                                                                <Border.Background>
+                                                                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                                        <GradientStop Color="#3FB950" Offset="0" />
+                                                                        <GradientStop Color="#1E8E3E" Offset="1" />
+                                                                    </LinearGradientBrush>
+                                                                </Border.Background>
+                                                                <TextBlock Text="{Binding SelectedActivity.PreviewSmallInitial}"
+                                                                           FontSize="10"
+                                                                           FontWeight="Bold"
+                                                                           Foreground="White"
+                                                                           HorizontalAlignment="Center"
+                                                                           VerticalAlignment="Center" />
+                                                            </Border>
+                                                            <!-- Configured small image URL, drawn over the placeholder -->
+                                                            <Border Width="21" Height="21"
+                                                                    CornerRadius="11"
+                                                                    Background="{Binding SelectedActivity.PreviewSmallImage, Converter={StaticResource ImageToBrush}}" />
+                                                        </Grid>
                                                     </Border>
                                                 </Grid>
 

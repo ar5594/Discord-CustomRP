@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Media;
 
 namespace MultiCustomRP.App.Converters;
 
@@ -26,6 +27,21 @@ public sealed class StringEmptyToVisibilityConverter : IValueConverter
         if (string.Equals(parameter as string, "invert", StringComparison.OrdinalIgnoreCase))
             empty = !empty;
         return empty ? Visibility.Visible : Visibility.Collapsed;
+    }
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
+/// <summary>Wraps an <see cref="ImageSource"/> in a fill brush for a rounded Border; null when there is no image.</summary>
+public sealed class ImageSourceToBrushConverter : IValueConverter
+{
+    public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
+    {
+        if (value is not ImageSource source) return null;
+        var brush = new ImageBrush(source) { Stretch = Stretch.UniformToFill };
+        if (brush.CanFreeze) brush.Freeze();
+        return brush;
     }
 
     public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>

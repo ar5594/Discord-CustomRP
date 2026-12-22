@@ -1,6 +1,7 @@
 using System.Collections;
 using System.ComponentModel;
 using System.Globalization;
+using System.Windows.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiscordRPC;
 using MultiCustomRP.App.Services;
@@ -30,6 +31,10 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     private string _timestampText = "";
     private DateTime _connectedAtUtc;
     private DateTime _presenceUpdatedAtUtc;
+    private ImageSource? _previewLargeImage;
+    private ImageSource? _previewSmallImage;
+    private string _previewLargeImageUrl = "\u0000";
+    private string _previewSmallImageUrl = "\u0000";
 
     public ActivityItemViewModel(ActivitySlot slot, MainViewModel owner)
     {
@@ -39,6 +44,7 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         _customEndText = FormatDate(slot.CustomTimestampEnd);
         _connectedAtUtc = owner.StartedAtUtc;
         _presenceUpdatedAtUtc = owner.StartedAtUtc;
+        RefreshPreviewImages();
     }
 
     public ActivitySlot Slot { get; }
@@ -312,6 +318,12 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public string PreviewSmallInitial =>
         string.IsNullOrWhiteSpace(Slot.SmallImageText) ? "" : Slot.SmallImageText.Trim()[0].ToString();
 
+    /// <summary>Image shown in the preview large tile when the large image key is a URL; null keeps the letter placeholder.</summary>
+    public ImageSource? PreviewLargeImage => _previewLargeImage;
+
+    /// <summary>Image shown in the preview small badge when the small image key is a URL; null keeps the letter placeholder.</summary>
+    public ImageSource? PreviewSmallImage => _previewSmallImage;
+
     public bool HasSmallImage =>
         !string.IsNullOrWhiteSpace(Slot.SmallImageKey) || PreviewSmallInitial.Length > 0;
 
@@ -504,6 +516,63 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         OnPropertyChanged(nameof(ShowButton2));
         OnPropertyChanged(nameof(PreviewButton1Text));
         OnPropertyChanged(nameof(PreviewButton2Text));
+        RefreshPreviewImages();
+    }
+
+    private void RefreshPreviewImages()
+    {
+        string largeUrl = (Slot.LargeImageKey ?? "").Trim();
+        if (!string.Equals(largeUrl, _previewLargeImageUrl, StringComparison.Ordinal))
+        {
+            _previewLargeImageUrl = largeUrl;
+            _ = LoadPreviewImageAsync(largeUrl, large: true);
+        }
+
+        string smallUrl = (Slot.SmallImageKey ?? "").Trim();
+        if (!string.Equals(smallUrl, _previewSmallImageUrl, StringComparison.Ordinal))
+        {
+            _previewSmallImageUrl = smallUrl;
+            _ = LoadPreviewImageAsync(smallUrl, large: false);
+        }
+    }
+
+    private async Task LoadPreviewImageAsync(string url, bool large)
+    {
+        ImageSource? image = null;
+        if (PreviewImageLoader.IsImageUrl(url))
+            image = await PreviewImageLoader.LoadAsync(url, large ? 144 : 52);
+
+        // Drop the result when the field changed while the image was loading.
+        string current = ((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim();
+        if (!string.Equals(current, url, StringComparison.Ordinal)) return;
+
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+        {
+            dispatcher.Invoke(() => ApplyPreviewImage(url, large, image));
+            return;
+        }
+
+        ApplyPreviewImage(url, large, image);
+    }
+
+    private void ApplyPreviewImage(string url, bool large, ImageSource? image)
+    {
+        if (!string.Equals(((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim(), url, StringComparison.Ordinal))
+            return;
+
+        if (large)
+        {
+            if (ReferenceEquals(_previewLargeImage, image)) return;
+            _previewLargeImage = image;
+            OnPropertyChanged(nameof(PreviewLargeImage));
+        }
+        else
+        {
+            if (ReferenceEquals(_previewSmallImage, image)) return;
+            _previewSmallImage = image;
+            OnPropertyChanged(nameof(PreviewSmallImage));
+        }
     }
 
     public void RefreshLocalization()
