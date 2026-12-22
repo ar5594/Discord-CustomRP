@@ -2,6 +2,8 @@ using System.Collections;
 using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using DiscordRPC;
 using MultiCustomRP.App.Services;
@@ -35,6 +37,14 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     private ImageSource? _previewSmallImage;
     private string _previewLargeImageUrl = "\u0000";
     private string _previewSmallImageUrl = "\u0000";
+    private IReadOnlyList<BitmapSource>? _largeFrames;
+    private IReadOnlyList<TimeSpan>? _largeDelays;
+    private int _largeFrameIndex;
+    private DispatcherTimer? _largeTimer;
+    private IReadOnlyList<BitmapSource>? _smallFrames;
+    private IReadOnlyList<TimeSpan>? _smallDelays;
+    private int _smallFrameIndex;
+    private DispatcherTimer? _smallTimer;
 
     public ActivityItemViewModel(ActivitySlot slot, MainViewModel owner)
     {
@@ -538,37 +548,113 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
 
     private async Task LoadPreviewImageAsync(string url, bool large)
     {
-        ImageSource? image = null;
+        PreviewImage? image = null;
         if (PreviewImageLoader.IsImageUrl(url))
-            image = await PreviewImageLoader.LoadAsync(url, large ? 144 : 52);
-
-        // Drop the result when the field changed while the image was loading.
-        string current = ((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim();
-        if (!string.Equals(current, url, StringComparison.Ordinal)) return;
-
-        var dispatcher = System.Windows.Application.Current?.Dispatcher;
-        if (dispatcher is not null && !dispatcher.CheckAccess())
         {
-            dispatcher.Invoke(() => ApplyPreviewImage(url, large, image));
+            byte[]? bytes = await PreviewImageLoader.DownloadAsync(url);
+            if (bytes is not null)
+            {
+                int pixelWidth = large ? 144 : 52;
+                var dispatcher = System.Windows.Application.Current?.Dispatcher;
+                image = dispatcher is not null && !dispatcher.CheckAccess()
+                    ? await dispatcher.InvokeAsync(() => PreviewImageLoader.Decode(bytes, pixelWidth))
+                    : PreviewImageLoader.Decode(bytes, pixelWidth);
+            }
+        }
+
+        var appDispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (appDispatcher is not null && !appDispatcher.CheckAccess())
+        {
+            appDispatcher.Invoke(() => ApplyPreviewImage(url, large, image));
             return;
         }
 
         ApplyPreviewImage(url, large, image);
     }
 
-    private void ApplyPreviewImage(string url, bool large, ImageSource? image)
+    private void ApplyPreviewImage(string url, bool large, PreviewImage? image)
     {
         if (!string.Equals(((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim(), url, StringComparison.Ordinal))
             return;
 
         if (large)
         {
+            _largeTimer?.Stop();
+            _largeFrames = image?.Frames;
+            _largeDelays = image?.Delays;
+            _largeFrameIndex = 0;
+            SetPreviewFrame(large: true);
+            if (image is { IsAnimated: true })
+            {
+                _largeTimer = CreateFrameTimer(advance: () =>
+                {
+                    if (_largeFrames is null || _largeDelays is null) return;
+                    _largeFrameIndex = (_largeFrameIndex + 1) % _largeFrames.Count;
+                    SetPreviewFrame(large: true);
+                    _largeTimer!.Interval = _largeDelays[_largeFrameIndex];
+                });
+                _largeTimer.Interval = _largeDelays![0];
+                _largeTimer.Start();
+            }
+            else
+            {
+                _largeTimer = null;
+            }
+        }
+        else
+        {
+            _smallTimer?.Stop();
+            _smallFrames = image?.Frames;
+            _smallDelays = image?.Delays;
+            _smallFrameIndex = 0;
+            SetPreviewFrame(large: false);
+            if (image is { IsAnimated: true })
+            {
+                _smallTimer = CreateFrameTimer(advance: () =>
+                {
+                    if (_smallFrames is null || _smallDelays is null) return;
+                    _smallFrameIndex = (_smallFrameIndex + 1) % _smallFrames.Count;
+                    SetPreviewFrame(large: false);
+                    _smallTimer!.Interval = _smallDelays[_smallFrameIndex];
+                });
+                _smallTimer.Interval = _smallDelays![0];
+                _smallTimer.Start();
+            }
+            else
+            {
+                _smallTimer = null;
+            }
+        }
+    }
+
+    private DispatcherTimer CreateFrameTimer(Action advance)
+    {
+        var timer = new DispatcherTimer(DispatcherPriority.Render);
+        timer.Tick += (_, _) =>
+        {
+            if (!_owner.Activities.Contains(this))
+            {
+                timer.Stop();
+                return;
+            }
+
+            advance();
+        };
+        return timer;
+    }
+
+    private void SetPreviewFrame(bool large)
+    {
+        if (large)
+        {
+            ImageSource? image = _largeFrames is { Count: > 0 } frames ? frames[_largeFrameIndex] : null;
             if (ReferenceEquals(_previewLargeImage, image)) return;
             _previewLargeImage = image;
             OnPropertyChanged(nameof(PreviewLargeImage));
         }
         else
         {
+            ImageSource? image = _smallFrames is { Count: > 0 } frames ? frames[_smallFrameIndex] : null;
             if (ReferenceEquals(_previewSmallImage, image)) return;
             _previewSmallImage = image;
             OnPropertyChanged(nameof(PreviewSmallImage));
