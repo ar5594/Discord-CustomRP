@@ -31,6 +31,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private ActivityItemViewModel? _dragItem;
     private ListBoxItem? _dragSourceContainer;
     private Point _dragPointerOffset;
+    private double _dragGhostX;
+    private double _dragListTop;
+    private double _dragListBottom;
+    private double _dragGhostHeight;
     private const double GhostMargin = 24;
 
     public MainWindow()
@@ -443,6 +447,11 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         Point pointer = e.GetPosition(RootGrid);
         Point cardTopLeft = container.TranslatePoint(new Point(0, 0), RootGrid);
         _dragPointerOffset = new Point(pointer.X - cardTopLeft.X, pointer.Y - cardTopLeft.Y);
+        _dragGhostX = cardTopLeft.X;
+        _dragGhostHeight = container.ActualHeight;
+        Point listTopLeft = ActivitiesList.TranslatePoint(new Point(0, 0), RootGrid);
+        _dragListTop = listTopLeft.Y;
+        _dragListBottom = _dragListTop + ActivitiesList.ActualHeight;
 
         ShowGhost(container);
         dragged.IsDragging = true;
@@ -489,8 +498,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             return;
 
         Point pointer = e.GetPosition(RootGrid);
-        DragGhostPopup.HorizontalOffset = pointer.X - _dragPointerOffset.X - GhostMargin;
-        DragGhostPopup.VerticalOffset = pointer.Y - _dragPointerOffset.Y - GhostMargin;
+
+        // Vertical only: keep the card in its column and inside the activities list.
+        double maxTop = Math.Max(_dragListTop, _dragListBottom - _dragGhostHeight);
+        double top = Math.Clamp(pointer.Y - _dragPointerOffset.Y, _dragListTop, maxTop);
+
+        DragGhostPopup.HorizontalOffset = _dragGhostX - GhostMargin;
+        DragGhostPopup.VerticalOffset = top - GhostMargin;
     }
 
     private void UpdateDropTarget(MouseEventArgs e)
