@@ -106,8 +106,15 @@ public sealed class FieldBox : Control
     {
         base.OnPropertyChanged(e);
 
-        if (e.Property == TextProperty || e.Property == ErrorTextProperty)
+        if (e.Property == TextProperty)
+        {
+            UpdateContentDirection();
             UpdateVisualState();
+        }
+        else if (e.Property == ErrorTextProperty)
+        {
+            UpdateVisualState();
+        }
 
         if (e.Property == IsLtrProperty)
             ApplyDirection();
@@ -118,14 +125,62 @@ public sealed class FieldBox : Control
         // LTR fields (IDs, URLs, dates) keep left-to-right text even in Arabic UI.
         if (IsLtr)
         {
-            if (_textBox is not null) _textBox.FlowDirection = FlowDirection.LeftToRight;
-            if (_placeholder is not null) _placeholder.FlowDirection = FlowDirection.LeftToRight;
+            _textBox?.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
+            _placeholder?.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
             return;
         }
 
-        _textBox?.ClearValue(FlowDirectionProperty);
         _placeholder?.ClearValue(FlowDirectionProperty);
+        UpdateContentDirection();
     }
+
+    /// <summary>Behaves like dir="auto": direction follows the first strong character typed.</summary>
+    private void UpdateContentDirection()
+    {
+        if (_textBox is null)
+            return;
+
+        if (IsLtr)
+        {
+            if (_textBox.FlowDirection != FlowDirection.LeftToRight)
+                _textBox.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
+            return;
+        }
+
+        FlowDirection? detected = DetectDirection(Text);
+        if (detected is null)
+        {
+            if (_textBox.ReadLocalValue(FlowDirectionProperty) != DependencyProperty.UnsetValue)
+                _textBox.ClearValue(FlowDirectionProperty);
+        }
+        else if (_textBox.FlowDirection != detected.Value)
+        {
+            _textBox.SetCurrentValue(FlowDirectionProperty, detected.Value);
+        }
+    }
+
+    private static FlowDirection? DetectDirection(string? text)
+    {
+        if (string.IsNullOrEmpty(text))
+            return null;
+
+        foreach (char c in text)
+        {
+            if (char.IsWhiteSpace(c) || char.IsDigit(c))
+                continue;
+            if (IsRightToLeftLetter(c))
+                return FlowDirection.RightToLeft;
+            if (char.IsLetter(c))
+                return FlowDirection.LeftToRight;
+        }
+
+        return null;
+    }
+
+    private static bool IsRightToLeftLetter(char c) =>
+        (c >= '\u0590' && c <= '\u08FF') ||
+        (c >= '\uFB1D' && c <= '\uFDFF') ||
+        (c >= '\uFE70' && c <= '\uFEFF');
 
     private static void OnCounterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {

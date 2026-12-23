@@ -427,6 +427,17 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             EndDrag(commit: false);
             e.Handled = true;
+            return;
+        }
+
+        // Extra common redo gesture; Undo/Redo themselves are handled by the native TextBox.
+        if (e.Key == Key.Z &&
+            Keyboard.Modifiers == (ModifierKeys.Control | ModifierKeys.Shift) &&
+            Keyboard.FocusedElement is TextBox textBox &&
+            ApplicationCommands.Redo.CanExecute(null, textBox))
+        {
+            ApplicationCommands.Redo.Execute(null, textBox);
+            e.Handled = true;
         }
     }
 

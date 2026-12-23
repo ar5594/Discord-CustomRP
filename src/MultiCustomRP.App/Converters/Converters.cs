@@ -33,6 +33,15 @@ public sealed class StringEmptyToVisibilityConverter : IValueConverter
         Binding.DoNothing;
 }
 
+public sealed class BoolToFlowDirectionConverter : IValueConverter
+{
+    public object Convert(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        value is true ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+    public object ConvertBack(object? value, Type targetType, object? parameter, CultureInfo culture) =>
+        Binding.DoNothing;
+}
+
 /// <summary>Wraps an <see cref="ImageSource"/> in a fill brush for a rounded Border; null when there is no image.</summary>
 public sealed class ImageSourceToBrushConverter : IValueConverter
 {

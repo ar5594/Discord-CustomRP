@@ -156,4 +156,10 @@
     <sys:String x:Key="Error.InvalidImageSmall">The small image URL is too long.</sys:String>
     <sys:String x:Key="Error.InvalidPresence">Could not prepare the activity.</sys:String>
     <sys:String x:Key="Error.PresenceRejected">Discord rejected the activity: {0}</sys:String>
+
+    <sys:String x:Key="Menu.Undo">Undo</sys:String>
+    <sys:String x:Key="Menu.Cut">Cut</sys:String>
+    <sys:String x:Key="Menu.Copy">Copy</sys:String>
+    <sys:String x:Key="Menu.Paste">Paste</sys:String>
+    <sys:String x:Key="Menu.SelectAll">Select All</sys:String>
 </ResourceDictionary>

@@ -16,6 +16,35 @@
     <conv:StringEmptyToVisibilityConverter x:Key="StringEmptyToVis" />
     <conv:IntEqualsConverter x:Key="IntEquals" />
     <conv:ImageSourceToBrushConverter x:Key="ImageToBrush" />
+    <conv:BoolToFlowDirectionConverter x:Key="BoolToFlowDirection" />
+
+    <!-- Native text editing menu, localized for both app languages -->
+    <ContextMenu x:Key="TextEditContextMenu"
+                 x:Shared="False"
+                 FlowDirection="{Binding PlacementTarget.DataContext.IsArabic, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToFlowDirection}}">
+        <MenuItem Header="{DynamicResource Menu.Undo}"
+                  Command="{x:Static ApplicationCommands.Undo}"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  InputGestureText="Ctrl+Z" />
+        <Separator />
+        <MenuItem Header="{DynamicResource Menu.Cut}"
+                  Command="{x:Static ApplicationCommands.Cut}"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  InputGestureText="Ctrl+X" />
+        <MenuItem Header="{DynamicResource Menu.Copy}"
+                  Command="{x:Static ApplicationCommands.Copy}"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  InputGestureText="Ctrl+C" />
+        <MenuItem Header="{DynamicResource Menu.Paste}"
+                  Command="{x:Static ApplicationCommands.Paste}"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  InputGestureText="Ctrl+V" />
+        <Separator />
+        <MenuItem Header="{DynamicResource Menu.SelectAll}"
+                  Command="{x:Static ApplicationCommands.SelectAll}"
+                  CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                  InputGestureText="Ctrl+A" />
+    </ContextMenu>
 
     <!-- Default text color is inherited from ContentRoot (TextElement.Foreground) -->
 
@@ -64,6 +93,8 @@
                                            Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringEmptyToVis}}" />
                                 <TextBox x:Name="PART_TextBox"
                                          Validation.ErrorTemplate="{x:Null}"
+                                         IsUndoEnabled="True"
+                                         ContextMenu="{StaticResource TextEditContextMenu}"
                                          Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                                          MaxLength="{TemplateBinding MaxLength}"
                                          AcceptsReturn="{TemplateBinding IsMultiline}"
@@ -434,6 +465,8 @@
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
+        <Setter Property="IsUndoEnabled" Value="True" />
+        <Setter Property="ContextMenu" Value="{StaticResource TextEditContextMenu}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
