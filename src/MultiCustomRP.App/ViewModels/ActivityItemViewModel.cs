@@ -22,6 +22,7 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
 
     private readonly MainViewModel _owner;
     private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
+    private readonly HashSet<string> _deferredSingleCharFields = new(StringComparer.Ordinal);
 
     private bool _isConnected;
     private bool _isConnecting;
@@ -303,12 +304,14 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public bool IsPlaying => Slot.Type == (int)ActivityType.Playing;
     public bool IsCustomTimestamp => Slot.Timestamps == (int)ActivityTimestampType.Custom;
 
+    private static bool IsRejectedSingleChar(string? value) => (value ?? "").Trim().Length == 1;
+
     public string PreviewName
     {
         get
         {
-            if (!string.IsNullOrWhiteSpace(Slot.Name)) return Slot.Name.Trim();
-            if (!string.IsNullOrWhiteSpace(Slot.Label)) return Slot.Label.Trim();
+            if (!string.IsNullOrWhiteSpace(Slot.Name) && !IsRejectedSingleChar(Slot.Name)) return Slot.Name.Trim();
+            if (!string.IsNullOrWhiteSpace(Slot.Label) && !IsRejectedSingleChar(Slot.Label)) return Slot.Label.Trim();
             return Loc.Get("Preview.Empty");
         }
     }
@@ -322,11 +325,13 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         }
     }
 
-    public string PreviewDetails => (Slot.Details ?? "").Trim();
-    public string PreviewState => (Slot.State ?? "").Trim();
+    public string PreviewDetails => IsRejectedSingleChar(Slot.Details) ? "" : (Slot.Details ?? "").Trim();
+    public string PreviewState => IsRejectedSingleChar(Slot.State) ? "" : (Slot.State ?? "").Trim();
 
     public string PreviewSmallInitial =>
-        string.IsNullOrWhiteSpace(Slot.SmallImageText) ? "" : Slot.SmallImageText.Trim()[0].ToString();
+        string.IsNullOrWhiteSpace(Slot.SmallImageText) || IsRejectedSingleChar(Slot.SmallImageText)
+            ? ""
+            : Slot.SmallImageText.Trim()[0].ToString();
 
     /// <summary>Image shown in the preview large tile when the large image key is a URL; null keeps the letter placeholder.</summary>
     public ImageSource? PreviewLargeImage => _previewLargeImage;
@@ -340,10 +345,10 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public bool ShowParty => IsPlaying && Slot.PartySize > 0 && Slot.PartyMax > 0;
     public string PartyText => Loc.Format("Preview.PartyFormat", "{0} of {1}", Slot.PartySize, Slot.PartyMax);
 
-    public bool ShowButton1 => !string.IsNullOrWhiteSpace(Slot.Button1Text) && !string.IsNullOrWhiteSpace(Slot.Button1Url);
-    public bool ShowButton2 => !string.IsNullOrWhiteSpace(Slot.Button2Text) && !string.IsNullOrWhiteSpace(Slot.Button2Url);
-    public string PreviewButton1Text => (Slot.Button1Text ?? "").Trim();
-    public string PreviewButton2Text => (Slot.Button2Text ?? "").Trim();
+    public bool ShowButton1 => !string.IsNullOrWhiteSpace(Slot.Button1Text) && !string.IsNullOrWhiteSpace(Slot.Button1Url) && !IsRejectedSingleChar(Slot.Button1Text);
+    public bool ShowButton2 => !string.IsNullOrWhiteSpace(Slot.Button2Text) && !string.IsNullOrWhiteSpace(Slot.Button2Url) && !IsRejectedSingleChar(Slot.Button2Text);
+    public string PreviewButton1Text => IsRejectedSingleChar(Slot.Button1Text) ? "" : (Slot.Button1Text ?? "").Trim();
+    public string PreviewButton2Text => IsRejectedSingleChar(Slot.Button2Text) ? "" : (Slot.Button2Text ?? "").Trim();
 
     public string TimestampText
     {
@@ -426,7 +431,12 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         }
 
         foreach (ValidationIssue issue in SlotValidator.Validate(Slot))
+        {
+            // Hide the single-character error until focus leaves the field being edited.
+            if (issue.Code == ValidationCodes.SingleCharacter && _deferredSingleCharFields.Contains(issue.Field))
+                continue;
             Add(issue.Field, Loc.ForIssue(issue));
+        }
 
         if (_customStartError.Length > 0)
             Add(nameof(Slot.CustomTimestamp), _customStartError);
@@ -503,9 +513,18 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
 
     private void Changed(string propertyName)
     {
+        // The field is still being typed in; single-character errors wait for focus loss.
+        _deferredSingleCharFields.Add(propertyName);
         OnPropertyChanged(propertyName);
         RefreshComputed();
         _owner.OnActivityEdited(this);
+    }
+
+    /// <summary>Focus left a field: allow its single-character error to show now.</summary>
+    public void EndFieldEdit(string fieldName)
+    {
+        if (_deferredSingleCharFields.Remove(fieldName))
+            Validate();
     }
 
     public void RefreshComputed()

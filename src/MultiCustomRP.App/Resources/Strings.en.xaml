@@ -13,9 +13,10 @@
     <sys:String x:Key="Sidebar.ConnectedCount">Connected ({0}/{1})</sys:String>
     <sys:String x:Key="Sidebar.Version">Version 2.0.0</sys:String>
     <sys:String x:Key="Tooltip.Theme">Toggle theme (dark / light)</sys:String>
-    <sys:String x:Key="Tooltip.Language">التبديل إلى العربية</sys:String>
+    <sys:String x:Key="Tooltip.Language">Switch to Arabic</sys:String>
     <sys:String x:Key="Tooltip.ReduceMotion">Turn animations on / off</sys:String>
     <sys:String x:Key="Tooltip.MockStatus">Discord connection state. To start: open Discord, then click Connect.</sys:String>
+    <sys:String x:Key="Tooltip.DotColors">Dot color: purple = enabled and not connected, gray = disabled, yellow = connecting, green = connected.</sys:String>
 
     <sys:String x:Key="Activities.Title">Activities</sys:String>
     <sys:String x:Key="Activities.Add">Add activity</sys:String>

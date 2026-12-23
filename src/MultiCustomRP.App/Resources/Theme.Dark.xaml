@@ -29,4 +29,30 @@
     <SolidColorBrush x:Key="PreviewButtonBgBrush" Color="#4E5058" />
     <SolidColorBrush x:Key="PreviewButtonHoverBrush" Color="#5D6069" />
     <SolidColorBrush x:Key="PreviewTimeBrush" Color="#3FB950" />
+
+    <!-- Toggle switch: purple when on, gray when off -->
+    <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#5865F2" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#4752C4" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#3C45A5" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#665865F2" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#5865F2" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="#4752C4" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="#3C45A5" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="#665865F2" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#B3FFFFFF" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOff" Color="#3A3A3A" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOffPointerOver" Color="#444444" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOffPressed" Color="#4D4D4D" />
+    <SolidColorBrush x:Key="ToggleSwitchFillOffDisabled" Color="#2A2A2A" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOff" Color="#5A5A5A" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#6A6A6A" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#7A7A7A" />
+    <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="#3A3A3A" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#9A9A9A" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#B0B0B0" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#C0C0C0" />
+    <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#5A5A5A" />
 </ResourceDictionary>

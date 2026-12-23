@@ -3,19 +3,20 @@
                     xmlns:sys="clr-namespace:System;assembly=System.Runtime">
     <!-- Arabic strings (default) -->
     <sys:String x:Key="AppName">Multi-CustomRP</sys:String>
-    <sys:String x:Key="AppTagline">Discord Rich Presence</sys:String>
+    <sys:String x:Key="AppTagline">حالة Discord</sys:String>
     <sys:String x:Key="Nav.Section">القائمة</sys:String>
     <sys:String x:Key="Nav.Activities">الأنشطة</sys:String>
     <sys:String x:Key="Nav.Settings">الإعدادات</sys:String>
-    <sys:String x:Key="Sidebar.Mock">Rich Presence</sys:String>
+    <sys:String x:Key="Sidebar.Mock">حالة Discord</sys:String>
     <sys:String x:Key="Sidebar.Disconnected">غير متصل</sys:String>
     <sys:String x:Key="Sidebar.Connecting">جارٍ الاتصال…</sys:String>
     <sys:String x:Key="Sidebar.ConnectedCount">متصل ({0}/{1})</sys:String>
     <sys:String x:Key="Sidebar.Version">الإصدار 2.0.0</sys:String>
     <sys:String x:Key="Tooltip.Theme">تبديل المظهر (داكن / فاتح)</sys:String>
-    <sys:String x:Key="Tooltip.Language">Switch to English</sys:String>
+    <sys:String x:Key="Tooltip.Language">التبديل إلى الإنجليزية</sys:String>
     <sys:String x:Key="Tooltip.ReduceMotion">تشغيل / إيقاف الأنميشن</sys:String>
     <sys:String x:Key="Tooltip.MockStatus">حالة الاتصال بـ Discord. للتشغيل: افتح Discord ثم اضغط اتصال.</sys:String>
+    <sys:String x:Key="Tooltip.DotColors">لون النقطة: بنفسجي = مفعّل وغير متصل، رمادي = معطّل، أصفر = جارٍ الاتصال، أخضر = متصل.</sys:String>
 
     <sys:String x:Key="Activities.Title">الأنشطة</sys:String>
     <sys:String x:Key="Activities.Add">إضافة نشاط</sys:String>
@@ -37,20 +38,20 @@
     <sys:String x:Key="Toolbar.ConnectAll">اتصال بالكل</sys:String>
     <sys:String x:Key="Toolbar.DisconnectAll">قطع الكل</sys:String>
     <sys:String x:Key="Toolbar.UpdateAll">تحديث الكل</sys:String>
-    <sys:String x:Key="Toolbar.MatchOrder">Match Order</sys:String>
-    <sys:String x:Key="Toolbar.MatchOrderTooltip">يعرض الأنشطة بنفس ترتيب القائمة، مع تأخير للأنشطة Listening وWatching.</sys:String>
+    <sys:String x:Key="Toolbar.MatchOrder">مطابقة الترتيب</sys:String>
+    <sys:String x:Key="Toolbar.MatchOrderTooltip">يعرض الأنشطة بنفس ترتيب القائمة، مع تأخير لأنشطة الاستماع والمشاهدة.</sys:String>
     <sys:String x:Key="Toolbar.Delay">التأخير (ث)</sys:String>
     <sys:String x:Key="Toolbar.MockNote">الأزرار تعمل بحالة تجريبية فقط</sys:String>
 
     <sys:String x:Key="Editor.Identity">الهوية</sys:String>
-    <sys:String x:Key="Editor.ApplicationId">Application ID</sys:String>
+    <sys:String x:Key="Editor.ApplicationId">معرّف التطبيق</sys:String>
     <sys:String x:Key="Editor.ActivityType">نوع النشاط</sys:String>
-    <sys:String x:Key="Editor.DisplayType">نوع العرض (Status Display)</sys:String>
-    <sys:String x:Key="Editor.Name">الاسم (Name)</sys:String>
+    <sys:String x:Key="Editor.DisplayType">نوع العرض</sys:String>
+    <sys:String x:Key="Editor.Name">الاسم</sys:String>
     <sys:String x:Key="Editor.Texts">النصوص والروابط</sys:String>
-    <sys:String x:Key="Editor.Details">التفاصيل (Details)</sys:String>
+    <sys:String x:Key="Editor.Details">التفاصيل</sys:String>
     <sys:String x:Key="Editor.DetailsUrl">رابط التفاصيل</sys:String>
-    <sys:String x:Key="Editor.State">الحالة (State)</sys:String>
+    <sys:String x:Key="Editor.State">الحالة</sys:String>
     <sys:String x:Key="Editor.StateUrl">رابط الحالة</sys:String>
     <sys:String x:Key="Editor.Images">الصور</sys:String>
     <sys:String x:Key="Editor.LargeImage">الصورة الكبيرة</sys:String>
@@ -73,8 +74,8 @@
     <sys:String x:Key="Editor.Button2">الزر الثاني</sys:String>
     <sys:String x:Key="Editor.ButtonText">نص الزر</sys:String>
     <sys:String x:Key="Editor.ButtonUrl">رابط الزر</sys:String>
-    <sys:String x:Key="Editor.Party">Party</sys:String>
-    <sys:String x:Key="Editor.PartyHint">يظهر لنشاط Playing فقط.</sys:String>
+    <sys:String x:Key="Editor.Party">المجموعة</sys:String>
+    <sys:String x:Key="Editor.PartyHint">يظهر لنشاط «لعب» فقط.</sys:String>
     <sys:String x:Key="Editor.PartySize">الحجم</sys:String>
     <sys:String x:Key="Editor.PartyMax">الحد الأقصى</sys:String>
     <sys:String x:Key="Editor.Timestamps">الطوابع الزمنية</sys:String>
@@ -94,7 +95,7 @@
     <sys:String x:Key="Ph.Details">السطر الأول</sys:String>
     <sys:String x:Key="Ph.State">السطر الثاني</sys:String>
     <sys:String x:Key="Ph.Url">https://…</sys:String>
-    <sys:String x:Key="Ph.ImageKey">asset_key أو https://…</sys:String>
+    <sys:String x:Key="Ph.ImageKey">مفتاح الصورة أو https://…</sys:String>
     <sys:String x:Key="Ph.ButtonText">نص الزر</sys:String>
     <sys:String x:Key="Ph.Date">2026-12-21 23:45</sys:String>
 
@@ -109,10 +110,10 @@
     <sys:String x:Key="Preview.Verb.Listening">يستمع إلى</sys:String>
     <sys:String x:Key="Preview.Verb.Watching">يشاهد</sys:String>
     <sys:String x:Key="Preview.Verb.Competing">ينافس في</sys:String>
-    <sys:String x:Key="Type.Playing">Playing</sys:String>
-    <sys:String x:Key="Type.Listening">Listening</sys:String>
-    <sys:String x:Key="Type.Watching">Watching</sys:String>
-    <sys:String x:Key="Type.Competing">Competing</sys:String>
+    <sys:String x:Key="Type.Playing">لعب</sys:String>
+    <sys:String x:Key="Type.Listening">استماع</sys:String>
+    <sys:String x:Key="Type.Watching">مشاهدة</sys:String>
+    <sys:String x:Key="Type.Competing">منافسة</sys:String>
 
     <sys:String x:Key="Settings.Title">الإعدادات</sys:String>
     <sys:String x:Key="Settings.Appearance">المظهر</sys:String>
@@ -138,7 +139,7 @@
     <sys:String x:Key="Validation.button_missing_url">أضف رابطًا للزر أو أفرغ نصه.</sys:String>
     <sys:String x:Key="Validation.button_missing_text">أضف نصًا للزر أو أفرغ رابطه.</sys:String>
     <sys:String x:Key="Validation.duplicate_application_id">Application ID مستخدم في نشاط مفعّل آخر.</sys:String>
-    <sys:String x:Key="Validation.multiple_playing">لا يمكن تفعيل أكثر من نشاط Playing واحد.</sys:String>
+    <sys:String x:Key="Validation.multiple_playing">لا يمكن تفعيل أكثر من نشاط «لعب» واحد.</sys:String>
     <sys:String x:Key="Validation.max_enabled">الحد الأقصى 5 أنشطة مفعّلة. عطّل نشاطًا آخر أولًا.</sys:String>
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>

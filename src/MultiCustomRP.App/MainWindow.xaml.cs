@@ -109,6 +109,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             case nameof(MainViewModel.Language):
                 ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
                 MoveIndicator(_vm.CurrentPage, animate: false);
+                FadeForLanguageChange();
                 break;
         }
     }
@@ -312,10 +313,32 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             new DoubleAnimation(_vm.IsArabic ? 16 : -16, 0, duration) { EasingFunction = ease });
     }
 
+    private void FadeForLanguageChange()
+    {
+        if (!_initialized || _vm.ReduceMotion)
+        {
+            ContentRoot.BeginAnimation(OpacityProperty, null);
+            ContentRoot.Opacity = 1;
+            return;
+        }
+
+        ContentRoot.BeginAnimation(OpacityProperty,
+            new DoubleAnimation(0.35, 1, TimeSpan.FromMilliseconds(180))
+            {
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
+            });
+    }
+
     private void ContentRoot_LostFocus(object sender, RoutedEventArgs e)
     {
-        if (e.OriginalSource is TextBox && e.OriginalSource is FrameworkElement { DataContext: ActivityItemViewModel item })
+        if (e.OriginalSource is not TextBox source)
+            return;
+
+        if (source is FrameworkElement { DataContext: ActivityItemViewModel item })
             item.NormalizeCustomDateTexts();
+
+        if (FindAncestor<FieldBox>(source) is { } box && !string.IsNullOrEmpty(box.FieldName))
+            _vm.SelectedActivity?.EndFieldEdit(box.FieldName);
     }
 
     // ------------------------------------------------------------------ drag & drop reorder
