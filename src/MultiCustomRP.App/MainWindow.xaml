@@ -117,113 +117,77 @@
               Grid.Row="1"
               FlowDirection="RightToLeft"
               TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
 
-            <!-- ============================= Sidebar ============================= -->
-            <Border Grid.Column="0" Background="{DynamicResource SidebarBgBrush}">
-                <Grid>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="*" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-
-                    <!-- Brand -->
-                    <Grid Margin="16,14,16,16">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="10" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-                        <Border Width="36" Height="36" CornerRadius="10" Background="{DynamicResource AccentGradientBrush}">
-                            <ui:SymbolIcon Symbol="PaintBrush24" Foreground="White" FontSize="17" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                        </Border>
-                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                            <TextBlock Text="{DynamicResource AppName}" FontSize="14.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                            <TextBlock Text="{DynamicResource AppTagline}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" TextTrimming="CharacterEllipsis" />
-                        </StackPanel>
-                    </Grid>
-
-                    <!-- Quick controls + mock status -->
-                    <StackPanel Grid.Row="2" Margin="12,0,12,12">
-                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,8">
-                            <Button x:Name="ThemeButton"
-                                    Style="{StaticResource IconButtonStyle}"
-                                    Click="ThemeButton_Click"
-                                    ToolTip="{DynamicResource Tooltip.Theme}">
-                                <Grid>
-                                    <ui:SymbolIcon Symbol="WeatherSunny24" FontSize="17" Visibility="{Binding IsDark, Converter={StaticResource BoolToVis}}" />
-                                    <ui:SymbolIcon Symbol="WeatherMoon24" FontSize="17" Visibility="{Binding IsDark, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
-                                </Grid>
-                            </Button>
-                            <Button Style="{StaticResource IconButtonStyle}"
-                                    Click="LanguageButton_Click"
-                                    ToolTip="{DynamicResource Tooltip.Language}">
-                                <ui:SymbolIcon Symbol="LocalLanguage24" FontSize="17" />
-                            </Button>
-                            <Button Style="{StaticResource IconButtonStyle}"
-                                    Click="MotionButton_Click"
-                                    ToolTip="{DynamicResource Tooltip.ReduceMotion}">
-                                <Grid>
-                                    <ui:SymbolIcon Symbol="Flash24" FontSize="17" Visibility="{Binding ReduceMotion, Converter={StaticResource BoolToVis}, ConverterParameter=invert}" />
-                                    <ui:SymbolIcon Symbol="FlashOff24" FontSize="17" Visibility="{Binding ReduceMotion, Converter={StaticResource BoolToVis}}" />
-                                </Grid>
-                            </Button>
-                            <Button x:Name="SettingsButton"
-                                    Style="{StaticResource SettingsIconButtonStyle}"
-                                    Click="SettingsButton_Click"
-                                    ToolTip="{DynamicResource Nav.Settings}">
-                                <ui:SymbolIcon Symbol="Settings24" FontSize="17" />
-                            </Button>
-                        </StackPanel>
-
-                        <Border Background="{DynamicResource CardBgBrush}"
-                                BorderBrush="{DynamicResource CardBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="10"
-                                Padding="12,10"
-                                ToolTip="{DynamicResource Tooltip.MockStatus}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto" />
-                                    <ColumnDefinition Width="10" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <Grid Width="18" Height="18" VerticalAlignment="Center">
-                                    <Ellipse x:Name="StatusRing"
-                                             Width="18"
-                                             Height="18"
-                                             Stroke="{DynamicResource WarningBrush}"
-                                             StrokeThickness="1.5"
-                                             Opacity="0"
-                                             RenderTransformOrigin="0.5,0.5">
-                                        <Ellipse.RenderTransform>
-                                            <ScaleTransform x:Name="StatusRingScale" ScaleX="0.5" ScaleY="0.5" />
-                                        </Ellipse.RenderTransform>
-                                    </Ellipse>
-                                    <Ellipse x:Name="StatusDot"
-                                             Width="10"
-                                             Height="10"
-                                             Fill="{DynamicResource TextTertiaryBrush}"
-                                             HorizontalAlignment="Center"
-                                             VerticalAlignment="Center" />
-                                </Grid>
-                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                    <TextBlock x:Name="StatusTextBlock" Text="{Binding StatusText}" FontSize="12.5" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                    <TextBlock Text="{DynamicResource Sidebar.Mock}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" />
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        <TextBlock Text="{DynamicResource Sidebar.Version}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" HorizontalAlignment="Center" Margin="0,8,0,0" />
+            <!-- Top bar: compact brand, connection status and the single settings button -->
+            <Grid Grid.Row="0" Margin="20,6,20,2">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentGradientBrush}">
+                        <ui:SymbolIcon Symbol="PaintBrush24" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                        <TextBlock Text="{DynamicResource AppName}" FontSize="14" FontWeight="SemiBold" />
+                        <TextBlock Text="{DynamicResource AppTagline}" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />
                     </StackPanel>
-                </Grid>
-            </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Background="{DynamicResource CardBgBrush}"
+                            BorderBrush="{DynamicResource CardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="10"
+                            Padding="10,6"
+                            VerticalAlignment="Center"
+                            ToolTip="{DynamicResource Tooltip.MockStatus}">
+                        <StackPanel Orientation="Horizontal">
+                            <Grid Width="16" Height="16" VerticalAlignment="Center">
+                                <Ellipse x:Name="StatusRing"
+                                         Width="16"
+                                         Height="16"
+                                         Stroke="{DynamicResource WarningBrush}"
+                                         StrokeThickness="1.5"
+                                         Opacity="0"
+                                         RenderTransformOrigin="0.5,0.5">
+                                    <Ellipse.RenderTransform>
+                                        <ScaleTransform x:Name="StatusRingScale" ScaleX="0.5" ScaleY="0.5" />
+                                    </Ellipse.RenderTransform>
+                                </Ellipse>
+                                <Ellipse x:Name="StatusDot"
+                                         Width="8"
+                                         Height="8"
+                                         Fill="{DynamicResource TextTertiaryBrush}"
+                                         HorizontalAlignment="Center"
+                                         VerticalAlignment="Center" />
+                            </Grid>
+                            <TextBlock x:Name="StatusTextBlock"
+                                       Text="{Binding StatusText}"
+                                       FontSize="12"
+                                       FontWeight="SemiBold"
+                                       VerticalAlignment="Center"
+                                       Margin="7,0,0,0"
+                                       TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="SettingsButton"
+                            Style="{StaticResource SettingsIconButtonStyle}"
+                            Click="SettingsButton_Click"
+                            ToolTip="{DynamicResource Nav.Settings}"
+                            Margin="8,0,0,0">
+                        <ui:SymbolIcon Symbol="Settings24" FontSize="18" />
+                    </Button>
+                </StackPanel>
+            </Grid>
 
             <!-- ============================= Activities page ============================= -->
-            <Grid x:Name="ActivitiesPage" Grid.Column="1" Margin="16,12,16,16">
+            <Grid x:Name="ActivitiesPage" Grid.Row="1" Margin="16,10,16,16">
                 <Grid.RenderTransform>
                     <TranslateTransform X="0" />
                 </Grid.RenderTransform>
@@ -993,7 +957,7 @@
             </Grid>
 
             <!-- ============================= Settings page ============================= -->
-            <Grid x:Name="SettingsPage" Grid.Column="1" Margin="16,12,16,16" Visibility="Collapsed">
+            <Grid x:Name="SettingsPage" Grid.Row="1" Margin="16,10,16,16" Visibility="Collapsed">
                 <Grid.RenderTransform>
                     <TranslateTransform X="0" />
                 </Grid.RenderTransform>
