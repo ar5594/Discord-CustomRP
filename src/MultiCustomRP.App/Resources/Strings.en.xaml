@@ -46,7 +46,7 @@
     <sys:String x:Key="Editor.Identity">Identity</sys:String>
     <sys:String x:Key="Editor.ApplicationId">Application ID</sys:String>
     <sys:String x:Key="Editor.ActivityType">Activity type</sys:String>
-    <sys:String x:Key="Editor.DisplayType">Status Display</sys:String>
+    <sys:String x:Key="Editor.DisplayType">Display type</sys:String>
     <sys:String x:Key="Editor.Name">Name</sys:String>
     <sys:String x:Key="Editor.Texts">Text &amp; links</sys:String>
     <sys:String x:Key="Editor.Details">Details</sys:String>
@@ -96,7 +96,7 @@
     <sys:String x:Key="Ph.State">Second line</sys:String>
     <sys:String x:Key="Ph.Url">https://…</sys:String>
     <sys:String x:Key="Ph.ImageKey">asset_key or https://…</sys:String>
-    <sys:String x:Key="Ph.ButtonText">Button label</sys:String>
+    <sys:String x:Key="Ph.ButtonText">Button text</sys:String>
     <sys:String x:Key="Ph.Date">2026-12-21 23:45</sys:String>
 
     <sys:String x:Key="Preview.Title">Live preview</sys:String>
@@ -129,7 +129,7 @@
     <sys:String x:Key="Settings.AboutText">Multi-CustomRP — a WPF and .NET 11 rebuild of Multi-CustomRP.</sys:String>
     <sys:String x:Key="Settings.Credits">Original development: maximmax42; Multi fork: landnthrn.</sys:String>
     <sys:String x:Key="Settings.Privacy">The app does not collect or send any data.</sys:String>
-    <sys:String x:Key="Settings.MockNote">The listed activities are sample data. The app connects to Discord through Rich Presence, with up to 5 enabled activities.</sys:String>
+    <sys:String x:Key="Settings.MockNote">The listed activities are sample data. The app connects to Discord through Rich Presence, with at most 5 enabled activities.</sys:String>
 
     <sys:String x:Key="Validation.required">This field is required.</sys:String>
     <sys:String x:Key="Validation.too_long">The text is longer than the limit.</sys:String>

@@ -25,7 +25,7 @@
     <sys:String x:Key="Activities.Drag">اسحب لإعادة الترتيب</sys:String>
     <sys:String x:Key="Activities.EmptyTitle">لا توجد أنشطة</sys:String>
     <sys:String x:Key="Activities.EmptyHint">أضف نشاطًا جديدًا للبدء.</sys:String>
-    <sys:String x:Key="Activities.InfoTooltip">لكل نشاط Application ID خاص به. حتى 5 أنشطة مفعّلة، ومع نشاط Playing واحد فقط.</sys:String>
+    <sys:String x:Key="Activities.InfoTooltip">لكل نشاط معرّف تطبيق خاص به. حتى 5 أنشطة مفعّلة، ومع نشاط «لعب» واحد فقط.</sys:String>
     <sys:String x:Key="Activities.EnabledBadge">مفعّل</sys:String>
     <sys:String x:Key="Activities.DisabledBadge">معطّل</sys:String>
 
@@ -129,7 +129,7 @@
     <sys:String x:Key="Settings.AboutText">Multi-CustomRP — إعادة بناء Multi-CustomRP بـ WPF و.NET 11.</sys:String>
     <sys:String x:Key="Settings.Credits">حقوق التطوير الأصلي: maximmax42، وفرع Multi: landnthrn.</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
-    <sys:String x:Key="Settings.MockNote">الأنشطة المعروضة بيانات تجريبية. يتصل التطبيق بـ Discord عبر Rich Presence، وحتى 5 أنشطة مفعّلة.</sys:String>
+    <sys:String x:Key="Settings.MockNote">الأنشطة المعروضة بيانات تجريبية. يتصل التطبيق بـ Discord عبر Rich Presence، وبحد أقصى 5 أنشطة مفعّلة.</sys:String>
 
     <sys:String x:Key="Validation.required">هذا الحقل مطلوب.</sys:String>
     <sys:String x:Key="Validation.too_long">النص أطول من الحد المسموح.</sys:String>
@@ -138,7 +138,7 @@
     <sys:String x:Key="Validation.negative_number">القيمة لا يمكن أن تكون سالبة.</sys:String>
     <sys:String x:Key="Validation.button_missing_url">أضف رابطًا للزر أو أفرغ نصه.</sys:String>
     <sys:String x:Key="Validation.button_missing_text">أضف نصًا للزر أو أفرغ رابطه.</sys:String>
-    <sys:String x:Key="Validation.duplicate_application_id">Application ID مستخدم في نشاط مفعّل آخر.</sys:String>
+    <sys:String x:Key="Validation.duplicate_application_id">معرّف التطبيق مستخدم في نشاط مفعّل آخر.</sys:String>
     <sys:String x:Key="Validation.multiple_playing">لا يمكن تفعيل أكثر من نشاط «لعب» واحد.</sys:String>
     <sys:String x:Key="Validation.max_enabled">الحد الأقصى 5 أنشطة مفعّلة. عطّل نشاطًا آخر أولًا.</sys:String>
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
