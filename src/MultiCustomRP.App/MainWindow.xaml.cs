@@ -48,7 +48,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
         // Catch focus loss even when an inner control marks the event as handled.
         ContentRoot.AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(ContentRoot_LostFocus), true);
-        MoveIndicator(_vm.CurrentPage, animate: false);
     }
 
     // ------------------------------------------------------------------ lifecycle
@@ -95,7 +94,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         switch (e.PropertyName)
         {
             case nameof(MainViewModel.CurrentPage):
-                MoveIndicator(_vm.CurrentPage, animate: _initialized && !_vm.ReduceMotion);
                 ShowPage(_vm.CurrentPage, animate: _initialized && !_vm.ReduceMotion);
                 break;
 
@@ -120,7 +118,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
             case nameof(MainViewModel.Language):
                 ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-                MoveIndicator(_vm.CurrentPage, animate: false);
                 FadeForLanguageChange();
                 break;
         }
@@ -134,25 +131,10 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void MotionButton_Click(object sender, RoutedEventArgs e) => _vm.ReduceMotion = !_vm.ReduceMotion;
 
+    private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
+        _vm.CurrentPage = _vm.CurrentPage == 0 ? 1 : 0;
+
     // ------------------------------------------------------------------ navigation
-
-    private void MoveIndicator(int page, bool animate)
-    {
-        double to = page * 44.0;
-
-        if (!animate || _vm.ReduceMotion)
-        {
-            IndicatorTransform.BeginAnimation(TranslateTransform.YProperty, null);
-            IndicatorTransform.Y = to;
-            return;
-        }
-
-        IndicatorTransform.BeginAnimation(TranslateTransform.YProperty,
-            new DoubleAnimation(to, TimeSpan.FromMilliseconds(200))
-            {
-                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
-            });
-    }
 
     private void ShowPage(int page, bool animate)
     {
