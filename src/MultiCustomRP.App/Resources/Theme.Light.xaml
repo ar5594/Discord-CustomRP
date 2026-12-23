@@ -11,6 +11,10 @@
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#5C5C5C" />
     <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8A8A8A" />
     <SolidColorBrush x:Key="AccentBrush" Color="#5865F2" />
+    <LinearGradientBrush x:Key="AccentGradientBrush" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#5865F2" Offset="0" />
+        <GradientStop Color="#7C5CFC" Offset="1" />
+    </LinearGradientBrush>
     <SolidColorBrush x:Key="AccentHoverBrush" Color="#4752C4" />
     <SolidColorBrush x:Key="AccentPressedBrush" Color="#3C45A5" />
     <SolidColorBrush x:Key="AccentSoftBrush" Color="#1F5865F2" />
