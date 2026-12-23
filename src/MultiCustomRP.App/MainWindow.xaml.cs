@@ -5,6 +5,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MultiCustomRP.App.Controls;
 using MultiCustomRP.App.ViewModels;
@@ -14,7 +15,6 @@ namespace MultiCustomRP.App;
 
 public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 {
-    private const string DragFormat = "MultiCustomRP.Activity";
     private const double PreviewCollapseWidth = 1240;
 
     private readonly MainViewModel _vm;
@@ -26,6 +26,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private ActivityItemViewModel? _dragCandidate;
     private ListBoxItem? _dropTargetContainer;
     private InsertPosition _dropPosition = InsertPosition.None;
+
+    private bool _dragging;
+    private ActivityItemViewModel? _dragItem;
+    private ListBoxItem? _dragSourceContainer;
+    private Point _dragPointerOffset;
+    private const double GhostMargin = 24;
 
     public MainWindow()
     {
@@ -341,13 +347,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             _vm.SelectedActivity?.EndFieldEdit(box.FieldName);
     }
 
-    // ------------------------------------------------------------------ drag & drop reorder
+    // ------------------------------------------------------------------ drag reorder (pointer follow + lift)
 
     private void ActivitiesList_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _dragCandidate = null;
 
-        if (e.OriginalSource is not DependencyObject source)
+        if (_dragging || e.OriginalSource is not DependencyObject source)
             return;
 
         ListBoxItem? container = FindAncestor<ListBoxItem>(source);
@@ -366,7 +372,21 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void ActivitiesList_PreviewMouseMove(object sender, MouseEventArgs e)
     {
-        if (e.LeftButton != MouseButtonState.Pressed || _dragCandidate is null)
+        if (e.LeftButton != MouseButtonState.Pressed)
+        {
+            _dragCandidate = null;
+            return;
+        }
+
+        if (_dragging)
+        {
+            MoveGhost(e);
+            UpdateDropTarget(e);
+            e.Handled = true;
+            return;
+        }
+
+        if (_dragCandidate is null)
             return;
 
         Point position = e.GetPosition(null);
@@ -374,45 +394,123 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             Math.Abs(position.Y - _dragStartPoint.Y) < SystemParameters.MinimumVerticalDragDistance)
             return;
 
-        ActivityItemViewModel dragged = _dragCandidate;
-        _dragCandidate = null;
+        BeginDrag(e);
+    }
 
-        dragged.IsDragging = true;
-        try
+    private void ActivitiesList_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        _dragCandidate = null;
+        if (!_dragging)
+            return;
+
+        MoveGhost(e);
+        UpdateDropTarget(e);
+        EndDrag(commit: true);
+        e.Handled = true;
+    }
+
+    private void ActivitiesList_LostMouseCapture(object sender, MouseEventArgs e)
+    {
+        if (_dragging)
+            EndDrag(commit: false);
+    }
+
+    private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape && _dragging)
         {
-            DragDrop.DoDragDrop(ActivitiesList, new DataObject(DragFormat, dragged), DragDropEffects.Move);
-        }
-        finally
-        {
-            dragged.IsDragging = false;
-            ClearInsertMarks();
+            EndDrag(commit: false);
+            e.Handled = true;
         }
     }
 
-    private void ActivitiesList_DragOver(object sender, DragEventArgs e)
+    private void BeginDrag(MouseEventArgs e)
     {
-        if (!e.Data.GetDataPresent(DragFormat))
-        {
-            e.Effects = DragDropEffects.None;
-            e.Handled = true;
+        ActivityItemViewModel? dragged = _dragCandidate;
+        _dragCandidate = null;
+        if (dragged is null)
             return;
-        }
+        if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(dragged) is not ListBoxItem container)
+            return;
+        if (container.ActualWidth <= 0 || container.ActualHeight <= 0)
+            return;
 
-        e.Effects = DragDropEffects.Move;
+        _dragging = true;
+        _dragItem = dragged;
+        _dragSourceContainer = container;
+
+        // Offset between the pointer and the top-left corner of the card.
+        Point pointer = e.GetPosition(RootGrid);
+        Point cardTopLeft = container.TranslatePoint(new Point(0, 0), RootGrid);
+        _dragPointerOffset = new Point(pointer.X - cardTopLeft.X, pointer.Y - cardTopLeft.Y);
+
+        ShowGhost(container);
+        dragged.IsDragging = true;
+        MoveGhost(e);
+        UpdateDropTarget(e);
+
+        ActivitiesList.CaptureMouse();
         e.Handled = true;
+    }
 
+    private void ShowGhost(ListBoxItem container)
+    {
+        double width = container.ActualWidth;
+        double height = container.ActualHeight;
+
+        // Render the card once so the floating copy does not follow the dimmed placeholder.
+        var bitmap = new RenderTargetBitmap(
+            Math.Max(1, (int)Math.Ceiling(width)),
+            Math.Max(1, (int)Math.Ceiling(height)),
+            96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(container);
+
+        DragGhost.Child = new Image
+        {
+            Source = bitmap,
+            Width = width,
+            Height = height,
+            IsHitTestVisible = false,
+            SnapsToDevicePixels = true,
+        };
+        DragGhost.Width = width;
+        DragGhost.Height = height;
+
+        double scale = _vm.ReduceMotion ? 1 : 1.03;
+        DragGhostScale.ScaleX = scale;
+        DragGhostScale.ScaleY = scale;
+
+        DragGhostPopup.IsOpen = true;
+    }
+
+    private void MoveGhost(MouseEventArgs e)
+    {
+        if (!DragGhostPopup.IsOpen)
+            return;
+
+        Point pointer = e.GetPosition(RootGrid);
+        DragGhostPopup.HorizontalOffset = pointer.X - _dragPointerOffset.X - GhostMargin;
+        DragGhostPopup.VerticalOffset = pointer.Y - _dragPointerOffset.Y - GhostMargin;
+    }
+
+    private void UpdateDropTarget(MouseEventArgs e)
+    {
         ClearInsertMarks();
         _dropTargetContainer = null;
         _dropPosition = InsertPosition.None;
 
-        if (e.OriginalSource is not DependencyObject source)
+        Point point = e.GetPosition(ActivitiesList);
+        if (point.X < 0 || point.Y < 0 || point.X > ActivitiesList.ActualWidth || point.Y > ActivitiesList.ActualHeight)
             return;
 
-        ListBoxItem? container = FindAncestor<ListBoxItem>(source);
+        HitTestResult? hit = VisualTreeHelper.HitTest(ActivitiesList, point);
+        if (hit?.VisualHit is not DependencyObject visual)
+            return;
+
+        ListBoxItem? container = FindAncestor<ListBoxItem>(visual);
         if (container is null || container.DataContext is not ActivityItemViewModel target)
             return;
-
-        if (e.Data.GetData(DragFormat) is ActivityItemViewModel dragged && ReferenceEquals(dragged, target))
+        if (ReferenceEquals(container, _dragSourceContainer) || ReferenceEquals(target, _dragItem))
             return;
 
         Point position = e.GetPosition(container);
@@ -421,26 +519,44 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         DragDropHelper.SetInsert(container, _dropPosition);
     }
 
-    private void ActivitiesList_Drop(object sender, DragEventArgs e)
+    private void EndDrag(bool commit)
     {
-        if (e.Data.GetData(DragFormat) is ActivityItemViewModel dragged)
-        {
-            ActivityItemViewModel? target = _dropTargetContainer?.DataContext as ActivityItemViewModel;
-            bool before = _dropPosition != InsertPosition.After;
+        if (!_dragging)
+            return;
 
-            var oldPositions = _vm.ReduceMotion ? null : CaptureItemPositions();
-            _vm.MoveActivity(dragged, target, before);
-            _vm.SelectedActivity = dragged;
-            ActivitiesList.SelectedItem = dragged;
+        _dragging = false;
+        ActivityItemViewModel? dragged = _dragItem;
+        ListBoxItem? source = _dragSourceContainer;
+        ActivityItemViewModel? target = _dropTargetContainer?.DataContext as ActivityItemViewModel;
+        bool before = _dropPosition != InsertPosition.After;
 
-            if (oldPositions is not null)
-                PlayFlip(oldPositions);
-        }
-
-        ClearInsertMarks();
+        _dragItem = null;
+        _dragSourceContainer = null;
         _dropTargetContainer = null;
         _dropPosition = InsertPosition.None;
-        e.Handled = true;
+
+        ClearInsertMarks();
+        DragGhostPopup.IsOpen = false;
+        DragGhost.Child = null;
+
+        if (ActivitiesList.IsMouseCaptured)
+            ActivitiesList.ReleaseMouseCapture();
+
+        if (dragged is not null)
+            dragged.IsDragging = false;
+        if (source is not null)
+            source.Opacity = 1;
+
+        if (!commit || dragged is null || target is null || ReferenceEquals(dragged, target))
+            return;
+
+        var oldPositions = _vm.ReduceMotion ? null : CaptureItemPositions();
+        _vm.MoveActivity(dragged, target, before);
+        _vm.SelectedActivity = dragged;
+        ActivitiesList.SelectedItem = dragged;
+
+        if (oldPositions is not null)
+            PlayFlip(oldPositions);
     }
 
     // ------------------------------------------------------------------ FLIP reorder animation
