@@ -540,6 +540,7 @@
                                         </Grid.ColumnDefinitions>
                                         <Path x:Name="Check"
                                               Grid.Column="0"
+                                              FlowDirection="LeftToRight"
                                               Data="M 0 4.2 L 3.2 7.4 L 9 1.4"
                                               Stroke="{DynamicResource AccentBrush}"
                                               StrokeThickness="1.7"
