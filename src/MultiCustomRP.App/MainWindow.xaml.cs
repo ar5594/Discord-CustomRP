@@ -46,6 +46,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         _vm.PropertyChanged += Vm_PropertyChanged;
 
         ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        // Catch focus loss even when an inner control marks the event as handled.
+        ContentRoot.AddHandler(UIElement.LostFocusEvent, new RoutedEventHandler(ContentRoot_LostFocus), true);
         MoveIndicator(_vm.CurrentPage, animate: false);
     }
 

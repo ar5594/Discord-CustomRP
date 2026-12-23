@@ -106,8 +106,7 @@
         <Grid x:Name="ContentRoot"
               Grid.Row="1"
               FlowDirection="RightToLeft"
-              TextElement.Foreground="{DynamicResource TextPrimaryBrush}"
-              LostFocus="ContentRoot_LostFocus">
+              TextElement.Foreground="{DynamicResource TextPrimaryBrush}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="220" />
                 <ColumnDefinition Width="*" />

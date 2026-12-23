@@ -24,6 +24,7 @@
         <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Margin" Value="0,0,0,12" />
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:FieldBox}">
@@ -76,13 +77,22 @@
                                          VerticalContentAlignment="Center" />
                             </Grid>
                         </Border>
-                        <TextBlock x:Name="ErrorTextBlock"
-                                   Text="{Binding ErrorText, RelativeSource={RelativeSource TemplatedParent}}"
-                                   Foreground="{DynamicResource DangerBrush}"
-                                   FontSize="11.5"
-                                   TextWrapping="Wrap"
-                                   Margin="2,4,2,0"
-                                   Visibility="Collapsed" />
+                        <StackPanel x:Name="ErrorPanel"
+                                    Orientation="Horizontal"
+                                    Margin="2,5,2,0"
+                                    Visibility="Collapsed">
+                            <Ellipse Width="5"
+                                     Height="5"
+                                     Fill="{DynamicResource DangerBrush}"
+                                     VerticalAlignment="Top"
+                                     Margin="0,6,0,0" />
+                            <TextBlock x:Name="ErrorTextBlock"
+                                       Text="{Binding ErrorText, RelativeSource={RelativeSource TemplatedParent}}"
+                                       Foreground="{DynamicResource DangerBrush}"
+                                       FontSize="11.5"
+                                       TextWrapping="Wrap"
+                                       Margin="6,0,0,0" />
+                        </StackPanel>
                     </StackPanel>
                     <ControlTemplate.Triggers>
                         <DataTrigger Binding="{Binding IsMultiline, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
@@ -97,7 +107,7 @@
                         <Trigger Property="HasError" Value="True">
                             <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                             <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource DangerFieldBgBrush}" />
-                            <Setter TargetName="ErrorTextBlock" Property="Visibility" Value="Visible" />
+                            <Setter TargetName="ErrorPanel" Property="Visibility" Value="Visible" />
                             <Setter TargetName="CounterTextBlock" Property="Foreground" Value="{DynamicResource DangerBrush}" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">

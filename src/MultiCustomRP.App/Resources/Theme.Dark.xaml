@@ -24,7 +24,7 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="#3FB950" />
     <SolidColorBrush x:Key="WarningBrush" Color="#D9A441" />
     <SolidColorBrush x:Key="DangerBrush" Color="#F85149" />
-    <SolidColorBrush x:Key="DangerFieldBgBrush" Color="#5A2A2A" />
+    <SolidColorBrush x:Key="DangerFieldBgBrush" Color="#26F85149" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#26F85149" />
     <SolidColorBrush x:Key="PreviewBgBrush" Color="#2B2D31" />
     <SolidColorBrush x:Key="PreviewTextBrush" Color="#DBDEE1" />
