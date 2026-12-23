@@ -427,15 +427,73 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             ActivityItemViewModel? target = _dropTargetContainer?.DataContext as ActivityItemViewModel;
             bool before = _dropPosition != InsertPosition.After;
+
+            var oldPositions = _vm.ReduceMotion ? null : CaptureItemPositions();
             _vm.MoveActivity(dragged, target, before);
             _vm.SelectedActivity = dragged;
             ActivitiesList.SelectedItem = dragged;
+
+            if (oldPositions is not null)
+                PlayFlip(oldPositions);
         }
 
         ClearInsertMarks();
         _dropTargetContainer = null;
         _dropPosition = InsertPosition.None;
         e.Handled = true;
+    }
+
+    // ------------------------------------------------------------------ FLIP reorder animation
+
+    private Dictionary<ActivityItemViewModel, double> CaptureItemPositions()
+    {
+        var positions = new Dictionary<ActivityItemViewModel, double>();
+        foreach (ActivityItemViewModel item in _vm.Activities)
+        {
+            if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem container || !container.IsVisible)
+                continue;
+
+            // Measure without a leftover reorder offset.
+            container.RenderTransform = Transform.Identity;
+            positions[item] = container.TranslatePoint(new Point(0, 0), ActivitiesList).Y;
+        }
+        return positions;
+    }
+
+    private void PlayFlip(Dictionary<ActivityItemViewModel, double> oldPositions)
+    {
+        Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(() =>
+        {
+            if (_vm.ReduceMotion)
+                return;
+
+            var duration = TimeSpan.FromMilliseconds(240);
+            var ease = new CubicEase { EasingMode = EasingMode.EaseOut };
+
+            foreach (ActivityItemViewModel item in _vm.Activities)
+            {
+                if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is not ListBoxItem container || !container.IsVisible)
+                    continue;
+                if (!oldPositions.TryGetValue(item, out double oldY))
+                    continue;
+
+                double newY = container.TranslatePoint(new Point(0, 0), ActivitiesList).Y;
+                double offset = oldY - newY;
+                if (Math.Abs(offset) < 0.5)
+                    continue;
+
+                var translate = new TranslateTransform(0, offset);
+                container.RenderTransform = translate;
+
+                var animation = new DoubleAnimation(offset, 0, duration) { EasingFunction = ease };
+                animation.Completed += (_, _) =>
+                {
+                    if (ReferenceEquals(container.RenderTransform, translate))
+                        container.RenderTransform = Transform.Identity;
+                };
+                translate.BeginAnimation(TranslateTransform.YProperty, animation);
+            }
+        }));
     }
 
     private void ClearInsertMarks()
