@@ -18,6 +18,8 @@ public sealed class DiscordConnectionService : IDisposable
     private sealed class ActiveConnection
     {
         public string SlotId = "";
+        public int Index;
+        public string LargeImageKey = "";
         public DiscordRpcClient Client = null!;
         public int ProcessId;
         public Process? Helper;
@@ -65,6 +67,8 @@ public sealed class DiscordConnectionService : IDisposable
                 var active = new ActiveConnection
                 {
                     SlotId = slot.SlotId,
+                    Index = index,
+                    LargeImageKey = build.Presence.Assets?.LargeImageKey ?? "",
                     ConnectedAtUtc = connectedAtUtc,
                     PendingPresence = build.Presence,
                 };
@@ -190,6 +194,12 @@ public sealed class DiscordConnectionService : IDisposable
         if (!build.Success || build.Presence is null)
             return Task.FromResult(new ConnectResult(false, DescribeBuildError(build)));
 
+        // Discord keeps the old large image (often a "?" tile) when an external image URL
+        // changes on a live connection, so a new URL is sent on a fresh connection.
+        string largeImageKey = build.Presence.Assets?.LargeImageKey ?? "";
+        if (!string.Equals(largeImageKey, connection.LargeImageKey, StringComparison.Ordinal))
+            return UpdateLargeImageAsync(slot, connection);
+
         try
         {
             connection.PendingPresence = build.Presence;
@@ -201,6 +211,14 @@ public sealed class DiscordConnectionService : IDisposable
         }
 
         return Task.FromResult(new ConnectResult(true));
+    }
+
+    private async Task<ConnectResult> UpdateLargeImageAsync(ActivitySlot slot, ActiveConnection connection)
+    {
+        int index = connection.Index;
+        DateTime connectedAtUtc = connection.ConnectedAtUtc;
+        await DisconnectAsync(slot.SlotId);
+        return await ConnectAsync(slot, index, connectedAtUtc);
     }
 
     public async Task DisconnectAsync(string slotId)
