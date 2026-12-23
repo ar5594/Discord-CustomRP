@@ -4,9 +4,8 @@
                     xmlns:controls="clr-namespace:MultiCustomRP.App.Controls"
                     xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
 
-    <!-- Toggle switch: keep its knob direction clear in right-to-left layouts -->
+    <!-- Toggle switch: follows the page direction, so it mirrors in Arabic like native apps -->
     <Style x:Key="ThemedToggle" TargetType="{x:Type ui:ToggleSwitch}" BasedOn="{StaticResource {x:Type ui:ToggleSwitch}}">
-        <Setter Property="FlowDirection" Value="LeftToRight" />
         <Setter Property="Cursor" Value="Hand" />
     </Style>
 
@@ -25,25 +24,25 @@
         <MenuItem Header="{DynamicResource Menu.Undo}"
                   Command="{x:Static ApplicationCommands.Undo}"
                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                  InputGestureText="Ctrl+Z" />
+                  InputGestureText="&#x200E;Ctrl+Z&#x200E;" />
         <Separator />
         <MenuItem Header="{DynamicResource Menu.Cut}"
                   Command="{x:Static ApplicationCommands.Cut}"
                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                  InputGestureText="Ctrl+X" />
+                  InputGestureText="&#x200E;Ctrl+X&#x200E;" />
         <MenuItem Header="{DynamicResource Menu.Copy}"
                   Command="{x:Static ApplicationCommands.Copy}"
                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                  InputGestureText="Ctrl+C" />
+                  InputGestureText="&#x200E;Ctrl+C&#x200E;" />
         <MenuItem Header="{DynamicResource Menu.Paste}"
                   Command="{x:Static ApplicationCommands.Paste}"
                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                  InputGestureText="Ctrl+V" />
+                  InputGestureText="&#x200E;Ctrl+V&#x200E;" />
         <Separator />
         <MenuItem Header="{DynamicResource Menu.SelectAll}"
                   Command="{x:Static ApplicationCommands.SelectAll}"
                   CommandTarget="{Binding PlacementTarget, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
-                  InputGestureText="Ctrl+A" />
+                  InputGestureText="&#x200E;Ctrl+A&#x200E;" />
     </ContextMenu>
 
     <!-- Default text color is inherited from ContentRoot (TextElement.Foreground) -->
