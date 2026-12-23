@@ -405,6 +405,22 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key == Key.Escape)
+        {
+            if (TypeCombo.IsDropDownOpen)
+            {
+                TypeCombo.IsDropDownOpen = false;
+                e.Handled = true;
+                return;
+            }
+            if (DisplayCombo.IsDropDownOpen)
+            {
+                DisplayCombo.IsDropDownOpen = false;
+                e.Handled = true;
+                return;
+            }
+        }
+
         if (e.Key == Key.Escape && _dragging)
         {
             EndDrag(commit: false);
