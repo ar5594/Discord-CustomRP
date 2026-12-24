@@ -41,8 +41,8 @@
         <!-- Activity list item -->
         <Style x:Key="ActivityItemStyle" TargetType="ListBoxItem">
             <Setter Property="Background" Value="Transparent" />
-            <Setter Property="Padding" Value="8,8" />
-            <Setter Property="Margin" Value="0,2" />
+            <Setter Property="Padding" Value="10,9" />
+            <Setter Property="Margin" Value="0,3" />
             <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="Template">
@@ -69,14 +69,27 @@
                                     Background="{DynamicResource FieldBgBrush}"
                                     BorderBrush="{DynamicResource CardBorderBrush}"
                                     BorderThickness="1"
-                                    CornerRadius="8"
+                                    CornerRadius="10"
                                     Padding="{TemplateBinding Padding}">
-                                <ContentPresenter />
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="10" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border x:Name="AccentRail"
+                                            Width="3"
+                                            CornerRadius="1.5"
+                                            Background="{DynamicResource AccentBrush}"
+                                            Margin="0,1"
+                                            Opacity="0" />
+                                    <ContentPresenter Grid.Column="2" VerticalAlignment="Center" />
+                                </Grid>
                             </Border>
                             <Border x:Name="Overlay"
                                     Background="{DynamicResource TextPrimaryBrush}"
                                     Opacity="0"
-                                    CornerRadius="8"
+                                    CornerRadius="10"
                                     IsHitTestVisible="False" />
                         </Grid>
                         <ControlTemplate.Triggers>
@@ -84,10 +97,18 @@
                                 <Setter TargetName="Overlay" Property="Opacity" Value="0.05" />
                             </Trigger>
                             <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
-                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                                <Setter TargetName="Card" Property="Background" Value="{DynamicResource ActivitySelectedBgBrush}" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource ActivitySelectedBorderBrush}" />
+                                <Setter TargetName="AccentRail" Property="Opacity" Value="1" />
                                 <Setter TargetName="Overlay" Property="Opacity" Value="0" />
                             </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True" />
+                                    <Condition Property="IsMouseOver" Value="True" />
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Overlay" Property="Opacity" Value="0.04" />
+                            </MultiTrigger>
                             <DataTrigger Binding="{Binding IsDragging}" Value="True">
                                 <Setter TargetName="Card" Property="Opacity" Value="0.35" />
                             </DataTrigger>
@@ -332,38 +353,16 @@
                                             <Grid Background="Transparent">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="16" />
+                                                    <ColumnDefinition Width="10" />
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="Auto" />
                                                 </Grid.ColumnDefinitions>
                                                 <ui:SymbolIcon Symbol="ReOrderDotsVertical24"
-                                                               FontSize="16"
+                                                               FontSize="15"
                                                                Foreground="{DynamicResource TextTertiaryBrush}"
+                                                               Opacity="0.85"
                                                                VerticalAlignment="Center"
                                                                ToolTip="{DynamicResource Activities.Drag}" />
-                                                <Ellipse Grid.Column="1"
-                                                         Width="8"
-                                                         Height="8"
-                                                         VerticalAlignment="Center"
-                                                         HorizontalAlignment="Center"
-                                                         ToolTip="{DynamicResource Tooltip.DotColors}">
-                                                    <Ellipse.Style>
-                                                        <Style TargetType="Ellipse">
-                                                            <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
-                                                            <Style.Triggers>
-                                                                <DataTrigger Binding="{Binding Enabled}" Value="True">
-                                                                    <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding IsConnecting}" Value="True">
-                                                                    <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
-                                                                </DataTrigger>
-                                                                <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                                                    <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
-                                                                </DataTrigger>
-                                                            </Style.Triggers>
-                                                        </Style>
-                                                    </Ellipse.Style>
-                                                </Ellipse>
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                     <StackPanel.Style>
                                                         <Style TargetType="StackPanel">
@@ -374,21 +373,62 @@
                                                             </Style.Triggers>
                                                         </Style>
                                                     </StackPanel.Style>
-                                                    <TextBlock Text="{Binding Label}" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
-                                                    <TextBlock Text="{Binding TypeName, Mode=OneWay}"
-                                                               FontSize="11"
-                                                               Foreground="{DynamicResource TextSecondaryBrush}" />
+                                                    <TextBlock Text="{Binding Label}"
+                                                               FontSize="13"
+                                                               FontWeight="SemiBold"
+                                                               TextTrimming="CharacterEllipsis" />
+                                                    <Border Background="{DynamicResource ChipBgBrush}"
+                                                            CornerRadius="5"
+                                                            Padding="6,2"
+                                                            Margin="0,4,0,0"
+                                                            HorizontalAlignment="Left"
+                                                            VerticalAlignment="Center">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="Auto" />
+                                                                <ColumnDefinition Width="5" />
+                                                                <ColumnDefinition Width="Auto" />
+                                                            </Grid.ColumnDefinitions>
+                                                            <Ellipse Width="6"
+                                                                     Height="6"
+                                                                     VerticalAlignment="Center"
+                                                                     ToolTip="{DynamicResource Tooltip.DotColors}">
+                                                                <Ellipse.Style>
+                                                                    <Style TargetType="Ellipse">
+                                                                        <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Enabled}" Value="True">
+                                                                                <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding IsConnecting}" Value="True">
+                                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Ellipse.Style>
+                                                            </Ellipse>
+                                                            <TextBlock Grid.Column="2"
+                                                                       Text="{Binding TypeName, Mode=OneWay}"
+                                                                       FontSize="10.5"
+                                                                       Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                       VerticalAlignment="Center" />
+                                                        </Grid>
+                                                    </Border>
                                                     <TextBlock Text="{Binding ApplicationId, Mode=OneWay}"
-                                                               FontSize="11"
+                                                               FontSize="10.5"
                                                                Foreground="{DynamicResource TextTertiaryBrush}"
-                                                               FlowDirection="LeftToRight"
-                                                               HorizontalAlignment="Left" />
+                                                               Margin="0,5,0,0"
+                                                               HorizontalAlignment="Left"
+                                                               TextTrimming="CharacterEllipsis" />
                                                 </StackPanel>
                                                 <ui:ToggleSwitch Grid.Column="3"
                                                                  Style="{StaticResource ThemedToggle}"
                                                                  IsChecked="{Binding Enabled, Mode=TwoWay}"
                                                                  VerticalAlignment="Center"
-                                                                 Margin="6,0,0,0" />
+                                                                 Margin="6,0" />
                                             </Grid>
                                         </DataTemplate>
                                     </ListBox.ItemTemplate>
