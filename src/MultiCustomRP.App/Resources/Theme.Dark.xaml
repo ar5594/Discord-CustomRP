@@ -10,6 +10,9 @@
     <SolidColorBrush x:Key="FieldHoverBorderBrush" Color="#3DFFFFFF" />
     <SolidColorBrush x:Key="FieldFocusBgBrush" Color="#343434" />
     <SolidColorBrush x:Key="EditorInsetBgBrush" Color="#0FFFFFFF" />
+    <SolidColorBrush x:Key="DropdownBgBrush" Color="#27272B" />
+    <SolidColorBrush x:Key="DropdownBorderBrush" Color="#24FFFFFF" />
+    <SolidColorBrush x:Key="DropdownSelectedBgBrush" Color="#2E5865F2" />
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5C5C5" />
     <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8E8E8E" />

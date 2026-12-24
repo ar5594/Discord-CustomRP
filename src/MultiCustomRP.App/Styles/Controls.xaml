@@ -641,43 +641,50 @@
                     <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                     <Setter Property="Background" Value="Transparent" />
                     <Setter Property="FontSize" Value="13.5" />
-                    <Setter Property="MinHeight" Value="34" />
+                    <Setter Property="MinHeight" Value="38" />
                     <Setter Property="Margin" Value="0,1" />
-                    <Setter Property="Padding" Value="9,7" />
+                    <Setter Property="Padding" Value="10,8" />
                     <Setter Property="Cursor" Value="Hand" />
                     <Setter Property="FocusVisualStyle" Value="{x:Null}" />
                     <Setter Property="Template">
                         <Setter.Value>
                             <ControlTemplate TargetType="ComboBoxItem">
-                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7" Padding="{TemplateBinding Padding}" RenderTransformOrigin="0.5,0.5">
+                                <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8" Padding="{TemplateBinding Padding}">
                                     <Grid Background="Transparent">
-                                        <Border x:Name="Highlight" Background="{DynamicResource TextPrimaryBrush}" Opacity="0" CornerRadius="6" />
+                                        <Border x:Name="Highlight" Background="{DynamicResource TextPrimaryBrush}" Opacity="0" CornerRadius="8" />
+                                        <Border x:Name="SelectedBg" Background="{DynamicResource DropdownSelectedBgBrush}" Opacity="0" CornerRadius="8" />
+                                        <Border x:Name="SelectedRing"
+                                                BorderBrush="{DynamicResource ActivitySelectedBorderBrush}"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                Opacity="0"
+                                                IsHitTestVisible="False" />
                                         <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="Auto" />
-                                            <ColumnDefinition Width="*" />
-                                        </Grid.ColumnDefinitions>
-                                        <Path x:Name="Check"
-                                              Grid.Column="0"
-                                              FlowDirection="LeftToRight"
-                                              Data="M 0 4.2 L 3.2 7.4 L 9 1.4"
-                                              Stroke="{DynamicResource AccentBrush}"
-                                              StrokeThickness="1.7"
-                                              StrokeStartLineCap="Round"
-                                              StrokeEndLineCap="Round"
-                                              StrokeLineJoin="Round"
-                                              Width="10"
-                                              Height="8"
-                                              Margin="0,0,8,0"
-                                              VerticalAlignment="Center"
-                                              Opacity="0" />
-                                        <ContentPresenter Grid.Column="1"
-                                                          Content="{TemplateBinding Content}"
-                                                          ContentTemplate="{TemplateBinding ContentTemplate}"
-                                                          ContentStringFormat="{TemplateBinding ContentStringFormat}"
-                                                          VerticalAlignment="Center"
-                                                          RecognizesAccessKey="False"
-                                                          TextElement.Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" />
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Path x:Name="Check"
+                                                  Grid.Column="0"
+                                                  FlowDirection="LeftToRight"
+                                                  Data="M 0 4.2 L 3.2 7.4 L 9 1.4"
+                                                  Stroke="{DynamicResource AccentBrush}"
+                                                  StrokeThickness="1.8"
+                                                  StrokeStartLineCap="Round"
+                                                  StrokeEndLineCap="Round"
+                                                  StrokeLineJoin="Round"
+                                                  Width="10"
+                                                  Height="8"
+                                                  Margin="0,0,9,0"
+                                                  VerticalAlignment="Center"
+                                                  Opacity="0" />
+                                            <ContentPresenter Grid.Column="1"
+                                                              Content="{TemplateBinding Content}"
+                                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                              ContentStringFormat="{TemplateBinding ContentStringFormat}"
+                                                              VerticalAlignment="Center"
+                                                              RecognizesAccessKey="False"
+                                                              TextElement.Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBoxItem}}" />
                                         </Grid>
                                     </Grid>
                                 </Border>
@@ -699,7 +706,22 @@
                                         </Trigger.ExitActions>
                                     </Trigger>
                                     <Trigger Property="IsSelected" Value="True">
-                                        <Setter TargetName="Bd" Property="Background" Value="{DynamicResource NavActiveBgBrush}" />
+                                        <Trigger.EnterActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedBg" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14" />
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.14" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.EnterActions>
+                                        <Trigger.ExitActions>
+                                            <BeginStoryboard>
+                                                <Storyboard>
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedBg" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
+                                                    <DoubleAnimation Storyboard.TargetName="SelectedRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.14" />
+                                                </Storyboard>
+                                            </BeginStoryboard>
+                                        </Trigger.ExitActions>
                                         <Setter Property="FontWeight" Value="SemiBold" />
                                         <Setter TargetName="Check" Property="Opacity" Value="1" />
                                         <Setter TargetName="Highlight" Property="Opacity" Value="0" />
@@ -775,16 +797,16 @@
                                AllowsTransparency="True"
                                Focusable="False"
                                PopupAnimation="None">
-                            <Grid Margin="8">
-                                <Border Background="{DynamicResource CardBgBrush}"
-                                        BorderBrush="{DynamicResource CardBorderBrush}"
+                            <Grid Margin="10">
+                                <Border Background="{DynamicResource DropdownBgBrush}"
+                                        BorderBrush="{DynamicResource DropdownBorderBrush}"
                                         BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="5"
+                                        CornerRadius="12"
+                                        Padding="6"
                                         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
                                         MaxHeight="320">
                                     <Border.Effect>
-                                        <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.28" Color="#000000" />
+                                        <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.38" Color="#000000" />
                                     </Border.Effect>
                                     <ScrollViewer VerticalScrollBarVisibility="Auto"
                                                   HorizontalScrollBarVisibility="Disabled"
