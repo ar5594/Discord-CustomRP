@@ -41,6 +41,7 @@
     <sys:String x:Key="Toolbar.MatchOrder">مطابقة الترتيب</sys:String>
     <sys:String x:Key="Toolbar.MatchOrderTooltip">يعرض الأنشطة بنفس ترتيب القائمة، مع تأخير لأنشطة الاستماع والمشاهدة.</sys:String>
     <sys:String x:Key="Toolbar.Delay">التأخير (ث)</sys:String>
+    <sys:String x:Key="Toolbar.DelayTooltip">التأخير بين الأنشطة بالثواني (من 1 إلى 300).</sys:String>
     <sys:String x:Key="Toolbar.MockNote">الأزرار تعمل بحالة تجريبية فقط</sys:String>
 
     <sys:String x:Key="Editor.Identity">الهوية</sys:String>

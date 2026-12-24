@@ -41,6 +41,7 @@
     <sys:String x:Key="Toolbar.MatchOrder">Match Order</sys:String>
     <sys:String x:Key="Toolbar.MatchOrderTooltip">Shows activities in list order, with a delay for Listening and Watching activities.</sys:String>
     <sys:String x:Key="Toolbar.Delay">Delay (s)</sys:String>
+    <sys:String x:Key="Toolbar.DelayTooltip">Delay between activities in seconds (1 to 300).</sys:String>
     <sys:String x:Key="Toolbar.MockNote">Buttons use mock state only</sys:String>
 
     <sys:String x:Key="Editor.Identity">Identity</sys:String>

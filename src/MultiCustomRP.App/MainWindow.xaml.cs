@@ -213,6 +213,49 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     // ------------------------------------------------------------------ list actions
 
+    private void DelayBox_PreviewTextInput(object sender, TextCompositionEventArgs e)
+    {
+        foreach (char c in e.Text)
+        {
+            if (c < '0' || c > '9')
+            {
+                e.Handled = true;
+                return;
+            }
+        }
+    }
+
+    private void DelayBox_Pasting(object sender, DataObjectPastingEventArgs e)
+    {
+        if (!e.DataObject.GetDataPresent(typeof(string)))
+        {
+            e.CancelCommand();
+            return;
+        }
+
+        string text = (string)e.DataObject.GetData(typeof(string)) ?? "";
+        if (text.Length == 0)
+        {
+            e.CancelCommand();
+            return;
+        }
+
+        foreach (char c in text)
+        {
+            if (c < '0' || c > '9')
+            {
+                e.CancelCommand();
+                return;
+            }
+        }
+    }
+
+    private void DelayBox_GotKeyboardFocus(object sender, KeyboardFocusChangedEventArgs e)
+    {
+        if (sender is TextBox box)
+            box.SelectAll();
+    }
+
     private void AddActivity_Click(object sender, RoutedEventArgs e)
     {
         ActivityItemViewModel item = _vm.AddActivity();

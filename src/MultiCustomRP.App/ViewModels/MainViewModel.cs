@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using DiscordRPC;
@@ -380,7 +381,30 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     public int MatchDelaySeconds
     {
         get => _matchDelaySeconds;
-        set { if (_matchDelaySeconds == value) return; _matchDelaySeconds = Math.Clamp(value, 1, 300); OnPropertyChanged(); }
+        set
+        {
+            int clamped = Math.Clamp(value, 1, 300);
+            if (_matchDelaySeconds == clamped) return;
+            _matchDelaySeconds = clamped;
+            OnPropertyChanged();
+            OnPropertyChanged(nameof(MatchDelayText));
+        }
+    }
+
+    /// <summary>Text shown in the Delay box; invalid input falls back and out-of-range values clamp.</summary>
+    public string MatchDelayText
+    {
+        get => _matchDelaySeconds.ToString(CultureInfo.InvariantCulture);
+        set
+        {
+            string text = (value ?? "").Trim();
+            int seconds = _matchDelaySeconds;
+            if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
+                seconds = Math.Clamp(parsed, 1, 300);
+            _matchDelaySeconds = seconds;
+            OnPropertyChanged(nameof(MatchDelaySeconds));
+            OnPropertyChanged(nameof(MatchDelayText));
+        }
     }
 
     // ------------------------------------------------------------------ connection state (mock)

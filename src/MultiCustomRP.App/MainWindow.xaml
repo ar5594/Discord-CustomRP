@@ -221,8 +221,8 @@
                 </Grid.RowDefinitions>
 
                 <!-- Toolbar -->
-                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="10,8" Margin="0,0,0,12">
-                    <WrapPanel Orientation="Horizontal">
+                <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="10,7" Margin="0,0,0,12">
+                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Style="{StaticResource PrimaryButtonStyle}"
                                 Command="{Binding ConnectCommand}"
                                 Margin="0,2,6,2">
@@ -239,35 +239,54 @@
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.UpdateAll}" Command="{Binding UpdateAllCommand}" Margin="0,2,6,2" />
                         <Border Width="1" Height="20" Background="{DynamicResource CardBorderBrush}" Margin="8,0,8,0" VerticalAlignment="Center" />
 
-                        <Grid Margin="0,2,10,2" VerticalAlignment="Center" ToolTip="{DynamicResource Toolbar.MatchOrderTooltip}">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="5" />
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="7" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{DynamicResource TextTertiaryBrush}" VerticalAlignment="Center" />
-                            <TextBlock Grid.Column="2" Text="{DynamicResource Toolbar.MatchOrder}" FontSize="12.5" VerticalAlignment="Center" />
-                            <ui:ToggleSwitch Grid.Column="4" Style="{StaticResource ThemedToggle}" IsChecked="{Binding MatchOrder, Mode=TwoWay}" VerticalAlignment="Center" />
-                        </Grid>
+                        <Border Background="{DynamicResource FieldBgBrush}"
+                                BorderBrush="{DynamicResource FieldBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Height="34"
+                                Padding="10,0"
+                                Margin="0,2,8,2"
+                                VerticalAlignment="Center"
+                                ToolTip="{DynamicResource Toolbar.MatchOrderTooltip}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ui:SymbolIcon Symbol="Info24" FontSize="14" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                                <TextBlock Text="{DynamicResource Toolbar.MatchOrder}" FontSize="12.5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                <ui:ToggleSwitch Style="{StaticResource ThemedToggle}" IsChecked="{Binding MatchOrder, Mode=TwoWay}" Margin="8,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </Border>
 
-                        <Grid Margin="0,2,0,2" VerticalAlignment="Center">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="Auto" />
-                                <ColumnDefinition Width="6" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <TextBlock Text="{DynamicResource Toolbar.Delay}" FontSize="12.5" VerticalAlignment="Center" />
-                            <TextBox Grid.Column="2"
-                                     Style="{StaticResource ThemedTextBox}"
-                                     Width="58"
-                                     Height="32"
-                                     MinHeight="32"
-                                     Padding="8,0"
-                                     VerticalContentAlignment="Center"
-                                     Text="{Binding MatchDelaySeconds, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
-                        </Grid>
+                        <Border Background="{DynamicResource FieldBgBrush}"
+                                BorderBrush="{DynamicResource FieldBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="8"
+                                Height="34"
+                                Padding="10,0"
+                                Margin="0,2,0,2"
+                                VerticalAlignment="Center"
+                                ToolTip="{DynamicResource Toolbar.DelayTooltip}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock Text="{DynamicResource Toolbar.Delay}" FontSize="12.5" VerticalAlignment="Center" />
+                                <TextBox x:Name="DelayBox"
+                                         Style="{StaticResource ThemedTextBox}"
+                                         FlowDirection="LeftToRight"
+                                         Width="44"
+                                         Height="24"
+                                         MinHeight="24"
+                                         Padding="2,0"
+                                         Margin="8,0,0,0"
+                                         FontSize="13"
+                                         TextAlignment="Center"
+                                         VerticalContentAlignment="Center"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         MaxLength="3"
+                                         InputMethod.IsInputMethodEnabled="False"
+                                         DataObject.Pasting="DelayBox_Pasting"
+                                         PreviewTextInput="DelayBox_PreviewTextInput"
+                                         GotKeyboardFocus="DelayBox_GotKeyboardFocus"
+                                         Text="{Binding MatchDelayText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                            </StackPanel>
+                        </Border>
                     </WrapPanel>
                 </Border>
 
