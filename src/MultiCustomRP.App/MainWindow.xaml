@@ -114,9 +114,11 @@
                             </DataTrigger>
                             <DataTrigger Binding="{Binding (controls:DragDropHelper.Insert), RelativeSource={RelativeSource Self}}" Value="Before">
                                 <Setter TargetName="LineTop" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             </DataTrigger>
                             <DataTrigger Binding="{Binding (controls:DragDropHelper.Insert), RelativeSource={RelativeSource Self}}" Value="After">
                                 <Setter TargetName="LineBottom" Property="Visibility" Value="Visible" />
+                                <Setter TargetName="Card" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             </DataTrigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -1125,18 +1127,39 @@
                Focusable="False">
             <Grid Margin="24" IsHitTestVisible="False">
                 <Border x:Name="DragGhost"
+                        Background="{DynamicResource DragGhostBgBrush}"
+                        BorderBrush="{DynamicResource ActivitySelectedBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10"
+                        Padding="10,9"
                         RenderTransformOrigin="0.5,0.5"
                         IsHitTestVisible="False">
                     <Border.Effect>
                         <DropShadowEffect Color="Black"
-                                          BlurRadius="14"
-                                          ShadowDepth="2"
+                                          BlurRadius="18"
+                                          ShadowDepth="3"
                                           Direction="270"
-                                          Opacity="0.22" />
+                                          Opacity="0.32" />
                     </Border.Effect>
                     <Border.RenderTransform>
                         <ScaleTransform x:Name="DragGhostScale" ScaleX="1.03" ScaleY="1.03" />
                     </Border.RenderTransform>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Width="3"
+                                CornerRadius="1.5"
+                                Background="{DynamicResource AccentBrush}"
+                                Margin="0,1" />
+                        <ContentControl x:Name="DragGhostContent"
+                                        Grid.Column="2"
+                                        VerticalAlignment="Center"
+                                        Focusable="False"
+                                        IsTabStop="False" />
+                    </Grid>
                 </Border>
             </Grid>
         </Popup>

@@ -5,7 +5,6 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Animation;
-using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using MultiCustomRP.App.Controls;
 using MultiCustomRP.App.ViewModels;
@@ -482,40 +481,13 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         double width = container.ActualWidth;
         double height = container.ActualHeight;
 
-        // Render the card once so the floating copy does not follow the dimmed placeholder.
-        var bitmap = new RenderTargetBitmap(
-            Math.Max(1, (int)Math.Ceiling(width)),
-            Math.Max(1, (int)Math.Ceiling(height)),
-            96, 96, PixelFormats.Pbgra32);
-        bitmap.Render(container);
-
-        // RenderTargetBitmap renders an RTL element mirrored; flip it back.
-        if (container.FlowDirection == FlowDirection.RightToLeft)
-        {
-            int pixelWidth = bitmap.PixelWidth;
-            int pixelHeight = bitmap.PixelHeight;
-            var flipped = new RenderTargetBitmap(pixelWidth, pixelHeight, 96, 96, PixelFormats.Pbgra32);
-            var drawing = new DrawingVisual();
-            using (DrawingContext dc = drawing.RenderOpen())
-            {
-                dc.PushTransform(new ScaleTransform(-1, 1, pixelWidth / 2.0, 0));
-                dc.DrawImage(bitmap, new Rect(0, 0, pixelWidth, pixelHeight));
-                dc.Pop();
-            }
-            flipped.Render(drawing);
-            bitmap = flipped;
-        }
-
-        DragGhost.Child = new Image
-        {
-            Source = bitmap,
-            Width = width,
-            Height = height,
-            IsHitTestVisible = false,
-            SnapsToDevicePixels = true,
-        };
+        // The floating card reuses the list item template and follows the active direction.
+        DragGhost.DataContext = container.DataContext;
         DragGhost.Width = width;
         DragGhost.Height = height;
+        DragGhost.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+        DragGhostContent.ContentTemplate = ActivitiesList.ItemTemplate;
+        DragGhostContent.Content = container.DataContext;
 
         double scale = _vm.ReduceMotion ? 1 : 1.03;
         DragGhostScale.ScaleX = scale;
@@ -583,7 +555,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         ClearInsertMarks();
         DragGhostPopup.IsOpen = false;
-        DragGhost.Child = null;
+        DragGhostContent.Content = null;
+        DragGhost.DataContext = null;
 
         if (ActivitiesList.IsMouseCaptured)
             ActivitiesList.ReleaseMouseCapture();
