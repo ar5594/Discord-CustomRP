@@ -117,6 +117,8 @@
     <sys:String x:Key="Type.Competing">Competing</sys:String>
 
     <sys:String x:Key="Settings.Title">Settings</sys:String>
+    <sys:String x:Key="Settings.Subtitle">Customize the look, language and interface behavior.</sys:String>
+    <sys:String x:Key="Settings.Preferences">Preferences</sys:String>
     <sys:String x:Key="Settings.Appearance">Appearance</sys:String>
     <sys:String x:Key="Settings.DarkMode">Dark mode</sys:String>
     <sys:String x:Key="Settings.DarkModeDesc">Switch between dark and light theme.</sys:String>
@@ -127,8 +129,11 @@
     <sys:String x:Key="Settings.ReduceMotion">Reduce motion</sys:String>
     <sys:String x:Key="Settings.ReduceMotionDesc">Turn off UI animations for a calmer experience.</sys:String>
     <sys:String x:Key="Settings.About">About</sys:String>
-    <sys:String x:Key="Settings.AboutText">Multi-CustomRP — a WPF and .NET 11 rebuild of Multi-CustomRP.</sys:String>
-    <sys:String x:Key="Settings.Credits">Original development: maximmax42; Multi fork: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.Version">Version 2.0.0</sys:String>
+    <sys:String x:Key="Settings.AboutText">A native rebuild in WPF and .NET 11 with full Arabic and English support.</sys:String>
+    <sys:String x:Key="Settings.CreditsLabel">Original development</sys:String>
+    <sys:String x:Key="Settings.Credits">maximmax42; Multi fork: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.PrivacyLabel">Privacy</sys:String>
     <sys:String x:Key="Settings.Privacy">The app does not collect or send any data.</sys:String>
     <sys:String x:Key="Settings.MockNote">The listed activities are sample data. The app connects to Discord through Rich Presence, with at most 5 enabled activities.</sys:String>
 

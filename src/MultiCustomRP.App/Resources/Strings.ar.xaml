@@ -117,6 +117,8 @@
     <sys:String x:Key="Type.Competing">منافسة</sys:String>
 
     <sys:String x:Key="Settings.Title">الإعدادات</sys:String>
+    <sys:String x:Key="Settings.Subtitle">خصص المظهر واللغة وسلوك الواجهة.</sys:String>
+    <sys:String x:Key="Settings.Preferences">التفضيلات</sys:String>
     <sys:String x:Key="Settings.Appearance">المظهر</sys:String>
     <sys:String x:Key="Settings.DarkMode">الوضع الداكن</sys:String>
     <sys:String x:Key="Settings.DarkModeDesc">تبديل بين الثيم الداكن والفاتح.</sys:String>
@@ -127,8 +129,11 @@
     <sys:String x:Key="Settings.ReduceMotion">تقليل الحركة</sys:String>
     <sys:String x:Key="Settings.ReduceMotionDesc">إيقاف أنميشن الواجهة لتجربة أهدأ.</sys:String>
     <sys:String x:Key="Settings.About">حول التطبيق</sys:String>
-    <sys:String x:Key="Settings.AboutText">Multi-CustomRP — إعادة بناء Multi-CustomRP بـ WPF و.NET 11.</sys:String>
-    <sys:String x:Key="Settings.Credits">حقوق التطوير الأصلي: maximmax42، وفرع Multi: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.Version">الإصدار 2.0.0</sys:String>
+    <sys:String x:Key="Settings.AboutText">إعادة بناء أصلية بـ WPF و.NET 11 مع دعم كامل للعربية والإنجليزية.</sys:String>
+    <sys:String x:Key="Settings.CreditsLabel">حقوق التطوير الأصلي</sys:String>
+    <sys:String x:Key="Settings.Credits">maximmax42، وفرع Multi: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.PrivacyLabel">الخصوصية</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
     <sys:String x:Key="Settings.MockNote">الأنشطة المعروضة بيانات تجريبية. يتصل التطبيق بـ Discord عبر Rich Presence، وبحد أقصى 5 أنشطة مفعّلة.</sys:String>
 
