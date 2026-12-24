@@ -154,9 +154,11 @@
                     <ColumnDefinition Width="Auto" />
                 </Grid.ColumnDefinitions>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Width="32" Height="32" CornerRadius="9" Background="{DynamicResource AccentGradientBrush}">
-                        <ui:SymbolIcon Symbol="PaintBrush24" Foreground="White" FontSize="15" HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
+                    <Image Width="36"
+                           Height="36"
+                           Source="Assets/logo.png"
+                           RenderOptions.BitmapScalingMode="HighQuality"
+                           VerticalAlignment="Center" />
                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                         <TextBlock Text="{DynamicResource AppName}" FontSize="14" FontWeight="SemiBold" />
                         <TextBlock Text="{DynamicResource AppTagline}" FontSize="10.5" Foreground="{DynamicResource TextTertiaryBrush}" />

@@ -17,4 +17,8 @@
     <ProjectReference Include="..\MultiCustomRP.Core\MultiCustomRP.Core.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Resource Include="Assets\logo.png" />
+  </ItemGroup>
+
 </Project>
