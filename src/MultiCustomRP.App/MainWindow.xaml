@@ -4,6 +4,7 @@
                  xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
                  xmlns:controls="clr-namespace:MultiCustomRP.App.Controls"
                  Title="Multi-CustomRP"
+                 Icon="Assets/logo.ico"
                  Width="1440"
                  Height="880"
                  MinWidth="1040"

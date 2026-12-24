@@ -6,6 +6,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>MultiCustomRP.App</RootNamespace>
     <AssemblyName>MultiCustomRP</AssemblyName>
+    <ApplicationIcon>Assets\logo.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
@@ -19,6 +20,7 @@
 
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
+    <Resource Include="Assets\logo.ico" />
   </ItemGroup>
 
 </Project>
