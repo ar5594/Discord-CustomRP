@@ -45,16 +45,19 @@
     <sys:String x:Key="Toolbar.MockNote">الأزرار تعمل بحالة تجريبية فقط</sys:String>
 
     <sys:String x:Key="Editor.Identity">الهوية</sys:String>
+    <sys:String x:Key="Editor.IdentityHint">معرّف تطبيق Discord ونوع النشاط واسمه.</sys:String>
     <sys:String x:Key="Editor.ApplicationId">معرّف التطبيق</sys:String>
     <sys:String x:Key="Editor.ActivityType">نوع النشاط</sys:String>
     <sys:String x:Key="Editor.DisplayType">نوع العرض</sys:String>
     <sys:String x:Key="Editor.Name">الاسم</sys:String>
     <sys:String x:Key="Editor.Texts">النصوص والروابط</sys:String>
+    <sys:String x:Key="Editor.TextsHint">السطران الظاهران في بطاقة النشاط وروابطهما.</sys:String>
     <sys:String x:Key="Editor.Details">التفاصيل</sys:String>
     <sys:String x:Key="Editor.DetailsUrl">رابط التفاصيل</sys:String>
     <sys:String x:Key="Editor.State">الحالة</sys:String>
     <sys:String x:Key="Editor.StateUrl">رابط الحالة</sys:String>
     <sys:String x:Key="Editor.Images">الصور</sys:String>
+    <sys:String x:Key="Editor.ImagesHint">صورة كبيرة وصورة صغيرة، ولكل منهما نص بديل.</sys:String>
     <sys:String x:Key="Editor.LargeImage">الصورة الكبيرة</sys:String>
     <sys:String x:Key="Editor.SmallImage">الصورة الصغيرة</sys:String>
     <sys:String x:Key="Editor.ImageKey">مفتاح الصورة أو رابطها</sys:String>
@@ -71,6 +74,7 @@
     <sys:String x:Key="Upload.TooLarge">حجم الصورة أكبر من 10 ميغابايت.</sys:String>
     <sys:String x:Key="Upload.Unsupported">نوع الصورة غير مدعوم. استخدم PNG أو JPG أو GIF أو WebP.</sys:String>
     <sys:String x:Key="Editor.Buttons">الأزرار</sys:String>
+    <sys:String x:Key="Editor.ButtonsHint">زرّان يظهران أسفل بطاقة النشاط.</sys:String>
     <sys:String x:Key="Editor.Button1">الزر الأول</sys:String>
     <sys:String x:Key="Editor.Button2">الزر الثاني</sys:String>
     <sys:String x:Key="Editor.ButtonText">نص الزر</sys:String>
@@ -80,6 +84,7 @@
     <sys:String x:Key="Editor.PartySize">الحجم</sys:String>
     <sys:String x:Key="Editor.PartyMax">الحد الأقصى</sys:String>
     <sys:String x:Key="Editor.Timestamps">الطوابع الزمنية</sys:String>
+    <sys:String x:Key="Editor.TimestampsHint">اختر عدّادًا زمنيًا يظهر في البطاقة.</sys:String>
     <sys:String x:Key="Editor.Ts.SinceLastConnection">منذ آخر اتصال</sys:String>
     <sys:String x:Key="Editor.Ts.SinceStartup">منذ تشغيل التطبيق</sys:String>
     <sys:String x:Key="Editor.Ts.SincePresenceUpdate">منذ آخر تحديث للنشاط</sys:String>

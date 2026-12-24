@@ -45,16 +45,19 @@
     <sys:String x:Key="Toolbar.MockNote">Buttons use mock state only</sys:String>
 
     <sys:String x:Key="Editor.Identity">Identity</sys:String>
+    <sys:String x:Key="Editor.IdentityHint">Discord application ID, activity type and name.</sys:String>
     <sys:String x:Key="Editor.ApplicationId">Application ID</sys:String>
     <sys:String x:Key="Editor.ActivityType">Activity type</sys:String>
     <sys:String x:Key="Editor.DisplayType">Display type</sys:String>
     <sys:String x:Key="Editor.Name">Name</sys:String>
     <sys:String x:Key="Editor.Texts">Text &amp; links</sys:String>
+    <sys:String x:Key="Editor.TextsHint">The two lines in the activity card and their links.</sys:String>
     <sys:String x:Key="Editor.Details">Details</sys:String>
     <sys:String x:Key="Editor.DetailsUrl">Details URL</sys:String>
     <sys:String x:Key="Editor.State">State</sys:String>
     <sys:String x:Key="Editor.StateUrl">State URL</sys:String>
     <sys:String x:Key="Editor.Images">Images</sys:String>
+    <sys:String x:Key="Editor.ImagesHint">A large and a small image, each with alt text.</sys:String>
     <sys:String x:Key="Editor.LargeImage">Large image</sys:String>
     <sys:String x:Key="Editor.SmallImage">Small image</sys:String>
     <sys:String x:Key="Editor.ImageKey">Image key or URL</sys:String>
@@ -71,6 +74,7 @@
     <sys:String x:Key="Upload.TooLarge">The image is larger than 10 MB.</sys:String>
     <sys:String x:Key="Upload.Unsupported">Unsupported image type. Use PNG, JPG, GIF or WebP.</sys:String>
     <sys:String x:Key="Editor.Buttons">Buttons</sys:String>
+    <sys:String x:Key="Editor.ButtonsHint">Two buttons shown below the activity card.</sys:String>
     <sys:String x:Key="Editor.Button1">Button 1</sys:String>
     <sys:String x:Key="Editor.Button2">Button 2</sys:String>
     <sys:String x:Key="Editor.ButtonText">Button text</sys:String>
@@ -80,6 +84,7 @@
     <sys:String x:Key="Editor.PartySize">Size</sys:String>
     <sys:String x:Key="Editor.PartyMax">Max</sys:String>
     <sys:String x:Key="Editor.Timestamps">Timestamps</sys:String>
+    <sys:String x:Key="Editor.TimestampsHint">Choose a timer to show in the card.</sys:String>
     <sys:String x:Key="Editor.Ts.SinceLastConnection">Since last connection</sys:String>
     <sys:String x:Key="Editor.Ts.SinceStartup">Since app startup</sys:String>
     <sys:String x:Key="Editor.Ts.SincePresenceUpdate">Since last presence update</sys:String>

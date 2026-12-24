@@ -173,7 +173,8 @@
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
-                            <TextBlock Text="{TemplateBinding Label}"
+                            <TextBlock x:Name="LabelTextBlock"
+                                       Text="{TemplateBinding Label}"
                                        FontSize="12"
                                        Foreground="{DynamicResource TextSecondaryBrush}"
                                        VerticalAlignment="Center"
@@ -242,8 +243,13 @@
                             <Setter TargetName="PART_TextBox" Property="MinHeight" Value="76" />
                             <Setter TargetName="PART_TextBox" Property="Padding" Value="10,9" />
                         </DataTrigger>
+                        <Trigger SourceName="PART_TextBox" Property="IsMouseOver" Value="True">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource FieldHoverBorderBrush}" />
+                        </Trigger>
                         <Trigger SourceName="PART_TextBox" Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource FieldFocusBgBrush}" />
+                            <Setter TargetName="LabelTextBlock" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="HasError" Value="True">
                             <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />

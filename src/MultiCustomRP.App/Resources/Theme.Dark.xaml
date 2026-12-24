@@ -7,6 +7,9 @@
     <SolidColorBrush x:Key="SidebarBgBrush" Color="#0DFFFFFF" />
     <SolidColorBrush x:Key="FieldBgBrush" Color="#2D2D2D" />
     <SolidColorBrush x:Key="FieldBorderBrush" Color="#1AFFFFFF" />
+    <SolidColorBrush x:Key="FieldHoverBorderBrush" Color="#3DFFFFFF" />
+    <SolidColorBrush x:Key="FieldFocusBgBrush" Color="#343434" />
+    <SolidColorBrush x:Key="EditorInsetBgBrush" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FFFFFF" />
     <SolidColorBrush x:Key="TextSecondaryBrush" Color="#C5C5C5" />
     <SolidColorBrush x:Key="TextTertiaryBrush" Color="#8E8E8E" />

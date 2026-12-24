@@ -25,7 +25,38 @@
             <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
             <Setter Property="BorderThickness" Value="1" />
             <Setter Property="CornerRadius" Value="12" />
-            <Setter Property="Padding" Value="16,14" />
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <!-- Editor cards: shared icon badge, title and inset panel styles -->
+        <Style x:Key="EditorIconBadgeStyle" TargetType="Border">
+            <Setter Property="Width" Value="30" />
+            <Setter Property="Height" Value="30" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="EditorCardTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="15.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="EditorHintStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextTertiaryBrush}" />
+            <Setter Property="Margin" Value="0,1,0,0" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style x:Key="EditorSubTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12.5" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="2,0,2,10" />
+        </Style>
+        <Style x:Key="EditorInsetStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource EditorInsetBgBrush}" />
+            <Setter Property="CornerRadius" Value="10" />
+            <Setter Property="Padding" Value="12,12,12,12" />
             <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
 
@@ -493,14 +524,19 @@
                                 <!-- Identity -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="Person24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Identity}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="Person24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Identity}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.IdentityHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
 
                                         <controls:FieldBox Label="{DynamicResource Editor.ApplicationId}"
@@ -565,14 +601,19 @@
                                 <!-- Texts & links -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="TextDescription24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Texts}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="TextDescription24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Texts}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.TextsHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
 
                                         <Grid>
@@ -623,192 +664,224 @@
                                 <!-- Images -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="Image24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Images}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="Image24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Images}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.ImagesHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
 
-                                        <TextBlock Text="{DynamicResource Editor.LargeImage}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
-                                                               Text="{Binding SelectedActivity.LargeImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.ImageKey}"
-                                                               MaxLength="256"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="LargeImageKey" />
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource SecondaryButtonStyle}"
-                                                    Command="{Binding UploadLargeImageCommand}"
-                                                    ToolTip="{DynamicResource Tooltip.UploadImage}"
-                                                    Height="36"
-                                                    MinHeight="36"
-                                                    Padding="10,6"
-                                                    Margin="8,22,0,12"
-                                                    VerticalAlignment="Top">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="15" />
-                                                    <TextBlock Text="{Binding UploadLargeImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                        </Grid>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="12" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ImageText}"
-                                                               Text="{Binding SelectedActivity.LargeImageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               MaxLength="128"
-                                                               CounterKind="Characters"
-                                                               FieldName="LargeImageText" />
-                                            <controls:FieldBox Grid.Column="2"
-                                                               Label="{DynamicResource Editor.ImageUrl}"
-                                                               Text="{Binding SelectedActivity.LargeImageUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.Url}"
-                                                               MaxLength="256"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="LargeImageUrl" />
-                                        </Grid>
+                                        <Border Style="{StaticResource EditorInsetStyle}">
+                                            <StackPanel>
+                                                <Grid Margin="2,0,0,10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{DynamicResource Editor.LargeImage}" Style="{StaticResource EditorSubTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            Command="{Binding UploadLargeImageCommand}"
+                                                            ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                            Height="30"
+                                                            MinHeight="30"
+                                                            Padding="10,4"
+                                                            FontSize="12.5">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
+                                                            <TextBlock Text="{Binding UploadLargeImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                                <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
+                                                                   Text="{Binding SelectedActivity.LargeImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Ph.ImageKey}"
+                                                                   MaxLength="256"
+                                                                   CounterKind="Characters"
+                                                                   IsLtr="True"
+                                                                   FieldName="LargeImageKey" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:FieldBox Label="{DynamicResource Editor.ImageText}"
+                                                                       Text="{Binding SelectedActivity.LargeImageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       MaxLength="128"
+                                                                       CounterKind="Characters"
+                                                                       Margin="0"
+                                                                       FieldName="LargeImageText" />
+                                                    <controls:FieldBox Grid.Column="2"
+                                                                       Label="{DynamicResource Editor.ImageUrl}"
+                                                                       Text="{Binding SelectedActivity.LargeImageUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.Url}"
+                                                                       MaxLength="256"
+                                                                       CounterKind="Characters"
+                                                                       IsLtr="True"
+                                                                       Margin="0"
+                                                                       FieldName="LargeImageUrl" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
 
-                                        <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,12" />
-
-                                        <TextBlock Text="{DynamicResource Editor.SmallImage}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="Auto" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
-                                                               Text="{Binding SelectedActivity.SmallImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.ImageKey}"
-                                                               MaxLength="256"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="SmallImageKey" />
-                                            <Button Grid.Column="1"
-                                                    Style="{StaticResource SecondaryButtonStyle}"
-                                                    Command="{Binding UploadSmallImageCommand}"
-                                                    ToolTip="{DynamicResource Tooltip.UploadImage}"
-                                                    Height="36"
-                                                    MinHeight="36"
-                                                    Padding="10,6"
-                                                    Margin="8,22,0,12"
-                                                    VerticalAlignment="Top">
-                                                <StackPanel Orientation="Horizontal">
-                                                    <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="15" />
-                                                    <TextBlock Text="{Binding UploadSmallImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                                </StackPanel>
-                                            </Button>
-                                        </Grid>
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*" />
-                                                <ColumnDefinition Width="12" />
-                                                <ColumnDefinition Width="*" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ImageText}"
-                                                               Text="{Binding SelectedActivity.SmallImageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               MaxLength="128"
-                                                               CounterKind="Characters"
-                                                               FieldName="SmallImageText" />
-                                            <controls:FieldBox Grid.Column="2"
-                                                               Label="{DynamicResource Editor.ImageUrl}"
-                                                               Text="{Binding SelectedActivity.SmallImageUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.Url}"
-                                                               MaxLength="256"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="SmallImageUrl" />
-                                        </Grid>
+                                        <Border Style="{StaticResource EditorInsetStyle}" Margin="0">
+                                            <StackPanel>
+                                                <Grid Margin="2,0,0,10">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="Auto" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <TextBlock Text="{DynamicResource Editor.SmallImage}" Style="{StaticResource EditorSubTitleStyle}" Margin="0" VerticalAlignment="Center" />
+                                                    <Button Grid.Column="1"
+                                                            Style="{StaticResource SecondaryButtonStyle}"
+                                                            Command="{Binding UploadSmallImageCommand}"
+                                                            ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                            Height="30"
+                                                            MinHeight="30"
+                                                            Padding="10,4"
+                                                            FontSize="12.5">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
+                                                            <TextBlock Text="{Binding UploadSmallImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </Grid>
+                                                <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
+                                                                   Text="{Binding SelectedActivity.SmallImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Ph.ImageKey}"
+                                                                   MaxLength="256"
+                                                                   CounterKind="Characters"
+                                                                   IsLtr="True"
+                                                                   FieldName="SmallImageKey" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:FieldBox Label="{DynamicResource Editor.ImageText}"
+                                                                       Text="{Binding SelectedActivity.SmallImageText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       MaxLength="128"
+                                                                       CounterKind="Characters"
+                                                                       Margin="0"
+                                                                       FieldName="SmallImageText" />
+                                                    <controls:FieldBox Grid.Column="2"
+                                                                       Label="{DynamicResource Editor.ImageUrl}"
+                                                                       Text="{Binding SelectedActivity.SmallImageUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.Url}"
+                                                                       MaxLength="256"
+                                                                       CounterKind="Characters"
+                                                                       IsLtr="True"
+                                                                       Margin="0"
+                                                                       FieldName="SmallImageUrl" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Buttons -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="Link24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Buttons}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="Link24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Buttons}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.ButtonsHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
 
-                                        <TextBlock Text="{DynamicResource Editor.Button1}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="12" />
-                                                <ColumnDefinition Width="3*" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ButtonText}"
-                                                               Text="{Binding SelectedActivity.Button1Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.ButtonText}"
-                                                               CounterKind="Bytes"
-                                                               FieldName="Button1Text" />
-                                            <controls:FieldBox Grid.Column="2"
-                                                               Label="{DynamicResource Editor.ButtonUrl}"
-                                                               Text="{Binding SelectedActivity.Button1Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.Url}"
-                                                               MaxLength="512"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="Button1Url" />
-                                        </Grid>
+                                        <Border Style="{StaticResource EditorInsetStyle}">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Editor.Button1}" Style="{StaticResource EditorSubTitleStyle}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="3*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:FieldBox Label="{DynamicResource Editor.ButtonText}"
+                                                                       Text="{Binding SelectedActivity.Button1Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.ButtonText}"
+                                                                       CounterKind="Bytes"
+                                                                       Margin="0"
+                                                                       FieldName="Button1Text" />
+                                                    <controls:FieldBox Grid.Column="2"
+                                                                       Label="{DynamicResource Editor.ButtonUrl}"
+                                                                       Text="{Binding SelectedActivity.Button1Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.Url}"
+                                                                       MaxLength="512"
+                                                                       CounterKind="Characters"
+                                                                       IsLtr="True"
+                                                                       Margin="0"
+                                                                       FieldName="Button1Url" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
 
-                                        <Border Height="1" Background="{DynamicResource CardBorderBrush}" Margin="0,0,0,12" />
-
-                                        <TextBlock Text="{DynamicResource Editor.Button2}" FontSize="13" FontWeight="SemiBold" Margin="2,0,0,8" />
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="2*" />
-                                                <ColumnDefinition Width="12" />
-                                                <ColumnDefinition Width="3*" />
-                                            </Grid.ColumnDefinitions>
-                                            <controls:FieldBox Label="{DynamicResource Editor.ButtonText}"
-                                                               Text="{Binding SelectedActivity.Button2Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.ButtonText}"
-                                                               CounterKind="Bytes"
-                                                               FieldName="Button2Text" />
-                                            <controls:FieldBox Grid.Column="2"
-                                                               Label="{DynamicResource Editor.ButtonUrl}"
-                                                               Text="{Binding SelectedActivity.Button2Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Ph.Url}"
-                                                               MaxLength="512"
-                                                               CounterKind="Characters"
-                                                               IsLtr="True"
-                                                               FieldName="Button2Url" />
-                                        </Grid>
+                                        <Border Style="{StaticResource EditorInsetStyle}" Margin="0">
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Editor.Button2}" Style="{StaticResource EditorSubTitleStyle}" />
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="2*" />
+                                                        <ColumnDefinition Width="12" />
+                                                        <ColumnDefinition Width="3*" />
+                                                    </Grid.ColumnDefinitions>
+                                                    <controls:FieldBox Label="{DynamicResource Editor.ButtonText}"
+                                                                       Text="{Binding SelectedActivity.Button2Text, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.ButtonText}"
+                                                                       CounterKind="Bytes"
+                                                                       Margin="0"
+                                                                       FieldName="Button2Text" />
+                                                    <controls:FieldBox Grid.Column="2"
+                                                                       Label="{DynamicResource Editor.ButtonUrl}"
+                                                                       Text="{Binding SelectedActivity.Button2Url, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                       Placeholder="{DynamicResource Ph.Url}"
+                                                                       MaxLength="512"
+                                                                       CounterKind="Characters"
+                                                                       IsLtr="True"
+                                                                       Margin="0"
+                                                                       FieldName="Button2Url" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
                                     </StackPanel>
                                 </Border>
 
                                 <!-- Party -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,4">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="People24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Party}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="People24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Party}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.PartyHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
-                                        <TextBlock Text="{DynamicResource Editor.PartyHint}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,0,10" />
 
                                         <Grid>
                                             <Grid.ColumnDefinitions>
@@ -833,31 +906,40 @@
                                 <!-- Timestamps -->
                                 <Border Style="{StaticResource CardStyle}">
                                     <StackPanel>
-                                        <Grid Margin="0,0,0,12">
+                                        <Grid Margin="0,0,0,14">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto" />
-                                                <ColumnDefinition Width="8" />
+                                                <ColumnDefinition Width="10" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <ui:SymbolIcon Symbol="Clock24" FontSize="16" Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
-                                            <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Timestamps}" FontSize="16" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                            <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                                <ui:SymbolIcon Symbol="Clock24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                                <TextBlock Text="{DynamicResource Editor.Timestamps}" Style="{StaticResource EditorCardTitleStyle}" />
+                                                <TextBlock Text="{DynamicResource Editor.TimestampsHint}" Style="{StaticResource EditorHintStyle}" />
+                                            </StackPanel>
                                         </Grid>
 
-                                        <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
-                                                     Content="{DynamicResource Editor.Ts.SinceLastConnection}"
-                                                     IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=0, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
-                                                     Content="{DynamicResource Editor.Ts.SinceStartup}"
-                                                     IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=1, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
-                                                     Content="{DynamicResource Editor.Ts.SincePresenceUpdate}"
-                                                     IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=4, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
-                                                     Content="{DynamicResource Editor.Ts.LocalTime}"
-                                                     IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=2, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
-                                                     Content="{DynamicResource Editor.Ts.Custom}"
-                                                     IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=3, Mode=TwoWay}" />
+                                        <Border Style="{StaticResource EditorInsetStyle}" Margin="0">
+                                            <StackPanel>
+                                                <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
+                                                             Content="{DynamicResource Editor.Ts.SinceLastConnection}"
+                                                             IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=0, Mode=TwoWay}" />
+                                                <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
+                                                             Content="{DynamicResource Editor.Ts.SinceStartup}"
+                                                             IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=1, Mode=TwoWay}" />
+                                                <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
+                                                             Content="{DynamicResource Editor.Ts.SincePresenceUpdate}"
+                                                             IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=4, Mode=TwoWay}" />
+                                                <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
+                                                             Content="{DynamicResource Editor.Ts.LocalTime}"
+                                                             IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=2, Mode=TwoWay}" />
+                                                <RadioButton Style="{StaticResource RadioOptionStyle}" GroupName="TsGroup"
+                                                             Content="{DynamicResource Editor.Ts.Custom}"
+                                                             IsChecked="{Binding SelectedActivity.Timestamps, Converter={StaticResource IntEquals}, ConverterParameter=3, Mode=TwoWay}" />
+                                            </StackPanel>
+                                        </Border>
 
                                         <StackPanel Margin="0,10,0,0" Visibility="{Binding SelectedActivity.IsCustomTimestamp, Converter={StaticResource BoolToVis}}">
                                             <controls:FieldBox Label="{DynamicResource Editor.Ts.Start}"
