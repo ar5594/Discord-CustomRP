@@ -145,8 +145,9 @@
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Top bar: compact brand, connection status and the single settings button -->
-            <Grid Grid.Row="0" Margin="20,6,20,2">
+            <!-- Top bar: compact brand, connection status and the single settings button.
+                 Its direction is fixed so the layout does not jump when the language changes. -->
+            <Grid Grid.Row="0" Margin="20,6,20,2" FlowDirection="RightToLeft">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto" />
                     <ColumnDefinition Width="*" />
