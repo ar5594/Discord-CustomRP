@@ -520,6 +520,13 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         var slot = new ActivitySlot();
         slot.ClearToNewPresetDefaults(Activities.Count + 1);
 
+        // Honor the chart rules at creation time (max 5 enabled, one Playing,
+        // unique IDs) so the list can never start above the allowed limits.
+        IReadOnlyList<ValidationIssue> issues = ActivityChartValidator.CanEnable(slot, Slots, RpcMode.Multi);
+        slot.Enabled = issues.Count == 0;
+        if (issues.Count > 0)
+            ShowNotice(Loc.ForIssue(issues[0]));
+
         var item = new ActivityItemViewModel(slot, this);
         Activities.Add(item);
         AfterListChanged();
