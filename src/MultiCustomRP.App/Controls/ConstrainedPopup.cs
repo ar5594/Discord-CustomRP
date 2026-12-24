@@ -64,11 +64,14 @@ public sealed class ConstrainedPopup : Popup
 
     private CustomPopupPlacement[] Place(Size popupSize, Size targetSize, Point offset)
     {
-        var fallback = new CustomPopupPlacement(
-            new Point(-Shadow, targetSize.Height + Gap - Shadow), PopupPrimaryAxis.Vertical);
-
         if (PlacementTarget is not FrameworkElement target)
-            return [fallback];
+            return [new CustomPopupPlacement(new Point(-Shadow, targetSize.Height + Gap - Shadow), PopupPrimaryAxis.Vertical)];
+
+        bool rtl = target.FlowDirection == FlowDirection.RightToLeft;
+        var fallback = new CustomPopupPlacement(
+            new Point(rtl ? -(Shadow + targetSize.Width - popupSize.Width) : -Shadow,
+                      targetSize.Height + Gap - Shadow),
+            PopupPrimaryAxis.Vertical);
 
         Window? window = Window.GetWindow(target);
         if (window?.Content is not FrameworkElement root || !root.IsLoaded)
@@ -86,33 +89,43 @@ public sealed class ConstrainedPopup : Popup
 
         double rootWidth = root.ActualWidth;
         double rootHeight = root.ActualHeight;
-        double tLeft = targetPos.X;
-        double tTop = targetPos.Y;
-        double tRight = tLeft + targetSize.Width;
-        double tBottom = tTop + targetSize.Height;
 
-        bool rtl = target.FlowDirection == FlowDirection.RightToLeft;
-        double desiredX = rtl ? tRight - popupSize.Width + Shadow : tLeft - Shadow;
+        // In RTL, WPF mirrors the target's local coordinates: TransformToAncestor
+        // returns the physical right edge, and custom placement offsets are added
+        // to that right edge.
+        double originX = targetPos.X;
+        double targetLeft = rtl ? originX - targetSize.Width : originX;
+        double targetRight = targetLeft + targetSize.Width;
+        double targetTop = targetPos.Y;
+        double targetBottom = targetTop + targetSize.Height;
 
-        double visibleHeight = popupSize.Height - (2 * Shadow);
-        double availableBelow = rootHeight - (tBottom + Gap) - Edge;
-        double availableAbove = tTop - Gap - Edge;
-        bool below = availableBelow >= visibleHeight || availableBelow >= availableAbove;
-        double desiredY = below
-            ? tBottom + Gap - Shadow
-            : tTop - Gap - popupSize.Height + Shadow;
+        double cardWidth = popupSize.Width;
+        double cardHeight = popupSize.Height;
 
-        double minX = Edge;
-        double maxX = rootWidth - Edge - popupSize.Width;
-        double x = maxX >= minX ? Math.Clamp(desiredX, minX, maxX) : minX;
+        double desiredCardLeft = rtl ? targetRight - cardWidth : targetLeft;
 
-        double minY = Edge;
-        double maxY = rootHeight - Edge - popupSize.Height;
-        double y = maxY >= minY ? Math.Clamp(desiredY, minY, maxY) : minY;
+        double availableBelow = rootHeight - (targetBottom + Gap) - Edge;
+        double availableAbove = targetTop - Gap - Edge;
+        bool below = availableBelow >= cardHeight || availableBelow >= availableAbove;
+        double desiredCardTop = below
+            ? targetBottom + Gap
+            : targetTop - Gap - cardHeight;
+
+        double minLeft = Edge;
+        double maxLeft = rootWidth - Edge - cardWidth;
+        double cardLeft = maxLeft >= minLeft ? Math.Clamp(desiredCardLeft, minLeft, maxLeft) : minLeft;
+
+        double minTop = Edge;
+        double maxTop = rootHeight - Edge - cardHeight;
+        double cardTop = maxTop >= minTop ? Math.Clamp(desiredCardTop, minTop, maxTop) : minTop;
+
+        // The popup root adds a Shadow margin around the card.
+        double rootLeft = cardLeft - Shadow;
+        double rootTop = cardTop - Shadow;
 
         return
         [
-            new CustomPopupPlacement(new Point(x - tLeft, y - tTop), PopupPrimaryAxis.Vertical),
+            new CustomPopupPlacement(new Point(rootLeft - originX, rootTop - targetTop), PopupPrimaryAxis.Vertical),
         ];
     }
 }

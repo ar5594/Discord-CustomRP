@@ -35,7 +35,6 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private double _dragListTop;
     private double _dragListBottom;
     private double _dragGhostHeight;
-    private const double GhostMargin = 24;
 
     public MainWindow()
     {
@@ -456,9 +455,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         _dragItem = dragged;
         _dragSourceContainer = container;
 
-        // Offset between the pointer and the top-left corner of the card.
+        // Offset between the pointer and the physical top-left corner of the card.
+        // TranslatePoint(0,0) returns the right edge in RTL, so use the transformed bounds.
         Point pointer = e.GetPosition(RootGrid);
-        Point cardTopLeft = container.TranslatePoint(new Point(0, 0), RootGrid);
+        Rect cardBounds = container.TransformToAncestor(RootGrid)
+            .TransformBounds(new Rect(0, 0, container.ActualWidth, container.ActualHeight));
+        Point cardTopLeft = new Point(cardBounds.Left, cardBounds.Top);
         _dragPointerOffset = new Point(pointer.X - cardTopLeft.X, pointer.Y - cardTopLeft.Y);
         _dragGhostX = cardTopLeft.X;
         _dragGhostHeight = container.ActualHeight;
@@ -486,6 +488,23 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             Math.Max(1, (int)Math.Ceiling(height)),
             96, 96, PixelFormats.Pbgra32);
         bitmap.Render(container);
+
+        // RenderTargetBitmap renders an RTL element mirrored; flip it back.
+        if (container.FlowDirection == FlowDirection.RightToLeft)
+        {
+            int pixelWidth = bitmap.PixelWidth;
+            int pixelHeight = bitmap.PixelHeight;
+            var flipped = new RenderTargetBitmap(pixelWidth, pixelHeight, 96, 96, PixelFormats.Pbgra32);
+            var drawing = new DrawingVisual();
+            using (DrawingContext dc = drawing.RenderOpen())
+            {
+                dc.PushTransform(new ScaleTransform(-1, 1, pixelWidth / 2.0, 0));
+                dc.DrawImage(bitmap, new Rect(0, 0, pixelWidth, pixelHeight));
+                dc.Pop();
+            }
+            flipped.Render(drawing);
+            bitmap = flipped;
+        }
 
         DragGhost.Child = new Image
         {
@@ -516,8 +535,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         double maxTop = Math.Max(_dragListTop, _dragListBottom - _dragGhostHeight);
         double top = Math.Clamp(pointer.Y - _dragPointerOffset.Y, _dragListTop, maxTop);
 
-        DragGhostPopup.HorizontalOffset = _dragGhostX - GhostMargin;
-        DragGhostPopup.VerticalOffset = top - GhostMargin;
+        DragGhostPopup.HorizontalOffset = _dragGhostX;
+        DragGhostPopup.VerticalOffset = top;
     }
 
     private void UpdateDropTarget(MouseEventArgs e)
