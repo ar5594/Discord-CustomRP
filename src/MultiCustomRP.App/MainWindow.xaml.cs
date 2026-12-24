@@ -145,7 +145,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         show.Visibility = Visibility.Visible;
 
         var transform = show.RenderTransform as TranslateTransform;
-        double offset = _vm.IsArabic ? 16 : -16;
+        // WPF mirrors RenderTransform in RTL, so the same local offset slides in from the right in Arabic.
+        const double offset = -16;
 
         if (!animate || _vm.ReduceMotion)
         {
@@ -289,7 +290,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         fe.ClipToBounds = true;
         fe.Height = 0;
         fe.Opacity = 0;
-        var translate = new TranslateTransform(_vm.IsArabic ? 16 : -16, 0);
+        // WPF mirrors RenderTransform in RTL, so the same local offset slides in from the right in Arabic.
+        var translate = new TranslateTransform(-16, 0);
         fe.RenderTransform = translate;
 
         var heightAnim = new DoubleAnimation(0, target, duration) { EasingFunction = ease };
@@ -304,7 +306,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         fe.BeginAnimation(HeightProperty, heightAnim);
         fe.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, duration));
         translate.BeginAnimation(TranslateTransform.XProperty,
-            new DoubleAnimation(_vm.IsArabic ? 16 : -16, 0, duration) { EasingFunction = ease });
+            new DoubleAnimation(-16, 0, duration) { EasingFunction = ease });
     }
 
     private void FadeForLanguageChange()
