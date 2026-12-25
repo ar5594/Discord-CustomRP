@@ -1,5 +1,4 @@
 <Project>
-  <!-- Applies to the new SDK-style projects only. The legacy WinForms project stays untouched. -->
   <PropertyGroup Condition="'$(UsingMicrosoftNETSdk)' == 'true'">
     <LangVersion>15</LangVersion>
     <Nullable>enable</Nullable>
