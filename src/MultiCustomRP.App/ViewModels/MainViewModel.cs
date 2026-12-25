@@ -54,7 +54,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         BuildOptions();
 
-        // Pre-filled test activities (5 application IDs). Type and other fields stay empty.
+        // Pre-filled test activities (5 application IDs) with full example content.
+        const string avatar = "https://github.com/ar5594.png";
+        const string repo = "https://github.com/maximmax42/Discord-CustomRP";
+        const string github = "https://github.com/ar5594";
         string[] testAppIds =
         [
             "1440766303399837821",
@@ -68,6 +71,59 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             var slot = new ActivitySlot();
             slot.ClearToNewPresetDefaults(i + 1);
             slot.ApplicationId = testAppIds[i];
+            slot.LargeImageKey = avatar;
+            slot.LargeImageText = "k9k";
+            slot.Button1Text = "GitHub";
+            slot.Button1Url = github;
+            slot.Button2Text = "Original repo";
+            slot.Button2Url = repo;
+
+            switch (i)
+            {
+                case 0:
+                    slot.Type = (int)ActivityType.Playing;
+                    slot.Name = "Counter-Strike 2";
+                    slot.Details = "مباراة تنافسية";
+                    slot.State = "الفريق الأول";
+                    slot.DetailsUrl = github;
+                    slot.StateUrl = github;
+                    slot.PartySize = 1;
+                    slot.PartyMax = 5;
+                    break;
+                case 1:
+                    slot.Type = (int)ActivityType.Listening;
+                    slot.Name = "Spotify";
+                    slot.Details = "قائمة تشغيل هادئة";
+                    slot.State = "موسيقى للعمل";
+                    slot.DetailsUrl = github;
+                    slot.StateUrl = github;
+                    break;
+                case 2:
+                    slot.Type = (int)ActivityType.Watching;
+                    slot.Name = "YouTube";
+                    slot.Details = "مشاهدة فيديو";
+                    slot.State = "تعلم البرمجة";
+                    slot.DetailsUrl = github;
+                    slot.StateUrl = github;
+                    break;
+                case 3:
+                    slot.Type = (int)ActivityType.Competing;
+                    slot.Name = "Valorant";
+                    slot.Details = "مباراة مصنفة";
+                    slot.State = "الخريطة: Ascent";
+                    slot.DetailsUrl = github;
+                    slot.StateUrl = github;
+                    break;
+                default:
+                    slot.Type = (int)ActivityType.Listening;
+                    slot.Name = "SoundCloud";
+                    slot.Details = "موسيقى إلكترونية";
+                    slot.State = "أغنية جديدة";
+                    slot.DetailsUrl = github;
+                    slot.StateUrl = github;
+                    break;
+            }
+
             Activities.Add(new ActivityItemViewModel(slot, this));
         }
 
