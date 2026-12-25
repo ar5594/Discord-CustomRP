@@ -198,8 +198,9 @@
                                 <TextBlock x:Name="PlaceholderText"
                                            Text="{TemplateBinding Placeholder}"
                                            Foreground="{DynamicResource TextTertiaryBrush}"
-                                           Margin="11,8,11,0"
-                                           FontSize="13"
+                                           Margin="11,0,11,0"
+                                           FontSize="14"
+                                           VerticalAlignment="Center"
                                            IsHitTestVisible="False"
                                            Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringEmptyToVis}}" />
                                 <TextBox x:Name="PART_TextBox"

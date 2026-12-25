@@ -59,6 +59,13 @@
             <Setter Property="Padding" Value="12,12,12,12" />
             <Setter Property="Margin" Value="0,0,0,12" />
         </Style>
+        <!-- Label above a standalone input (combo boxes, number fields); matches the FieldBox label -->
+        <Style x:Key="FieldLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="2,0,2,5" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
 
         <!-- Settings cards -->
         <Style x:Key="SettingsCardStyle" TargetType="Border" BasedOn="{StaticResource CardStyle}">
@@ -280,11 +287,11 @@
                         </Button>
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.Disconnect}" Command="{Binding DisconnectCommand}" Margin="0,2,6,2" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.Update}" Command="{Binding UpdateCommand}" Margin="0,2,6,2" />
-                        <Border Width="1" Height="20" Background="{DynamicResource CardBorderBrush}" Margin="8,0,8,0" VerticalAlignment="Center" />
+                        <Border Width="1" Height="20" Background="{DynamicResource CardBorderBrush}" Margin="2,0,2,0" VerticalAlignment="Center" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.ConnectAll}" Command="{Binding ConnectAllCommand}" Margin="0,2,6,2" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.DisconnectAll}" Command="{Binding DisconnectAllCommand}" Margin="0,2,6,2" />
                         <Button Style="{StaticResource SecondaryButtonStyle}" Content="{DynamicResource Toolbar.UpdateAll}" Command="{Binding UpdateAllCommand}" Margin="0,2,6,2" />
-                        <Border Width="1" Height="20" Background="{DynamicResource CardBorderBrush}" Margin="8,0,8,0" VerticalAlignment="Center" />
+                        <Border Width="1" Height="20" Background="{DynamicResource CardBorderBrush}" Margin="2,0,2,0" VerticalAlignment="Center" />
 
                         <Border Background="{DynamicResource FieldBgBrush}"
                                 BorderBrush="{DynamicResource FieldBorderBrush}"
@@ -354,7 +361,7 @@
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
 
-                            <Grid Grid.Row="0" Margin="4,2,2,8">
+                            <Grid Grid.Row="0" Margin="4,2,4,8">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*" />
                                     <ColumnDefinition Width="Auto" />
@@ -514,7 +521,7 @@
 
                     <!-- Editor -->
                     <ScrollViewer Grid.Column="1"
-                                  Margin="18,0,16,0"
+                                  Margin="16,0"
                                   VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled"
                                   controls:ScrollAssist.ContainWheel="True">
@@ -554,7 +561,7 @@
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
                                             <StackPanel Margin="0,0,0,12">
-                                                <TextBlock Text="{DynamicResource Editor.ActivityType}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,2,5" />
+                                                <TextBlock Text="{DynamicResource Editor.ActivityType}" Style="{StaticResource FieldLabelStyle}" />
                                                 <ComboBox x:Name="TypeCombo"
                                                           Style="{StaticResource ThemedComboBox}"
                                                           ItemsSource="{Binding TypeOptions}"
@@ -579,7 +586,7 @@
                                                 </TextBlock>
                                             </StackPanel>
                                             <StackPanel Grid.Column="2" Margin="0,0,0,12">
-                                                <TextBlock Text="{DynamicResource Editor.DisplayType}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,2,5" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{DynamicResource Editor.DisplayType}" Style="{StaticResource FieldLabelStyle}" />
                                                 <ComboBox x:Name="DisplayCombo"
                                                           Style="{StaticResource ThemedComboBox}"
                                                           ItemsSource="{Binding DisplayOptions}"
@@ -594,6 +601,7 @@
                                                            Placeholder="{DynamicResource Ph.Name}"
                                                            MaxLength="256"
                                                            CounterKind="Characters"
+                                                           Margin="0"
                                                            FieldName="Name" />
                                     </StackPanel>
                                 </Border>
@@ -648,6 +656,7 @@
                                                                Placeholder="{DynamicResource Ph.State}"
                                                                MaxLength="128"
                                                                CounterKind="Characters"
+                                                               Margin="0"
                                                                FieldName="State" />
                                             <controls:FieldBox Grid.Column="2"
                                                                Label="{DynamicResource Editor.StateUrl}"
@@ -656,6 +665,7 @@
                                                                MaxLength="256"
                                                                CounterKind="Characters"
                                                                IsLtr="True"
+                                                               Margin="0"
                                                                FieldName="StateUrl" />
                                         </Grid>
                                     </StackPanel>
@@ -889,13 +899,13 @@
                                                 <ColumnDefinition Width="12" />
                                                 <ColumnDefinition Width="*" />
                                             </Grid.ColumnDefinitions>
-                                            <StackPanel Margin="0,0,0,12">
-                                                <TextBlock Text="{DynamicResource Editor.PartySize}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,2,5" />
+                                            <StackPanel>
+                                                <TextBlock Text="{DynamicResource Editor.PartySize}" Style="{StaticResource FieldLabelStyle}" />
                                                 <TextBox Style="{StaticResource ThemedTextBox}"
                                                          Text="{Binding SelectedActivity.PartySize, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
                                             </StackPanel>
-                                            <StackPanel Grid.Column="2" Margin="0,0,0,12">
-                                                <TextBlock Text="{DynamicResource Editor.PartyMax}" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}" Margin="2,0,2,5" />
+                                            <StackPanel Grid.Column="2">
+                                                <TextBlock Text="{DynamicResource Editor.PartyMax}" Style="{StaticResource FieldLabelStyle}" />
                                                 <TextBox Style="{StaticResource ThemedTextBox}"
                                                          Text="{Binding SelectedActivity.PartyMax, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
                                             </StackPanel>
@@ -962,7 +972,7 @@
                                                                IsLtr="True"
                                                                IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
                                                                FieldName="CustomTimestampEnd" />
-                                            <TextBlock Text="{DynamicResource Editor.Ts.FormatHint}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,2,12" FlowDirection="LeftToRight" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{DynamicResource Editor.Ts.FormatHint}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,2,0" FlowDirection="LeftToRight" HorizontalAlignment="Right" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -977,7 +987,7 @@
                     </ScrollViewer>
 
                     <!-- Live preview -->
-                    <Border x:Name="PreviewCardHost" Grid.Column="2" Style="{StaticResource CardStyle}" Margin="14,0,0,0" Padding="14">
+                    <Border x:Name="PreviewCardHost" Grid.Column="2" Style="{StaticResource CardStyle}" Margin="0" Padding="14">
                         <Grid>
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
@@ -1129,7 +1139,7 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                               HorizontalContentAlignment="Stretch"
                               controls:ScrollAssist.ContainWheel="True">
-                    <StackPanel MaxWidth="820" HorizontalAlignment="Center">
+                    <StackPanel MaxWidth="820" HorizontalAlignment="Stretch">
                         <!-- Page header -->
                         <StackPanel Orientation="Horizontal" Margin="2,0,0,18">
                             <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource AccentGradientBrush}">

@@ -116,17 +116,20 @@ public sealed class FieldBox : Control
             UpdateVisualState();
         }
 
-        if (e.Property == IsLtrProperty)
+        if (e.Property == IsLtrProperty || e.Property == FlowDirectionProperty)
             ApplyDirection();
     }
 
     private void ApplyDirection()
     {
         // LTR fields (IDs, URLs, dates) keep left-to-right text even in Arabic UI.
+        // Use a local value so an inherited direction change (language switch) cannot override it.
         if (IsLtr)
         {
-            _textBox?.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
-            _placeholder?.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
+            if (_textBox is not null)
+                _textBox.FlowDirection = FlowDirection.LeftToRight;
+            if (_placeholder is not null)
+                _placeholder.FlowDirection = FlowDirection.LeftToRight;
             return;
         }
 
@@ -143,7 +146,7 @@ public sealed class FieldBox : Control
         if (IsLtr)
         {
             if (_textBox.FlowDirection != FlowDirection.LeftToRight)
-                _textBox.SetCurrentValue(FlowDirectionProperty, FlowDirection.LeftToRight);
+                _textBox.FlowDirection = FlowDirection.LeftToRight;
             return;
         }
 
@@ -155,7 +158,7 @@ public sealed class FieldBox : Control
         }
         else if (_textBox.FlowDirection != detected.Value)
         {
-            _textBox.SetCurrentValue(FlowDirectionProperty, detected.Value);
+            _textBox.FlowDirection = detected.Value;
         }
     }
 
