@@ -156,8 +156,11 @@ public sealed class FieldBox : Control
             if (_textBox.ReadLocalValue(FlowDirectionProperty) != DependencyProperty.UnsetValue)
                 _textBox.ClearValue(FlowDirectionProperty);
         }
-        else if (_textBox.FlowDirection != detected.Value)
+        else if (_textBox.ReadLocalValue(FlowDirectionProperty) is not FlowDirection local || local != detected.Value)
         {
+            // Always keep a local value while text has a direction. The inherited value
+            // can be stale here (for example right after a language switch), so comparing
+            // with the current FlowDirection would skip the assignment.
             _textBox.FlowDirection = detected.Value;
         }
     }
