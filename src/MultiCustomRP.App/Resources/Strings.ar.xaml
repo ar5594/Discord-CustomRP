@@ -129,6 +129,7 @@
     <sys:String x:Key="Settings.AboutText">إعادة بناء أصلية بـ WPF و.NET 11 مع دعم كامل للعربية والإنجليزية.</sys:String>
     <sys:String x:Key="Settings.CreditsLabel">حقوق التطوير الأصلي</sys:String>
     <sys:String x:Key="Settings.Credits">maximmax42، وفرع Multi: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.OriginalRepoTooltip">افتح المستودع الأصلي على GitHub</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">الخصوصية</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
     <sys:String x:Key="Settings.EditedBy">تعديل النسخة</sys:String>

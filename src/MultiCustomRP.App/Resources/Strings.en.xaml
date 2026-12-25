@@ -129,6 +129,7 @@
     <sys:String x:Key="Settings.AboutText">A native rebuild in WPF and .NET 11 with full Arabic and English support.</sys:String>
     <sys:String x:Key="Settings.CreditsLabel">Original development</sys:String>
     <sys:String x:Key="Settings.Credits">maximmax42; Multi fork: landnthrn.</sys:String>
+    <sys:String x:Key="Settings.OriginalRepoTooltip">Open the original repository on GitHub</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">Privacy</sys:String>
     <sys:String x:Key="Settings.Privacy">The app does not collect or send any data.</sys:String>
     <sys:String x:Key="Settings.EditedBy">Modified version</sys:String>
