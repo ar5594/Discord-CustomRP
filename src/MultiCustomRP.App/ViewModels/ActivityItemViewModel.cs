@@ -19,6 +19,7 @@ namespace MultiCustomRP.App.ViewModels;
 public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorInfo
 {
     private const string DateFormat = "yyyy-MM-dd HH:mm";
+    private static readonly DateTime UnsetDate = new(1969, 1, 1);
 
     private readonly MainViewModel _owner;
     private readonly Dictionary<string, List<string>> _errors = new(StringComparer.Ordinal);
@@ -51,8 +52,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     {
         Slot = slot;
         _owner = owner;
-        _customStartText = FormatDate(slot.CustomTimestamp);
-        _customEndText = FormatDate(slot.CustomTimestampEnd);
+        _customStartText = FormatDateOrEmpty(slot.CustomTimestamp);
+        _customEndText = FormatDateOrEmpty(slot.CustomTimestampEnd);
         _connectedAtUtc = owner.StartedAtUtc;
         _presenceUpdatedAtUtc = owner.StartedAtUtc;
         RefreshPreviewImages();
@@ -409,6 +410,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
 
     private static string FormatDate(DateTime value) => value.ToString(DateFormat, CultureInfo.InvariantCulture);
 
+    private static string FormatDateOrEmpty(DateTime value) => value == UnsetDate ? "" : FormatDate(value);
+
     // ------------------------------------------------------------------ validation
 
     public bool HasErrors => _errors.Count > 0;
@@ -492,14 +495,14 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         _customStartError = "";
         _customEndError = "";
 
-        string start = FormatDate(Slot.CustomTimestamp);
+        string start = FormatDateOrEmpty(Slot.CustomTimestamp);
         if (_customStartText != start)
         {
             _customStartText = start;
             OnPropertyChanged(nameof(CustomStartText));
         }
 
-        string end = FormatDate(Slot.CustomTimestampEnd);
+        string end = FormatDateOrEmpty(Slot.CustomTimestampEnd);
         if (_customEndText != end)
         {
             _customEndText = end;

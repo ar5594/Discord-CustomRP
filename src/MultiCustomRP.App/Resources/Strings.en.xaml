@@ -93,17 +93,8 @@
     <sys:String x:Key="Editor.Ts.Start">Start time</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">Add end time</sys:String>
     <sys:String x:Key="Editor.Ts.End">End time</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">Format: 2026-12-21 23:45</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">Format: year-month-day hour:minute</sys:String>
     <sys:String x:Key="Editor.NoSelection">Select an activity from the list to edit it.</sys:String>
-
-    <sys:String x:Key="Ph.ApplicationId">123456789012345678</sys:String>
-    <sys:String x:Key="Ph.Name">Application name</sys:String>
-    <sys:String x:Key="Ph.Details">First line</sys:String>
-    <sys:String x:Key="Ph.State">Second line</sys:String>
-    <sys:String x:Key="Ph.Url">https://…</sys:String>
-    <sys:String x:Key="Ph.ImageKey">asset_key or https://…</sys:String>
-    <sys:String x:Key="Ph.ButtonText">Button text</sys:String>
-    <sys:String x:Key="Ph.Date">2026-12-21 23:45</sys:String>
 
     <sys:String x:Key="Preview.Title">Live preview</sys:String>
     <sys:String x:Key="Preview.Caption">How the activity card looks in Discord</sys:String>
@@ -140,7 +131,7 @@
     <sys:String x:Key="Settings.Credits">maximmax42; Multi fork: landnthrn.</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">Privacy</sys:String>
     <sys:String x:Key="Settings.Privacy">The app does not collect or send any data.</sys:String>
-    <sys:String x:Key="Settings.MockNote">The listed activities are sample data. The app connects to Discord through Rich Presence, with at most 5 enabled activities.</sys:String>
+    <sys:String x:Key="Settings.MockNote">The app connects to Discord through Rich Presence, with at most 5 enabled activities.</sys:String>
 
     <sys:String x:Key="Validation.required">This field is required.</sys:String>
     <sys:String x:Key="Validation.too_long">The text is longer than the limit.</sys:String>
@@ -155,7 +146,7 @@
     <sys:String x:Key="Validation.disabled_slot">This activity is disabled. Enable it before connecting.</sys:String>
     <sys:String x:Key="Validation.no_slots">No activity selected.</sys:String>
     <sys:String x:Key="Validation.empty_activity">Add a name, text, or an image before connecting. Discord does not show an empty activity.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">Invalid date. Use: 2026-12-21 23:45</sys:String>
+    <sys:String x:Key="Validation.invalid_date">Invalid date. Use: year-month-day hour:minute</sys:String>
 
     <sys:String x:Key="Error.ConnectFailed">Could not connect to Discord. Make sure Discord is open.</sys:String>
     <sys:String x:Key="Error.ConnectFailedDetail">Connection failed: {0}</sys:String>

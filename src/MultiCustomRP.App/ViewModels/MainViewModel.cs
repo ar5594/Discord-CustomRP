@@ -54,10 +54,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         BuildOptions();
 
-        foreach (ActivitySlot slot in SampleData.CreateSlots(StartedAtUtc))
-            Activities.Add(new ActivityItemViewModel(slot, this));
-
-        _selectedActivity = Activities.FirstOrDefault();
+        _selectedActivity = null;
         RecomputeCounts();
         foreach (ActivityItemViewModel item in Activities)
             item.Validate();

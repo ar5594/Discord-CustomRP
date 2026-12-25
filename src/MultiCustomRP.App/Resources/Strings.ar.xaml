@@ -93,17 +93,8 @@
     <sys:String x:Key="Editor.Ts.Start">وقت البداية</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">إضافة وقت نهاية</sys:String>
     <sys:String x:Key="Editor.Ts.End">وقت النهاية</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">الصيغة: 2026-12-21 23:45</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">الصيغة: سنة-شهر-يوم ساعة:دقيقة</sys:String>
     <sys:String x:Key="Editor.NoSelection">اختر نشاطًا من القائمة لتعديله.</sys:String>
-
-    <sys:String x:Key="Ph.ApplicationId">123456789012345678</sys:String>
-    <sys:String x:Key="Ph.Name">اسم التطبيق</sys:String>
-    <sys:String x:Key="Ph.Details">السطر الأول</sys:String>
-    <sys:String x:Key="Ph.State">السطر الثاني</sys:String>
-    <sys:String x:Key="Ph.Url">https://…</sys:String>
-    <sys:String x:Key="Ph.ImageKey">مفتاح الصورة أو https://…</sys:String>
-    <sys:String x:Key="Ph.ButtonText">نص الزر</sys:String>
-    <sys:String x:Key="Ph.Date">2026-12-21 23:45</sys:String>
 
     <sys:String x:Key="Preview.Title">المعاينة الحية</sys:String>
     <sys:String x:Key="Preview.Caption">كما تظهر بطاقة النشاط في Discord</sys:String>
@@ -140,7 +131,7 @@
     <sys:String x:Key="Settings.Credits">maximmax42، وفرع Multi: landnthrn.</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">الخصوصية</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
-    <sys:String x:Key="Settings.MockNote">الأنشطة المعروضة بيانات تجريبية. يتصل التطبيق بـ Discord عبر Rich Presence، وبحد أقصى 5 أنشطة مفعّلة.</sys:String>
+    <sys:String x:Key="Settings.MockNote">يتصل التطبيق بـ Discord عبر Rich Presence، وبحد أقصى 5 أنشطة مفعّلة.</sys:String>
 
     <sys:String x:Key="Validation.required">هذا الحقل مطلوب.</sys:String>
     <sys:String x:Key="Validation.too_long">النص أطول من الحد المسموح.</sys:String>
@@ -155,7 +146,7 @@
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>
     <sys:String x:Key="Validation.empty_activity">أضف اسمًا أو نصًا أو صورة قبل الاتصال. ديسكورد لا يعرض نشاطًا فارغًا.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">صيغة التاريخ غير صحيحة. استخدم: 2026-12-21 23:45</sys:String>
+    <sys:String x:Key="Validation.invalid_date">صيغة التاريخ غير صحيحة. استخدم: سنة-شهر-يوم ساعة:دقيقة</sys:String>
 
     <sys:String x:Key="Error.ConnectFailed">تعذر الاتصال بـ Discord. تأكد أن Discord مفتوح.</sys:String>
     <sys:String x:Key="Error.ConnectFailedDetail">تعذر الاتصال: {0}</sys:String>
