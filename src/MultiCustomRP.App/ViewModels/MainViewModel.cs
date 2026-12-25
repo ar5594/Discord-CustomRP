@@ -54,10 +54,31 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         BuildOptions();
 
-        _selectedActivity = null;
+        // Pre-filled test activities (5 application IDs). Type and other fields stay empty.
+        string[] testAppIds =
+        [
+            "1440766303399837821",
+            "1440799915340206191",
+            "1436006530494234725",
+            "1435236799357128747",
+            "1427688389062430811",
+        ];
+        for (int i = 0; i < testAppIds.Length; i++)
+        {
+            var slot = new ActivitySlot();
+            slot.ClearToNewPresetDefaults(i + 1);
+            slot.ApplicationId = testAppIds[i];
+            Activities.Add(new ActivityItemViewModel(slot, this));
+        }
+
+        _selectedActivity = Activities.Count > 0 ? Activities[0] : null;
+        if (_selectedActivity is not null)
+            _selectedActivity.ErrorsChanged += SelectedActivity_ErrorsChanged;
         RecomputeCounts();
         foreach (ActivityItemViewModel item in Activities)
             item.Validate();
+        OnPropertyChanged(nameof(IsEmptyList));
+        OnPropertyChanged(nameof(HasSelection));
         Tick();
     }
 
