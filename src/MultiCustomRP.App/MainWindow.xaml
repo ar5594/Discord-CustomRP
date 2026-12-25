@@ -453,53 +453,56 @@
                                                                FontSize="13"
                                                                FontWeight="SemiBold"
                                                                TextTrimming="CharacterEllipsis" />
-                                                    <Border Background="{DynamicResource ChipBgBrush}"
-                                                            CornerRadius="5"
-                                                            Padding="6,2"
-                                                            Margin="0,4,0,0"
-                                                            HorizontalAlignment="Left"
-                                                            VerticalAlignment="Center">
-                                                        <Grid>
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="Auto" />
-                                                                <ColumnDefinition Width="5" />
-                                                                <ColumnDefinition Width="Auto" />
-                                                            </Grid.ColumnDefinitions>
-                                                            <Ellipse Width="6"
-                                                                     Height="6"
-                                                                     VerticalAlignment="Center"
-                                                                     ToolTip="{DynamicResource Tooltip.DotColors}">
-                                                                <Ellipse.Style>
-                                                                    <Style TargetType="Ellipse">
-                                                                        <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
-                                                                        <Style.Triggers>
-                                                                            <DataTrigger Binding="{Binding Enabled}" Value="True">
-                                                                                <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding IsConnecting}" Value="True">
-                                                                                <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
-                                                                            </DataTrigger>
-                                                                            <DataTrigger Binding="{Binding IsConnected}" Value="True">
-                                                                                <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
-                                                                            </DataTrigger>
-                                                                        </Style.Triggers>
-                                                                    </Style>
-                                                                </Ellipse.Style>
-                                                            </Ellipse>
-                                                            <TextBlock Grid.Column="2"
-                                                                       Text="{Binding TypeName, Mode=OneWay}"
-                                                                       FontSize="10.5"
-                                                                       Foreground="{DynamicResource TextSecondaryBrush}"
-                                                                       VerticalAlignment="Center"
-                                                                       Visibility="{Binding TypeName, Mode=OneWay, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
-                                                        </Grid>
-                                                    </Border>
-                                                    <TextBlock Text="{Binding ApplicationId, Mode=OneWay}"
-                                                               FontSize="10.5"
-                                                               Foreground="{DynamicResource TextTertiaryBrush}"
-                                                               Margin="0,5,0,0"
-                                                               HorizontalAlignment="Left"
-                                                               TextTrimming="CharacterEllipsis" />
+                                                    <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
+                                                        <!-- Activity type chip; hidden until a type is chosen -->
+                                                        <Border Background="{DynamicResource AccentSoftBrush}"
+                                                                CornerRadius="6"
+                                                                Padding="6,2,8,2"
+                                                                Margin="0,0,8,0"
+                                                                VerticalAlignment="Center"
+                                                                Visibility="{Binding TypeName, Mode=OneWay, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <ui:SymbolIcon Symbol="{Binding TypeSymbol, Mode=OneWay}"
+                                                                               FontSize="12"
+                                                                               Foreground="{DynamicResource AccentBrush}"
+                                                                               VerticalAlignment="Center" />
+                                                                <TextBlock Text="{Binding TypeName, Mode=OneWay}"
+                                                                           FontSize="11"
+                                                                           FontWeight="SemiBold"
+                                                                           Foreground="{DynamicResource TextSecondaryBrush}"
+                                                                           Margin="4,0,0,0"
+                                                                           VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Border>
+                                                        <Ellipse Width="7"
+                                                                 Height="7"
+                                                                 VerticalAlignment="Center"
+                                                                 ToolTip="{DynamicResource Tooltip.DotColors}">
+                                                            <Ellipse.Style>
+                                                                <Style TargetType="Ellipse">
+                                                                    <Setter Property="Fill" Value="{DynamicResource TextTertiaryBrush}" />
+                                                                    <Style.Triggers>
+                                                                        <DataTrigger Binding="{Binding Enabled}" Value="True">
+                                                                            <Setter Property="Fill" Value="{DynamicResource AccentBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsConnecting}" Value="True">
+                                                                            <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+                                                                        </DataTrigger>
+                                                                        <DataTrigger Binding="{Binding IsConnected}" Value="True">
+                                                                            <Setter Property="Fill" Value="{DynamicResource SuccessBrush}" />
+                                                                        </DataTrigger>
+                                                                    </Style.Triggers>
+                                                                </Style>
+                                                            </Ellipse.Style>
+                                                        </Ellipse>
+                                                        <TextBlock Text="{Binding ApplicationId, Mode=OneWay}"
+                                                                   FontSize="10.5"
+                                                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                                                   Margin="8,0,0,0"
+                                                                   VerticalAlignment="Center"
+                                                                   TextTrimming="CharacterEllipsis"
+                                                                   Visibility="{Binding ApplicationId, Mode=OneWay, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
+                                                    </StackPanel>
                                                 </StackPanel>
                                                 <ui:ToggleSwitch Grid.Column="3"
                                                                  Style="{StaticResource ThemedToggle}"

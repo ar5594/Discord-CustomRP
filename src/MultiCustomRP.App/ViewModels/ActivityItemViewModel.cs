@@ -302,6 +302,15 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     };
 
     public string TypeName => KindName.Length == 0 ? "" : Loc.Get("Type." + KindName);
+
+    public Wpf.Ui.Controls.SymbolRegular TypeSymbol => (ActivityType)Slot.Type switch
+    {
+        ActivityType.Playing => Wpf.Ui.Controls.SymbolRegular.Games24,
+        ActivityType.Listening => Wpf.Ui.Controls.SymbolRegular.Headphones24,
+        ActivityType.Watching => Wpf.Ui.Controls.SymbolRegular.Eye24,
+        ActivityType.Competing => Wpf.Ui.Controls.SymbolRegular.Trophy24,
+        _ => Wpf.Ui.Controls.SymbolRegular.Circle24,
+    };
     public string PreviewVerb => KindName.Length == 0 ? "" : Loc.Get("Preview.Verb." + KindName);
     public bool IsPlaying => Slot.Type == (int)ActivityType.Playing;
     public bool IsCustomTimestamp => Slot.Timestamps == (int)ActivityTimestampType.Custom;
@@ -534,6 +543,7 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public void RefreshComputed()
     {
         OnPropertyChanged(nameof(TypeName));
+        OnPropertyChanged(nameof(TypeSymbol));
         OnPropertyChanged(nameof(PreviewVerb));
         OnPropertyChanged(nameof(IsPlaying));
         OnPropertyChanged(nameof(IsCustomTimestamp));
