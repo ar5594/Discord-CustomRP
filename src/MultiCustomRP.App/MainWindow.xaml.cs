@@ -132,6 +132,20 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
         _vm.CurrentPage = _vm.CurrentPage == 0 ? 1 : 0;
 
+    private void GitHubButton_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/ar5594")
+            {
+                UseShellExecute = true,
+            });
+        }
+        catch
+        {
+        }
+    }
+
     // ------------------------------------------------------------------ navigation
 
     private void ShowPage(int page, bool animate)

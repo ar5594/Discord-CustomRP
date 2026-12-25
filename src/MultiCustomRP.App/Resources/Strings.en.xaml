@@ -131,6 +131,10 @@
     <sys:String x:Key="Settings.Credits">maximmax42; Multi fork: landnthrn.</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">Privacy</sys:String>
     <sys:String x:Key="Settings.Privacy">The app does not collect or send any data.</sys:String>
+    <sys:String x:Key="Settings.EditedBy">Modified version</sys:String>
+    <sys:String x:Key="Settings.EditedByDesc">This version is edited and extended by me.</sys:String>
+    <sys:String x:Key="Settings.DiscordId">Discord ID: 969696251677401159</sys:String>
+    <sys:String x:Key="Settings.GitHubTooltip">Open the GitHub profile</sys:String>
     <sys:String x:Key="Settings.MockNote">The app connects to Discord through Rich Presence, with at most 5 enabled activities.</sys:String>
 
     <sys:String x:Key="Validation.required">This field is required.</sys:String>

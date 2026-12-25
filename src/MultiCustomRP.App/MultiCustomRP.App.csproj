@@ -21,6 +21,7 @@
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\logo.ico" />
+    <Resource Include="Assets\avatar.png" />
   </ItemGroup>
 
 </Project>

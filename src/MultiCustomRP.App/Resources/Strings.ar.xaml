@@ -131,6 +131,10 @@
     <sys:String x:Key="Settings.Credits">maximmax42، وفرع Multi: landnthrn.</sys:String>
     <sys:String x:Key="Settings.PrivacyLabel">الخصوصية</sys:String>
     <sys:String x:Key="Settings.Privacy">لا يجمع التطبيق ولا يرسل أي بيانات.</sys:String>
+    <sys:String x:Key="Settings.EditedBy">تعديل النسخة</sys:String>
+    <sys:String x:Key="Settings.EditedByDesc">هذه النسخة معدّلة ومطوّرة من حسابي.</sys:String>
+    <sys:String x:Key="Settings.DiscordId">معرّف Discord: 969696251677401159</sys:String>
+    <sys:String x:Key="Settings.GitHubTooltip">افتح حساب GitHub</sys:String>
     <sys:String x:Key="Settings.MockNote">يتصل التطبيق بـ Discord عبر Rich Presence، وبحد أقصى 5 أنشطة مفعّلة.</sys:String>
 
     <sys:String x:Key="Validation.required">هذا الحقل مطلوب.</sys:String>

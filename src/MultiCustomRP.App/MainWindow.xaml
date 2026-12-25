@@ -1287,6 +1287,63 @@
                                 </Border>
                             </StackPanel>
                         </Border>
+
+                        <!-- Edited by -->
+                        <Border Style="{StaticResource SettingsCardStyle}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="14" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Border Style="{StaticResource SettingsIconBadgeStyle}">
+                                        <ui:SymbolIcon Symbol="Person24" FontSize="18" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                        <TextBlock Text="{DynamicResource Settings.EditedBy}" FontSize="14.5" FontWeight="SemiBold" />
+                                        <TextBlock Text="{DynamicResource Settings.EditedByDesc}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
+                                    </StackPanel>
+                                </Grid>
+
+                                <Border Background="{DynamicResource EditorInsetBgBrush}" CornerRadius="10" Padding="12" Margin="0,12,0,0">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="12" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Ellipse Width="44" Height="44" VerticalAlignment="Center">
+                                            <Ellipse.Fill>
+                                                <ImageBrush ImageSource="Assets/avatar.png" Stretch="UniformToFill" />
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="k9k" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                                <TextBlock Text="@r.vu" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="6,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight" />
+                                            </StackPanel>
+                                            <TextBlock Text="{DynamicResource Settings.DiscordId}" FontSize="11.5" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0,3,0,0" />
+                                        </StackPanel>
+                                        <Button Grid.Column="3"
+                                                Style="{StaticResource SecondaryButtonStyle}"
+                                                Click="GitHubButton_Click"
+                                                ToolTip="{DynamicResource Settings.GitHubTooltip}"
+                                                VerticalAlignment="Center"
+                                                Height="32"
+                                                MinHeight="32"
+                                                Padding="10,4"
+                                                FontSize="12.5">
+                                            <StackPanel Orientation="Horizontal">
+                                                <ui:SymbolIcon Symbol="Code24" FontSize="14" />
+                                                <TextBlock Text="github.com/ar5594" Margin="6,0,0,0" VerticalAlignment="Center" FlowDirection="LeftToRight" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>
