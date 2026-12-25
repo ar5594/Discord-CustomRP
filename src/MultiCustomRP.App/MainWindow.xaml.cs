@@ -132,11 +132,14 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private void SettingsButton_Click(object sender, RoutedEventArgs e) =>
         _vm.CurrentPage = _vm.CurrentPage == 0 ? 1 : 0;
 
-    private void GitHubButton_Click(object sender, RoutedEventArgs e)
+    private void ProfileLinkButton_Click(object sender, RoutedEventArgs e)
     {
+        if (sender is not FrameworkElement { Tag: string url } || !Uri.TryCreate(url, UriKind.Absolute, out _))
+            return;
+
         try
         {
-            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("https://github.com/ar5594")
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url)
             {
                 UseShellExecute = true,
             });
