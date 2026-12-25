@@ -34,6 +34,7 @@ public static class ValidationCodes
     public const string ButtonMissingText = "button_missing_text";
     public const string NoSlots = "no_slots";
     public const string EmptyActivity = "empty_activity";
+    public const string TypeRequired = "type_required";
 }
 
 /// <summary>Field length limits from the old editor and the Discord API.</summary>

@@ -46,6 +46,10 @@ public static class SlotValidator
         if (slot.PartyMax < 0)
             issues.Add(new(nameof(slot.PartyMax), ValidationCodes.NegativeNumber, "Party maximum cannot be negative."));
 
+        if (connectRequirements && slot.Type < 0)
+            issues.Add(new(nameof(slot.Type), ValidationCodes.TypeRequired,
+                "Choose an activity type before connecting."));
+
         // Discord shows nothing for a completely blank activity, so do not let it connect silently.
         if (connectRequirements && IsEmptyActivity(slot))
             issues.Add(new(nameof(slot.Name), ValidationCodes.EmptyActivity,

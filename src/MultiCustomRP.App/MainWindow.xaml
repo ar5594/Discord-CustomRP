@@ -490,7 +490,8 @@
                                                                        Text="{Binding TypeName, Mode=OneWay}"
                                                                        FontSize="10.5"
                                                                        Foreground="{DynamicResource TextSecondaryBrush}"
-                                                                       VerticalAlignment="Center" />
+                                                                       VerticalAlignment="Center"
+                                                                       Visibility="{Binding TypeName, Mode=OneWay, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
                                                         </Grid>
                                                     </Border>
                                                     <TextBlock Text="{Binding ApplicationId, Mode=OneWay}"
@@ -1052,8 +1053,10 @@
 
                                                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                                                     <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding SelectedActivity.PreviewVerb}" FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}" />
-                                                        <TextBlock Text=" " FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}" />
+                                                        <TextBlock Text="{Binding SelectedActivity.PreviewVerb}" FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}"
+                                                                   Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
+                                                        <TextBlock Text=" " FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}"
+                                                                   Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
                                                         <TextBlock Text="{Binding SelectedActivity.PreviewName}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PreviewTextBrush}" TextTrimming="CharacterEllipsis" />
                                                     </StackPanel>
 

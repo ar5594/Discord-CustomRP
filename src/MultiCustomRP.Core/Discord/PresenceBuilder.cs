@@ -85,7 +85,7 @@ public static partial class PresenceBuilder
         var rp = new RichPresence
         {
             Name = name,
-            Type = slot.ActivityType,
+            Type = slot.Type >= 0 ? slot.ActivityType : ActivityType.Playing,
             StatusDisplay = slot.StatusDisplay,
             Details = details,
             State = state,

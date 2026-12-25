@@ -294,14 +294,15 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
 
     private string KindName => (ActivityType)Slot.Type switch
     {
+        ActivityType.Playing => "Playing",
         ActivityType.Listening => "Listening",
         ActivityType.Watching => "Watching",
         ActivityType.Competing => "Competing",
-        _ => "Playing",
+        _ => "",
     };
 
-    public string TypeName => Loc.Get("Type." + KindName);
-    public string PreviewVerb => Loc.Get("Preview.Verb." + KindName);
+    public string TypeName => KindName.Length == 0 ? "" : Loc.Get("Type." + KindName);
+    public string PreviewVerb => KindName.Length == 0 ? "" : Loc.Get("Preview.Verb." + KindName);
     public bool IsPlaying => Slot.Type == (int)ActivityType.Playing;
     public bool IsCustomTimestamp => Slot.Timestamps == (int)ActivityTimestampType.Custom;
 

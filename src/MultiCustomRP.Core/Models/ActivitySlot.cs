@@ -11,6 +11,7 @@ namespace MultiCustomRP.Core.Models;
 public sealed class ActivitySlot
 {
     public const int DefaultApplicationIdMaxLength = Validation.FieldLimits.ApplicationId;
+    public const int NoType = -1;
 
     public string SlotId { get; set; } = Guid.NewGuid().ToString("N");
     public bool Enabled { get; set; } = true;
@@ -59,7 +60,7 @@ public sealed class ActivitySlot
         ApplicationId = "";
         Name = "";
         Label = $"Activity {activityIndex}";
-        Type = (int)ActivityType.Playing;
+        Type = NoType;
         Display = (int)StatusDisplayType.Name;
         Details = "";
         DetailsUrl = "";
