@@ -188,12 +188,19 @@
                                        Margin="8,0,0,0"
                                        VerticalAlignment="Center" />
                         </Grid>
-                        <Border x:Name="InputBorder"
-                                Background="{DynamicResource FieldBgBrush}"
-                                BorderBrush="{DynamicResource FieldBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                MinHeight="36">
+                        <Grid>
+                            <Border x:Name="FocusGlow"
+                                    CornerRadius="11"
+                                    Margin="-3"
+                                    Background="{DynamicResource AccentBrush}"
+                                    Opacity="0"
+                                    IsHitTestVisible="False" />
+                            <Border x:Name="InputBorder"
+                                    Background="{DynamicResource FieldBgBrush}"
+                                    BorderBrush="{DynamicResource FieldBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="8"
+                                    MinHeight="36">
                             <Grid>
                                 <TextBlock x:Name="PlaceholderText"
                                            Text="{TemplateBinding Placeholder}"
@@ -219,7 +226,8 @@
                                          FontSize="14"
                                          VerticalContentAlignment="Center" />
                             </Grid>
-                        </Border>
+                            </Border>
+                        </Grid>
                         <StackPanel x:Name="ErrorPanel"
                                     Orientation="Horizontal"
                                     Margin="2,5,2,0"
@@ -250,11 +258,13 @@
                         <Trigger SourceName="PART_TextBox" Property="IsKeyboardFocused" Value="True">
                             <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource FieldFocusBgBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
                             <Setter TargetName="LabelTextBlock" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="HasError" Value="True">
                             <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
                             <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource DangerFieldBgBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
                             <Setter TargetName="ErrorPanel" Property="Visibility" Value="Visible" />
                             <Setter TargetName="CounterTextBlock" Property="Foreground" Value="{DynamicResource DangerBrush}" />
                         </Trigger>
@@ -711,6 +721,12 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ComboBox">
                     <Grid>
+                        <Border x:Name="FocusGlow"
+                                CornerRadius="11"
+                                Margin="-3"
+                                Background="{DynamicResource AccentBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
                         <Border x:Name="Bd"
                                 Background="{DynamicResource FieldBgBrush}"
                                 BorderBrush="{DynamicResource FieldBorderBrush}"
@@ -796,9 +812,11 @@
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
                             <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
                             <Setter TargetName="Overlay" Property="Opacity" Value="0.03" />
                             <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource AccentBrush}" />
                             <Trigger.EnterActions>
