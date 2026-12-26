@@ -8,7 +8,7 @@ Multi-CustomRP shows custom Discord Rich Presence activities. You can run up to 
 
 ## Download
 
-Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and download `MultiCustomRP-1.0.0-win-x64.zip`.
+Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and download `MultiCustomRP-2.0.0-win-x64.zip`.
 
 1. Extract the zip to any folder.
 2. Run `MultiCustomRP.exe`.
