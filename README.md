@@ -6,6 +6,15 @@ Multi-CustomRP shows custom Discord Rich Presence activities. You can run up to 
 
 ![Main window in dark mode](docs/screenshots/main-dark.png)
 
+## Download
+
+Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and download `MultiCustomRP-1.0.0-win-x64.zip`.
+
+1. Extract the zip to any folder.
+2. Run `MultiCustomRP.exe`.
+
+Requirements: Windows 10 or 11 (x64). The app is self-contained. You do not need to install .NET.
+
 ## Features
 
 - **Up to 5 activities at once.** Each activity uses its own Discord Application ID and its own Rich Presence connection.
@@ -41,6 +50,8 @@ Multi-CustomRP shows custom Discord Rich Presence activities. You can run up to 
 Buttons on a Rich Presence card are visible only to other Discord users. You do not see them on your own profile.
 
 ## Build from source
+
+Use this section only if you want to build the app yourself.
 
 Requirements: Windows 10 or 11 (x64) and the .NET SDK 11.
 
