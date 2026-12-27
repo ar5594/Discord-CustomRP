@@ -14,6 +14,9 @@ public static class ActivityChartValidator
     public static string NormalizeApplicationId(string? applicationId) =>
         string.IsNullOrWhiteSpace(applicationId) ? "" : applicationId.Trim();
 
+    public static string NormalizeName(string? name) =>
+        string.IsNullOrWhiteSpace(name) ? "" : name.Trim();
+
     public static IReadOnlyList<ValidationIssue> ValidateChart(IReadOnlyList<ActivitySlot> slots, RpcMode mode)
     {
         ArgumentNullException.ThrowIfNull(slots);
@@ -42,6 +45,18 @@ public static class ActivityChartValidator
         if (playingCount > 1)
             issues.Add(new("Slots", ValidationCodes.MultiplePlaying,
                 "Only one enabled Playing activity can appear on Discord. Disable or change the others."));
+
+        // Discord merges activities with the same name into one card. Warn, do not block.
+        foreach (var group in enabled
+                     .Select(s => NormalizeName(s.Name))
+                     .Where(n => n.Length > 0)
+                     .GroupBy(n => n, StringComparer.OrdinalIgnoreCase)
+                     .Where(g => g.Count() > 1))
+        {
+            issues.Add(new("Slots", ValidationCodes.DuplicateName,
+                $"Enabled activities share the name {group.Key}. Discord shows only one card for them.",
+                ValidationSeverity.Warning));
+        }
 
         return issues;
     }
@@ -93,6 +108,15 @@ public static class ActivityChartValidator
                     "Only one enabled Playing activity can appear on Discord at a time."));
         }
 
+        string name = NormalizeName(slot.Name);
+        if (name.Length > 0 && slots.Any(s => s.SlotId != slot.SlotId && s.Enabled &&
+                NormalizeName(s.Name).Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            issues.Add(new(nameof(slot.Name), ValidationCodes.DuplicateName,
+                "Another enabled activity uses this name. Discord shows only one card for them.",
+                ValidationSeverity.Warning));
+        }
+
         return issues;
     }
 
@@ -125,6 +149,16 @@ public static class ActivityChartValidator
         {
             issues.Add(new(nameof(slot.Type), ValidationCodes.MultiplePlaying,
                 "Only one Playing activity can be enabled at a time."));
+        }
+
+        string name = NormalizeName(slot.Name);
+        if (name.Length > 0 &&
+            slots.Any(s => s.Enabled && s.SlotId != slot.SlotId &&
+                           NormalizeName(s.Name).Equals(name, StringComparison.OrdinalIgnoreCase)))
+        {
+            issues.Add(new(nameof(slot.Name), ValidationCodes.DuplicateName,
+                "Another enabled activity uses this name. Discord shows only one card for them.",
+                ValidationSeverity.Warning));
         }
 
         return issues;

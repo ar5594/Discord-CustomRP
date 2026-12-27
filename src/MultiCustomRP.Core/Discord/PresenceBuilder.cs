@@ -29,6 +29,7 @@ public static class PresenceBuildErrors
     public const string InvalidImageUrl = "The image URL is too long!";
     /// <summary>Same text as the old Strings.errorInvalidURL.</summary>
     public const string InvalidUrl = "Invalid URL specified for button(s) or the text is too long!";
+    public const string InvalidTimestamp = "Invalid custom timestamp.";
 }
 
 /// <summary>
@@ -185,8 +186,15 @@ public static partial class PresenceBuilder
                 result.NeedsLocalTimeTimer = true;
                 break;
             case ActivityTimestampType.Custom:
+                DateTime epoch = new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
                 DateTime customStart = slot.CustomTimestamp.ToUniversalTime();
                 DateTime customEnd = slot.CustomTimestampEnd.ToUniversalTime();
+                // Discord timestamps are milliseconds since 1970, so earlier dates overflow.
+                if (customStart < epoch || (slot.CustomTimestampEndEnabled && customEnd <= customStart))
+                {
+                    result.ErrorMessage = PresenceBuildErrors.InvalidTimestamp;
+                    return result;
+                }
                 if (slot.CustomTimestampEndEnabled)
                     rp.Timestamps = new Timestamps(customStart, customEnd);
                 else if (customStart.CompareTo(context.UtcNow) < 0)

@@ -93,7 +93,8 @@
     <sys:String x:Key="Editor.Ts.Start">وقت البداية</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">إضافة وقت نهاية</sys:String>
     <sys:String x:Key="Editor.Ts.End">وقت النهاية</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">الصيغة: سنة-شهر-يوم ساعة:دقيقة</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">اكتب 12 رقمًا فقط، والشرطات والنقطتان تُضافان تلقائيًا.</sys:String>
+    <sys:String x:Key="Editor.Ts.Placeholder">2026-12-27 21:30</sys:String>
     <sys:String x:Key="Editor.NoSelection">اختر نشاطًا من القائمة لتعديله.</sys:String>
 
     <sys:String x:Key="Preview.Title">المعاينة الحية</sys:String>
@@ -147,13 +148,16 @@
     <sys:String x:Key="Validation.button_missing_url">أضف رابطًا للزر أو أفرغ نصه.</sys:String>
     <sys:String x:Key="Validation.button_missing_text">أضف نصًا للزر أو أفرغ رابطه.</sys:String>
     <sys:String x:Key="Validation.duplicate_application_id">معرّف التطبيق مستخدم في نشاط مفعّل آخر.</sys:String>
+    <sys:String x:Key="Validation.duplicate_name">هذا الاسم مستخدم في نشاط مفعّل آخر. ديسكورد يدمج الأنشطة التي لها نفس الاسم في بطاقة واحدة.</sys:String>
     <sys:String x:Key="Validation.multiple_playing">لا يمكن تفعيل أكثر من نشاط «لعب» واحد.</sys:String>
     <sys:String x:Key="Validation.max_enabled">الحد الأقصى 5 أنشطة مفعّلة. عطّل نشاطًا آخر أولًا.</sys:String>
     <sys:String x:Key="Validation.disabled_slot">هذا النشاط معطّل. فعّله قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>
     <sys:String x:Key="Validation.type_required">اختر نوع النشاط قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.empty_activity">أضف اسمًا أو نصًا أو صورة قبل الاتصال. ديسكورد لا يعرض نشاطًا فارغًا.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">صيغة التاريخ غير صحيحة. استخدم: سنة-شهر-يوم ساعة:دقيقة</sys:String>
+    <sys:String x:Key="Validation.invalid_date">التاريخ غير مكتمل أو غير صحيح. اكتب 12 رقمًا فقط، مثال: 2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Validation.invalid_timestamp">أدخل تاريخ البداية. التواريخ قبل 1970 غير مدعومة.</sys:String>
+    <sys:String x:Key="Validation.invalid_timestamp_end">تاريخ النهاية يجب أن يكون بعد تاريخ البداية.</sys:String>
 
     <sys:String x:Key="Error.ConnectFailed">تعذر الاتصال بـ Discord. تأكد أن Discord مفتوح.</sys:String>
     <sys:String x:Key="Error.ConnectFailedDetail">تعذر الاتصال: {0}</sys:String>

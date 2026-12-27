@@ -1,0 +1,140 @@
+<ui:FluentWindow x:Class="MultiCustomRP.App.InputsDemoWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 xmlns:controls="clr-namespace:MultiCustomRP.App.Controls"
+                 Title="Inputs Demo"
+                 Icon="Assets/logo.ico"
+                 Width="1480"
+                 Height="920"
+                 MinWidth="1000"
+                 MinHeight="640"
+                 FontFamily="Segoe UI Variable Text, Segoe UI"
+                 FontSize="14"
+                 ExtendsContentIntoTitleBar="True"
+                 WindowBackdropType="Mica"
+                 WindowStartupLocation="CenterScreen"
+                 Loaded="Window_Loaded">
+    <ui:FluentWindow.Resources>
+        <Style x:Key="DemoCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource CardBgBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="18,16" />
+            <Setter Property="Margin" Value="0,0,0,14" />
+        </Style>
+        <Style x:Key="DemoTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Margin" Value="0,0,0,10" />
+        </Style>
+        <Style x:Key="DemoCaptionStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource TextSecondaryBrush}" />
+            <Setter Property="Margin" Value="0,0,0,5" />
+        </Style>
+    </ui:FluentWindow.Resources>
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="Inputs Demo — Multi-CustomRP" FlowDirection="LeftToRight" />
+
+        <ScrollViewer Grid.Row="1"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
+            <StackPanel x:Name="ContentRoot"
+                        FlowDirection="RightToLeft"
+                        TextElement.Foreground="{DynamicResource TextPrimaryBrush}"
+                        Margin="24,4,24,24">
+
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="معاينة حقول الإدخال" FontSize="22" FontWeight="SemiBold" />
+                        <TextBlock Text="كل الأنواع وكل الحالات: عادي، مرور الماوس، تحديد، خطأ، خطأ + تحديد، معطل، قراءة فقط."
+                                   FontSize="12.5"
+                                   Foreground="{DynamicResource TextSecondaryBrush}"
+                                   Margin="0,4,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                        <Button x:Name="DirectionButton"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="RTL / LTR"
+                                Click="DirectionButton_Click"
+                                Margin="0,0,8,0" />
+                        <Button x:Name="ThemeButton"
+                                Style="{StaticResource SecondaryButtonStyle}"
+                                Content="الوضع الفاتح"
+                                Click="ThemeButton_Click" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- Interactive fields: hover, focus and typing work normally. -->
+                <Border Style="{StaticResource DemoCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="تجربة تفاعلية (مرّر الماوس واكتب داخل الحقول)" Style="{StaticResource DemoTitleStyle}" />
+                        <WrapPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="نص" Style="{StaticResource DemoCaptionStyle}" />
+                                <TextBox Style="{StaticResource InputTextBoxStyle}" Text="نص تجريبي" />
+                            </StackPanel>
+                            <StackPanel Width="120" Margin="0,0,16,14">
+                                <TextBlock Text="أرقام" Style="{StaticResource DemoCaptionStyle}" />
+                                <TextBox Style="{StaticResource InputTextBoxStyle}" Text="12345" TextAlignment="Center" InputMethod.IsInputMethodEnabled="False" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="بحث" Style="{StaticResource DemoCaptionStyle}" />
+                                <controls:FieldBox Label="" Placeholder="اكتب كلمة البحث..." />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="كلمة المرور" Style="{StaticResource DemoCaptionStyle}" />
+                                <PasswordBox Style="{StaticResource InputPasswordBoxStyle}" Password="Pass1234" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="تاريخ ووقت" Style="{StaticResource DemoCaptionStyle}" />
+                                <controls:FieldBox Label="" Placeholder="2026-12-27 21:30" Text="2026-12-27 21:30" IsLtr="True" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="نص متعدد الأسطر (textarea)" Style="{StaticResource DemoCaptionStyle}" />
+                                <controls:FieldBox Label="" IsMultiline="True" Text="السطر الأول&#x0a;السطر الثاني" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="قائمة منسدلة" Style="{StaticResource DemoCaptionStyle}" />
+                                <ComboBox x:Name="InteractiveCombo" Style="{StaticResource InputComboBoxStyle}" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="قراءة فقط" Style="{StaticResource DemoCaptionStyle}" />
+                                <controls:FieldBox Label="" IsReadOnly="True" Text="نص للنسخ" />
+                            </StackPanel>
+                            <StackPanel Width="200" Margin="0,0,16,14">
+                                <TextBlock Text="معطل" Style="{StaticResource DemoCaptionStyle}" />
+                                <controls:FieldBox Label="" IsEnabled="False" Text="غير قابل للتعديل" />
+                            </StackPanel>
+                        </WrapPanel>
+                        <TextBlock Text="ملاحظة: التعبئة التلقائية (autofill) خاصة بالمتصفح ولا وجود لها في تطبيق سطح المكتب."
+                                   FontSize="11.5"
+                                   Foreground="{DynamicResource TextTertiaryBrush}"
+                                   Margin="0,2,0,0"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Static gallery: every field type in every state. -->
+                <Border Style="{StaticResource DemoCardStyle}">
+                    <StackPanel>
+                        <TextBlock Text="كل الأنواع × كل الحالات" Style="{StaticResource DemoTitleStyle}" />
+                        <Grid x:Name="GalleryHost" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

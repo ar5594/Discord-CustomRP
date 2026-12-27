@@ -19,6 +19,11 @@ public partial class App : Application
         }
 
         base.OnStartup(e);
+
+        bool showInputsDemo = e.Args.Any(a => string.Equals(a, "--inputs-demo", StringComparison.OrdinalIgnoreCase));
+        Window window = showInputsDemo ? new InputsDemoWindow() : new MainWindow();
+        MainWindow = window;
+        window.Show();
     }
 
     public void ApplyTheme(bool dark)

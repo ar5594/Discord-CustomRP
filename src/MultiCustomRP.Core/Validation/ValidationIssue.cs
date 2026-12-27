@@ -27,6 +27,7 @@ public static class ValidationCodes
     public const string SingleCharacter = "single_character";
     public const string NegativeNumber = "negative_number";
     public const string DuplicateApplicationId = "duplicate_application_id";
+    public const string DuplicateName = "duplicate_name";
     public const string MultiplePlaying = "multiple_playing";
     public const string MaxEnabled = "max_enabled";
     public const string DisabledSlot = "disabled_slot";
@@ -35,6 +36,9 @@ public static class ValidationCodes
     public const string NoSlots = "no_slots";
     public const string EmptyActivity = "empty_activity";
     public const string TypeRequired = "type_required";
+    public const string InvalidTimestamp = "invalid_timestamp";
+    public const string InvalidTimestampEnd = "invalid_timestamp_end";
+    public const string InvalidDate = "invalid_date";
 }
 
 /// <summary>Field length limits from the old editor and the Discord API.</summary>

@@ -160,9 +160,15 @@
 
     <!-- Default text color is inherited from ContentRoot (TextElement.Foreground) -->
 
+    <!-- ======================================================================
+         Unified input styles. Colors live in Theme.Dark.xaml / Theme.Light.xaml
+         (Input*Brush keys). Every text, number, date/time, textarea, password
+         and dropdown field uses these templates and state colors.
+         ====================================================================== -->
+
     <!-- FieldBox: labeled input with counter and inline error -->
     <Style TargetType="{x:Type controls:FieldBox}">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="Margin" Value="0,0,0,12" />
         <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
@@ -194,40 +200,41 @@
                             <Border x:Name="FocusGlow"
                                     CornerRadius="11"
                                     Margin="-3"
-                                    Background="{DynamicResource AccentBrush}"
+                                    Background="{DynamicResource InputFocusHaloBrush}"
                                     Opacity="0"
                                     IsHitTestVisible="False" />
                             <Border x:Name="InputBorder"
-                                    Background="{DynamicResource FieldBgBrush}"
-                                    BorderBrush="{DynamicResource FieldBorderBrush}"
+                                    Background="{DynamicResource InputBgBrush}"
+                                    BorderBrush="{DynamicResource InputBorderBrush}"
                                     BorderThickness="1"
                                     CornerRadius="8"
                                     MinHeight="36">
-                            <Grid>
-                                <TextBlock x:Name="PlaceholderText"
-                                           Text="{TemplateBinding Placeholder}"
-                                           Foreground="{DynamicResource TextTertiaryBrush}"
-                                           Margin="11,0,11,0"
-                                           FontSize="14"
-                                           VerticalAlignment="Center"
-                                           IsHitTestVisible="False"
-                                           Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringEmptyToVis}}" />
-                                <TextBox x:Name="PART_TextBox"
-                                         Validation.ErrorTemplate="{x:Null}"
-                                         IsUndoEnabled="True"
-                                         ContextMenu="{StaticResource TextEditContextMenu}"
-                                         Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                         MaxLength="{TemplateBinding MaxLength}"
-                                         AcceptsReturn="{TemplateBinding IsMultiline}"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         Foreground="{DynamicResource TextPrimaryBrush}"
-                                         CaretBrush="{DynamicResource TextPrimaryBrush}"
-                                         SelectionBrush="{DynamicResource AccentBrush}"
-                                         Padding="10,7"
-                                         FontSize="14"
-                                         VerticalContentAlignment="Center" />
-                            </Grid>
+                                <Grid>
+                                    <TextBlock x:Name="PlaceholderText"
+                                               Text="{TemplateBinding Placeholder}"
+                                               Foreground="{DynamicResource InputPlaceholderBrush}"
+                                               Margin="11,0,11,0"
+                                               FontSize="14"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"
+                                               Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringEmptyToVis}}" />
+                                    <TextBox x:Name="PART_TextBox"
+                                             Validation.ErrorTemplate="{x:Null}"
+                                             IsUndoEnabled="True"
+                                             IsReadOnly="{TemplateBinding IsReadOnly}"
+                                             ContextMenu="{StaticResource TextEditContextMenu}"
+                                             Text="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                             MaxLength="{TemplateBinding MaxLength}"
+                                             AcceptsReturn="{TemplateBinding IsMultiline}"
+                                             Background="Transparent"
+                                             BorderThickness="0"
+                                             Foreground="{DynamicResource InputTextBrush}"
+                                             CaretBrush="{DynamicResource InputTextBrush}"
+                                             SelectionBrush="{DynamicResource AccentBrush}"
+                                             Padding="10,7"
+                                             FontSize="14"
+                                             VerticalContentAlignment="Center" />
+                                </Grid>
                             </Border>
                         </Grid>
                         <StackPanel x:Name="ErrorPanel"
@@ -254,24 +261,66 @@
                             <Setter TargetName="PART_TextBox" Property="MinHeight" Value="76" />
                             <Setter TargetName="PART_TextBox" Property="Padding" Value="10,9" />
                         </DataTrigger>
-                        <Trigger SourceName="PART_TextBox" Property="IsMouseOver" Value="True">
-                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource FieldHoverBorderBrush}" />
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
                         </Trigger>
                         <Trigger SourceName="PART_TextBox" Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                            <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource FieldFocusBgBrush}" />
-                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
                             <Setter TargetName="LabelTextBlock" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
                         </Trigger>
                         <Trigger Property="HasError" Value="True">
-                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-                            <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource DangerFieldBgBrush}" />
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
                             <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
                             <Setter TargetName="ErrorPanel" Property="Visibility" Value="Visible" />
                             <Setter TargetName="CounterTextBlock" Property="Foreground" Value="{DynamicResource DangerBrush}" />
                         </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="HasError" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </MultiTrigger>
+
+                        <!-- Simulated states for the inputs demo window only. -->
+                        <Trigger Property="controls:InputState.VisualState" Value="Hover">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Focus">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                            <Setter TargetName="LabelTextBlock" Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Error">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="ErrorFocus">
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource InputReadOnlyBgBrush}" />
+                            <Setter TargetName="PART_TextBox" Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+                            <Setter TargetName="PART_TextBox" Property="Cursor" Value="IBeam" />
+                        </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter TargetName="InputBorder" Property="Background" Value="{DynamicResource InputDisabledBgBrush}" />
+                            <Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource InputDisabledBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                            <Setter TargetName="PART_TextBox" Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter TargetName="PART_TextBox" Property="Cursor" Value="No" />
+                            <Setter TargetName="PlaceholderText" Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter TargetName="LabelTextBlock" Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter TargetName="CounterTextBlock" Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="No" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -581,17 +630,18 @@
         </Setter>
     </Style>
 
-    <!-- Themed plain TextBox (party numbers) -->
-    <Style x:Key="ThemedTextBox" TargetType="TextBox">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="Background" Value="{DynamicResource FieldBgBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+    <!-- Plain text / number / search input -->
+    <Style x:Key="InputTextBoxStyle" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="Padding" Value="10,7" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="MinHeight" Value="36" />
-        <Setter Property="CaretBrush" Value="{DynamicResource TextPrimaryBrush}" />
+        <Setter Property="CaretBrush" Value="{DynamicResource InputTextBrush}" />
         <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Cursor" Value="IBeam" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
         <Setter Property="IsUndoEnabled" Value="True" />
@@ -599,28 +649,79 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="TextBox">
-                    <Border x:Name="Border"
-                            CornerRadius="8"
-                            Background="{TemplateBinding Background}"
-                            BorderBrush="{TemplateBinding BorderBrush}"
-                            BorderThickness="{TemplateBinding BorderThickness}">
-                        <ScrollViewer x:Name="PART_ContentHost"
-                                      Margin="{TemplateBinding Padding}"
-                                      VerticalAlignment="Center"
-                                      Focusable="False"
-                                      HorizontalScrollBarVisibility="Hidden"
-                                      VerticalScrollBarVisibility="Hidden" />
-                    </Border>
+                    <Grid>
+                        <Border x:Name="FocusGlow"
+                                CornerRadius="11"
+                                Margin="-3"
+                                Background="{DynamicResource InputFocusHaloBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+                        <Border x:Name="Border"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                    </Grid>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="Validation.HasError" Value="True">
-                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource DangerBrush}" />
-                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource DangerFieldBgBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Validation.HasError" Value="True" />
+                                <Condition Property="IsKeyboardFocused" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </MultiTrigger>
+
+                        <!-- Simulated states for the inputs demo window only. -->
+                        <Trigger Property="controls:InputState.VisualState" Value="Hover">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Focus">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Error">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="ErrorFocus">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+
+                        <Trigger Property="IsReadOnly" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource InputReadOnlyBgBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+                            <Setter Property="Cursor" Value="IBeam" />
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource InputDisabledBgBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputDisabledBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                            <Setter Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="No" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -628,11 +729,98 @@
         </Setter>
     </Style>
 
-    <!-- Themed ComboBox -->
-    <Style x:Key="ThemedComboBox" TargetType="ComboBox">
-        <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
-        <Setter Property="Background" Value="{DynamicResource FieldBgBrush}" />
-        <Setter Property="BorderBrush" Value="{DynamicResource FieldBorderBrush}" />
+    <!-- Password input -->
+    <Style x:Key="InputPasswordBoxStyle" TargetType="PasswordBox">
+        <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
+        <Setter Property="ContextMenu" Value="{StaticResource TextEditContextMenu}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="PasswordBox">
+                    <Grid>
+                        <Border x:Name="FocusGlow"
+                                CornerRadius="11"
+                                Margin="-3"
+                                Background="{DynamicResource InputFocusHaloBrush}"
+                                Opacity="0"
+                                IsHitTestVisible="False" />
+                        <Border x:Name="Border"
+                                CornerRadius="8"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          Margin="{TemplateBinding Padding}"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Validation.HasError" Value="True" />
+                                <Condition Property="IsKeyboardFocused" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </MultiTrigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Hover">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Focus">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Error">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="ErrorFocus">
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource InputDisabledBgBrush}" />
+                            <Setter TargetName="Border" Property="BorderBrush" Value="{DynamicResource InputDisabledBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                            <Setter Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="No" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Dropdown (ComboBox) -->
+    <Style x:Key="InputComboBoxStyle" TargetType="ComboBox">
+        <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
         <Setter Property="Height" Value="36" />
         <Setter Property="FontSize" Value="14" />
         <Setter Property="Cursor" Value="Hand" />
@@ -726,16 +914,14 @@
                         <Border x:Name="FocusGlow"
                                 CornerRadius="11"
                                 Margin="-3"
-                                Background="{DynamicResource AccentBrush}"
+                                Background="{DynamicResource InputFocusHaloBrush}"
                                 Opacity="0"
                                 IsHitTestVisible="False" />
                         <Border x:Name="Bd"
-                                Background="{DynamicResource FieldBgBrush}"
-                                BorderBrush="{DynamicResource FieldBorderBrush}"
+                                Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
                                 BorderThickness="1"
-                                CornerRadius="8">
-                            <Border x:Name="Overlay" Background="{DynamicResource TextPrimaryBrush}" Opacity="0" CornerRadius="7" />
-                        </Border>
+                                CornerRadius="8" />
                         <ToggleButton x:Name="ToggleButton"
                                       Style="{x:Null}"
                                       Focusable="False"
@@ -760,7 +946,7 @@
                                        Text="{Binding SelectedItem.Name, RelativeSource={RelativeSource TemplatedParent}}"
                                        VerticalAlignment="Center"
                                        TextTrimming="CharacterEllipsis"
-                                       Foreground="{DynamicResource TextPrimaryBrush}" />
+                                       Foreground="{TemplateBinding Foreground}" />
                             <Path x:Name="Chevron"
                                   Grid.Column="1"
                                   FlowDirection="LeftToRight"
@@ -809,18 +995,19 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger SourceName="ToggleButton" Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Overlay" Property="Opacity" Value="0.05" />
-                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource TextPrimaryBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource InputTextBrush}" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
                         </Trigger>
                         <Trigger Property="IsDropDownOpen" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
-                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0.22" />
-                            <Setter TargetName="Overlay" Property="Opacity" Value="0.03" />
-                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource InputFocusBorderBrush}" />
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
@@ -844,8 +1031,48 @@
                                 </BeginStoryboard>
                             </Trigger.ExitActions>
                         </Trigger>
+                        <Trigger Property="Validation.HasError" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <MultiTrigger>
+                            <MultiTrigger.Conditions>
+                                <Condition Property="Validation.HasError" Value="True" />
+                                <Condition Property="IsKeyboardFocusWithin" Value="True" />
+                            </MultiTrigger.Conditions>
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </MultiTrigger>
+
+                        <!-- Simulated states for the inputs demo window only. -->
+                        <Trigger Property="controls:InputState.VisualState" Value="Hover">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource InputTextBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Focus">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputFocusBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputFocusHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource InputFocusBorderBrush}" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="Error">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                        </Trigger>
+                        <Trigger Property="controls:InputState.VisualState" Value="ErrorFocus">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputErrorBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Background" Value="{DynamicResource InputErrorHaloBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="1" />
+                        </Trigger>
+
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Opacity" Value="0.45" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource InputDisabledBgBrush}" />
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputDisabledBorderBrush}" />
+                            <Setter TargetName="FocusGlow" Property="Opacity" Value="0" />
+                            <Setter TargetName="Chevron" Property="Stroke" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter Property="Foreground" Value="{DynamicResource InputDisabledTextBrush}" />
+                            <Setter Property="Cursor" Value="No" />
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -1031,7 +1258,8 @@
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="Medium" />
         <Setter Property="Cursor" Value="Hand" />
-        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="MinWidth" Value="80" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Template">
             <Setter.Value>
@@ -1041,11 +1269,9 @@
                             <ScaleTransform x:Name="Scale" ScaleX="1" ScaleY="1" />
                         </Grid.RenderTransform>
                         <Border x:Name="Bd"
-                                Background="{DynamicResource FieldBgBrush}"
-                                BorderBrush="{DynamicResource FieldBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Padding="15,7">
+                                Background="Transparent"
+                                CornerRadius="7"
+                                Padding="14,7">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" />
                         </Border>
                         <Border x:Name="FocusRing"
@@ -1058,7 +1284,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
                             <Trigger.EnterActions>
@@ -1084,7 +1310,6 @@
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentGradientBrush}" />
-                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
                             <Setter Property="Foreground" Value="White" />
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">

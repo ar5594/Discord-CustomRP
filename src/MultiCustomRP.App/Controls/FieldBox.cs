@@ -45,6 +45,9 @@ public sealed class FieldBox : Control
     public static readonly DependencyProperty IsMultilineProperty =
         DependencyProperty.Register(nameof(IsMultiline), typeof(bool), typeof(FieldBox), new PropertyMetadata(false));
 
+    public static readonly DependencyProperty IsReadOnlyProperty =
+        DependencyProperty.Register(nameof(IsReadOnly), typeof(bool), typeof(FieldBox), new PropertyMetadata(false));
+
     public static readonly DependencyProperty FieldNameProperty =
         DependencyProperty.Register(nameof(FieldName), typeof(string), typeof(FieldBox), new PropertyMetadata("", OnFieldChanged));
 
@@ -71,6 +74,7 @@ public sealed class FieldBox : Control
     public FieldCounterKind CounterKind { get => (FieldCounterKind)GetValue(CounterKindProperty); set => SetValue(CounterKindProperty, value); }
     public bool IsLtr { get => (bool)GetValue(IsLtrProperty); set => SetValue(IsLtrProperty, value); }
     public bool IsMultiline { get => (bool)GetValue(IsMultilineProperty); set => SetValue(IsMultilineProperty, value); }
+    public bool IsReadOnly { get => (bool)GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
     public string FieldName { get => (string)GetValue(FieldNameProperty); set => SetValue(FieldNameProperty, value); }
     public string ErrorText => (string)GetValue(ErrorTextProperty);
     public bool HasError => (bool)GetValue(HasErrorProperty);

@@ -131,7 +131,9 @@ namespace DiscordRPC
 		public static ulong ToUnixMilliseconds(DateTime date)
 		{
 			var epoch = new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
-			return Convert.ToUInt64((date - epoch).TotalMilliseconds);
+			double milliseconds = (date - epoch).TotalMilliseconds;
+			// Negative values (dates before 1970) cannot be sent to Discord and would overflow.
+			return milliseconds <= 0 ? 0UL : Convert.ToUInt64(milliseconds);
 		}
 
 	}

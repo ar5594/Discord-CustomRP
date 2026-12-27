@@ -8,12 +8,13 @@ Multi-CustomRP shows custom Discord Rich Presence activities. You can run up to 
 
 ## Download
 
-Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and download `MultiCustomRP-2.0.0-win-x64.zip`.
+Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and pick one file:
 
-1. Extract the zip to any folder.
-2. Run `MultiCustomRP.exe`.
+**Installer:** download `MultiCustomRP-Setup-2.0.0-win-x64.exe` and run it. It installs the app for your user, adds a Start Menu shortcut and an optional desktop shortcut, and includes an uninstaller. No admin rights needed.
 
-Requirements: Windows 10 or 11 (x64). The app is self-contained. You do not need to install .NET.
+**Portable version:** download `MultiCustomRP-2.0.0-win-x64.zip`, extract it to any folder, and run `MultiCustomRP.exe`.
+
+Requirements: Windows 10 or 11 (x64). Both builds are self-contained. You do not need to install .NET. Your activities stay in `%LOCALAPPDATA%\MultiCustomRP` and are kept after uninstall.
 
 ## Features
 
@@ -66,6 +67,14 @@ dotnet publish src/MultiCustomRP.App/MultiCustomRP.App.csproj -c Release -r win-
 ```
 
 The app starts in `artifacts/publish/win-x64/MultiCustomRP.exe`.
+
+Build the installer with Inno Setup 6:
+
+```powershell
+ISCC.exe installer\MultiCustomRP.iss
+```
+
+The installer is written to `artifacts/MultiCustomRP-Setup-2.0.0-win-x64.exe`.
 
 Run the tests:
 

@@ -7,6 +7,7 @@ using CommunityToolkit.Mvvm.Input;
 using DiscordRPC;
 using MultiCustomRP.App.Services;
 using MultiCustomRP.Core.Models;
+using MultiCustomRP.Core.Storage;
 using MultiCustomRP.Core.Validation;
 
 namespace MultiCustomRP.App.ViewModels;
@@ -18,6 +19,10 @@ namespace MultiCustomRP.App.ViewModels;
 public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 {
     private readonly DiscordConnectionService _discord;
+    private readonly SlotStore _slotStore;
+    private readonly SettingsStore _settingsStore;
+    private readonly AppSettings _settings;
+    private readonly System.Windows.Threading.DispatcherTimer _saveTimer;
     private int _lastLocalTimeMinute = -1;
 
     private bool _isDark = true;
@@ -54,7 +59,42 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         BuildOptions();
 
-        _selectedActivity = Activities.Count > 0 ? Activities[0] : null;
+        // Auto-save: slots.json and settings.json live in %LOCALAPPDATA%\MultiCustomRP.
+        AppPaths paths = AppPaths.Default;
+        _slotStore = new SlotStore(paths);
+        _settingsStore = new SettingsStore(paths);
+        bool hasSavedSettings = _settingsStore.Exists;
+        _settings = _settingsStore.Load(out _);
+        // First run keeps the app defaults (Arabic, dark theme).
+        if (hasSavedSettings)
+        {
+            _isDark = _settings.DarkMode;
+            _language = AppSettings.NormalizeLanguage(_settings.Language);
+            _reduceMotion = _settings.ReduceMotion;
+            _matchOrder = _settings.MatchDiscordListOrder;
+            _matchDelaySeconds = Math.Clamp((int)_settings.MatchListOrderDelaySeconds, 1, 300);
+        }
+
+        string selectedSlotId = "";
+        if (_slotStore.TryLoad(out SlotConfig? saved, out _) && saved is not null)
+        {
+            selectedSlotId = saved.SelectedSlotId ?? "";
+            foreach (ActivitySlot slot in SlotStore.ToActivitySlots(saved))
+                Activities.Add(new ActivityItemViewModel(slot, this));
+        }
+
+        _saveTimer = new System.Windows.Threading.DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(500),
+        };
+        _saveTimer.Tick += (_, _) =>
+        {
+            _saveTimer.Stop();
+            SaveNow();
+        };
+
+        _selectedActivity = Activities.FirstOrDefault(a => a.Slot.SlotId == selectedSlotId)
+            ?? (Activities.Count > 0 ? Activities[0] : null);
         if (_selectedActivity is not null)
             _selectedActivity.ErrorsChanged += SelectedActivity_ErrorsChanged;
         RecomputeCounts();
@@ -155,6 +195,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             NotifyCommands();
             ErrorsChanged?.Invoke(this, new DataErrorsChangedEventArgs(string.Empty));
             OnPropertyChanged(nameof(HasErrors));
+            RequestSave();
         }
     }
 
@@ -212,6 +253,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             _isDark = value;
             App.CurrentApp?.ApplyTheme(value);
             OnPropertyChanged();
+            RequestSave();
         }
     }
 
@@ -227,7 +269,9 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsArabic));
             OnPropertyChanged(nameof(IsEnglish));
+            OnPropertyChanged(nameof(StatusFlowDirection));
             RefreshLocalization();
+            RequestSave();
         }
     }
 
@@ -236,6 +280,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         get => _language == "ar";
         set { if (value) Language = "ar"; }
     }
+
+    /// <summary>Keeps the status badge parentheses correct in both languages.</summary>
+    public System.Windows.FlowDirection StatusFlowDirection =>
+        IsArabic ? System.Windows.FlowDirection.RightToLeft : System.Windows.FlowDirection.LeftToRight;
 
     public bool IsEnglish
     {
@@ -253,6 +301,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             if (_reduceMotion == value) return;
             _reduceMotion = value;
             OnPropertyChanged();
+            RequestSave();
         }
     }
 
@@ -376,7 +425,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     public bool MatchOrder
     {
         get => _matchOrder;
-        set { if (_matchOrder == value) return; _matchOrder = value; OnPropertyChanged(); }
+        set { if (_matchOrder == value) return; _matchOrder = value; OnPropertyChanged(); RequestSave(); }
     }
 
     public int MatchDelaySeconds
@@ -389,6 +438,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             _matchDelaySeconds = clamped;
             OnPropertyChanged();
             OnPropertyChanged(nameof(MatchDelayText));
+            RequestSave();
         }
     }
 
@@ -402,7 +452,11 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             int seconds = _matchDelaySeconds;
             if (int.TryParse(text, NumberStyles.Integer, CultureInfo.InvariantCulture, out int parsed))
                 seconds = Math.Clamp(parsed, 1, 300);
-            _matchDelaySeconds = seconds;
+            if (_matchDelaySeconds != seconds)
+            {
+                _matchDelaySeconds = seconds;
+                RequestSave();
+            }
             OnPropertyChanged(nameof(MatchDelaySeconds));
             OnPropertyChanged(nameof(MatchDelayText));
         }
@@ -506,9 +560,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         if (enabled)
         {
             IReadOnlyList<ValidationIssue> issues = ActivityChartValidator.CanEnable(item.Slot, Slots, RpcMode.Multi);
-            if (issues.Count > 0)
+            ValidationIssue? error = issues.FirstOrDefault(i => i.IsError);
+            if (error is not null)
             {
-                ShowNotice(Loc.ForIssue(issues[0]));
+                ShowNotice(Loc.ForIssue(error));
                 return false;
             }
         }
@@ -527,6 +582,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         RecomputeCounts();
         NotifyCommands();
+        RequestSave();
         return true;
     }
 
@@ -536,6 +592,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             a.Validate();
         RecomputeCounts();
         NotifyCommands();
+        RequestSave();
     }
 
     // ------------------------------------------------------------------ list operations
@@ -548,9 +605,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         // Honor the chart rules at creation time (max 5 enabled, one Playing,
         // unique IDs) so the list can never start above the allowed limits.
         IReadOnlyList<ValidationIssue> issues = ActivityChartValidator.CanEnable(slot, Slots, RpcMode.Multi);
-        slot.Enabled = issues.Count == 0;
-        if (issues.Count > 0)
-            ShowNotice(Loc.ForIssue(issues[0]));
+        ValidationIssue? firstError = issues.FirstOrDefault(i => i.IsError);
+        slot.Enabled = firstError is null;
+        if (firstError is not null)
+            ShowNotice(Loc.ForIssue(firstError));
 
         var item = new ActivityItemViewModel(slot, this);
         Activities.Add(item);
@@ -567,7 +625,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         // A copy starts disabled if its type or state would break chart rules.
         copy.Enabled = source.Slot.Enabled &&
                        source.Slot.ActivityType != ActivityType.Playing &&
-                       ActivityChartValidator.CanEnable(copy, Slots, RpcMode.Multi).Count == 0;
+                       ActivityChartValidator.CanEnable(copy, Slots, RpcMode.Multi).All(i => !i.IsError);
 
         var item = new ActivityItemViewModel(copy, this);
         int index = Activities.IndexOf(source);
@@ -629,6 +687,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         }
 
         Activities.Insert(Math.Clamp(newIndex, 0, Activities.Count), source);
+        RequestSave();
     }
 
     private void AfterListChanged()
@@ -638,6 +697,34 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         OnPropertyChanged(nameof(IsEmptyList));
         RecomputeCounts();
         NotifyCommands();
+        RequestSave();
+    }
+
+    // ------------------------------------------------------------------ auto-save
+
+    /// <summary>Queues a save after 500 ms so typing does not write to disk on every key.</summary>
+    private void RequestSave()
+    {
+        _saveTimer?.Stop();
+        _saveTimer?.Start();
+    }
+
+    private void SaveNow()
+    {
+        try
+        {
+            _settings.Language = _language;
+            _settings.DarkMode = _isDark;
+            _settings.ReduceMotion = _reduceMotion;
+            _settings.MatchDiscordListOrder = _matchOrder;
+            _settings.MatchListOrderDelaySeconds = _matchDelaySeconds;
+            _settingsStore.Save(_settings);
+            _slotStore.SaveSlots(Slots, _selectedActivity?.Slot.SlotId);
+        }
+        catch (Exception)
+        {
+            // A disk error must not stop the app. Values stay in memory.
+        }
     }
 
     // ------------------------------------------------------------------ commands (Discord RPC)
@@ -662,8 +749,12 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
     private ValidationIssue? FirstConnectIssue(ActivityItemViewModel item)
     {
+        ValidationIssue? dateIssue = item.CustomDateIssue();
+        if (dateIssue is not null) return dateIssue;
+
         IReadOnlyList<ValidationIssue> chart = ActivityChartValidator.ValidateSlotForConnect(item.Slot, Slots, RpcMode.Multi);
-        if (chart.Count > 0) return chart[0];
+        ValidationIssue? chartError = chart.FirstOrDefault(i => i.IsError);
+        if (chartError is not null) return chartError;
 
         foreach (ValidationIssue issue in SlotValidator.Validate(item.Slot, connectRequirements: true))
         {
@@ -676,11 +767,14 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     private ValidationIssue? FirstConnectAllIssue()
     {
         IReadOnlyList<ValidationIssue> chart = ActivityChartValidator.ValidateForConnectAll(Slots, RpcMode.Multi);
-        if (chart.Count > 0) return chart[0];
+        ValidationIssue? chartError = chart.FirstOrDefault(i => i.IsError);
+        if (chartError is not null) return chartError;
 
         foreach (ActivityItemViewModel item in Activities)
         {
             if (!item.Slot.Enabled) continue;
+            ValidationIssue? dateIssue = item.CustomDateIssue();
+            if (dateIssue is not null) return dateIssue;
             foreach (ValidationIssue issue in SlotValidator.Validate(item.Slot, connectRequirements: true))
             {
                 if (issue.IsError) return issue;
@@ -759,6 +853,13 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     {
         ActivityItemViewModel? item = SelectedActivity;
         if (item is null || !CanUpdateSelected()) return;
+
+        ValidationIssue? dateIssue = item.CustomDateIssue();
+        if (dateIssue is not null)
+        {
+            ShowNotice(Loc.ForIssue(dateIssue));
+            return;
+        }
 
         ConnectResult result = await _discord.UpdateAsync(item.Slot);
         if (result.Success)
@@ -866,6 +967,12 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         string? error = null;
         foreach (ActivityItemViewModel item in Activities.Where(a => a.IsConnected))
         {
+            ValidationIssue? dateIssue = item.CustomDateIssue();
+            if (dateIssue is not null)
+            {
+                error ??= Loc.ForIssue(dateIssue);
+                continue;
+            }
             ConnectResult result = await _discord.UpdateAsync(item.Slot);
             if (result.Success)
                 item.PresenceUpdatedAtUtc = now;
@@ -921,6 +1028,8 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     /// <summary>Clears every Discord presence and closes connections (app exit).</summary>
     public void Shutdown()
     {
+        _saveTimer.Stop();
+        SaveNow();
         _discord.ConnectionLost -= OnDiscordConnectionLost;
         _discord.PresenceRejected -= OnDiscordPresenceRejected;
         _discord.Dispose();

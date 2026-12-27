@@ -46,6 +46,23 @@ public static class SlotValidator
         if (slot.PartyMax < 0)
             issues.Add(new(nameof(slot.PartyMax), ValidationCodes.NegativeNumber, "Party maximum cannot be negative."));
 
+        if (slot.TimestampType == ActivityTimestampType.Custom)
+        {
+            DateTime epoch = new(1970, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+            DateTime startUtc = slot.CustomTimestamp.ToUniversalTime();
+            if (startUtc < epoch)
+                issues.Add(new(nameof(slot.CustomTimestamp), ValidationCodes.InvalidTimestamp,
+                    "Choose a start date. Dates before 1970 are not supported."));
+
+            if (slot.CustomTimestampEndEnabled)
+            {
+                DateTime endUtc = slot.CustomTimestampEnd.ToUniversalTime();
+                if (endUtc < epoch || endUtc <= startUtc)
+                    issues.Add(new(nameof(slot.CustomTimestampEnd), ValidationCodes.InvalidTimestampEnd,
+                        "End date must be after the start date."));
+            }
+        }
+
         if (connectRequirements && slot.Type < 0)
             issues.Add(new(nameof(slot.Type), ValidationCodes.TypeRequired,
                 "Choose an activity type before connecting."));

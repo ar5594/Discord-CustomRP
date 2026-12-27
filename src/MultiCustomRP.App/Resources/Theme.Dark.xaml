@@ -7,8 +7,21 @@
     <SolidColorBrush x:Key="SidebarBgBrush" Color="#0DFFFFFF" />
     <SolidColorBrush x:Key="FieldBgBrush" Color="#2D2D2D" />
     <SolidColorBrush x:Key="FieldBorderBrush" Color="#1AFFFFFF" />
-    <SolidColorBrush x:Key="FieldHoverBorderBrush" Color="#3DFFFFFF" />
-    <SolidColorBrush x:Key="FieldFocusBgBrush" Color="#343434" />
+
+    <!-- Unified input colors (see Styles/Controls.xaml) -->
+    <SolidColorBrush x:Key="InputBgBrush" Color="#2D2D2D" />
+    <SolidColorBrush x:Key="InputBorderBrush" Color="#47FFFFFF" />
+    <SolidColorBrush x:Key="InputBorderHoverBrush" Color="#80FFFFFF" />
+    <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#5865F2" />
+    <SolidColorBrush x:Key="InputFocusHaloBrush" Color="#405865F2" />
+    <SolidColorBrush x:Key="InputErrorBorderBrush" Color="#F85149" />
+    <SolidColorBrush x:Key="InputErrorHaloBrush" Color="#40F85149" />
+    <SolidColorBrush x:Key="InputTextBrush" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#8E8E8E" />
+    <SolidColorBrush x:Key="InputDisabledBgBrush" Color="#262626" />
+    <SolidColorBrush x:Key="InputDisabledBorderBrush" Color="#1FFFFFFF" />
+    <SolidColorBrush x:Key="InputDisabledTextBrush" Color="#6E6E6E" />
+    <SolidColorBrush x:Key="InputReadOnlyBgBrush" Color="#242424" />
     <SolidColorBrush x:Key="EditorInsetBgBrush" Color="#0FFFFFFF" />
     <SolidColorBrush x:Key="DropdownBgBrush" Color="#27272B" />
     <SolidColorBrush x:Key="DropdownBorderBrush" Color="#24FFFFFF" />
@@ -36,7 +49,6 @@
     <SolidColorBrush x:Key="SuccessBrush" Color="#3FB950" />
     <SolidColorBrush x:Key="WarningBrush" Color="#D9A441" />
     <SolidColorBrush x:Key="DangerBrush" Color="#F85149" />
-    <SolidColorBrush x:Key="DangerFieldBgBrush" Color="#26F85149" />
     <SolidColorBrush x:Key="DangerSoftBrush" Color="#26F85149" />
     <SolidColorBrush x:Key="PreviewBgBrush" Color="#2B2D31" />
     <SolidColorBrush x:Key="PreviewTextBrush" Color="#DBDEE1" />

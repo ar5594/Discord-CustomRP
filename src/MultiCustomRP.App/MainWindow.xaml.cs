@@ -209,14 +209,34 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         {
             _pulsing = true;
             var duration = TimeSpan.FromMilliseconds(1800);
-            var ease = new SineEase { EasingMode = EasingMode.EaseOut };
+            var easeOut = new SineEase { EasingMode = EasingMode.EaseOut };
+            var easeIn = new SineEase { EasingMode = EasingMode.EaseIn };
 
-            StatusRing.BeginAnimation(OpacityProperty,
-                new DoubleAnimation(0.9, 0, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease });
-            var scaleX = new DoubleAnimation(0.5, 1.6, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease };
-            var scaleY = new DoubleAnimation(0.5, 1.6, duration) { RepeatBehavior = RepeatBehavior.Forever, EasingFunction = ease };
+            // The ring fades in and out while it grows, so each loop ends at opacity 0
+            // and restarts without a visible jump.
+            var ringOpacity = new DoubleAnimationUsingKeyFrames
+            {
+                Duration = duration,
+                RepeatBehavior = RepeatBehavior.Forever,
+            };
+            ringOpacity.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromPercent(0)));
+            ringOpacity.KeyFrames.Add(new EasingDoubleKeyFrame(0.85, KeyTime.FromPercent(0.22)) { EasingFunction = easeOut });
+            ringOpacity.KeyFrames.Add(new EasingDoubleKeyFrame(0, KeyTime.FromPercent(1)) { EasingFunction = easeIn });
+            StatusRing.BeginAnimation(OpacityProperty, ringOpacity);
+
+            var scaleX = CreateRingScaleAnimation(duration, easeOut);
+            var scaleY = CreateRingScaleAnimation(duration, easeOut);
             StatusRingScale.BeginAnimation(ScaleTransform.ScaleXProperty, scaleX);
             StatusRingScale.BeginAnimation(ScaleTransform.ScaleYProperty, scaleY);
+
+            // Breathe the dot gently while connecting.
+            var breathe = new DoubleAnimation(1, 0.55, TimeSpan.FromMilliseconds(900))
+            {
+                AutoReverse = true,
+                RepeatBehavior = RepeatBehavior.Forever,
+                EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut },
+            };
+            StatusDot.BeginAnimation(OpacityProperty, breathe);
         }
         else if (!run && _pulsing)
         {
@@ -224,8 +244,22 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             StatusRing.BeginAnimation(OpacityProperty, null);
             StatusRingScale.BeginAnimation(ScaleTransform.ScaleXProperty, null);
             StatusRingScale.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+            StatusDot.BeginAnimation(OpacityProperty, null);
             StatusRing.Opacity = 0;
+            StatusDot.Opacity = 1;
         }
+    }
+
+    private static DoubleAnimationUsingKeyFrames CreateRingScaleAnimation(TimeSpan duration, IEasingFunction ease)
+    {
+        var scale = new DoubleAnimationUsingKeyFrames
+        {
+            Duration = duration,
+            RepeatBehavior = RepeatBehavior.Forever,
+        };
+        scale.KeyFrames.Add(new LinearDoubleKeyFrame(0.45, KeyTime.FromPercent(0)));
+        scale.KeyFrames.Add(new EasingDoubleKeyFrame(1.55, KeyTime.FromPercent(1)) { EasingFunction = ease });
+        return scale;
     }
 
     // ------------------------------------------------------------------ list actions

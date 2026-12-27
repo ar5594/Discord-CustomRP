@@ -93,7 +93,8 @@
     <sys:String x:Key="Editor.Ts.Start">Start time</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">Add end time</sys:String>
     <sys:String x:Key="Editor.Ts.End">End time</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">Format: year-month-day hour:minute</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">Type 12 digits only; dashes and colon are added for you.</sys:String>
+    <sys:String x:Key="Editor.Ts.Placeholder">2026-12-27 21:30</sys:String>
     <sys:String x:Key="Editor.NoSelection">Select an activity from the list to edit it.</sys:String>
 
     <sys:String x:Key="Preview.Title">Live preview</sys:String>
@@ -147,13 +148,16 @@
     <sys:String x:Key="Validation.button_missing_url">Add a URL for the button, or clear its text.</sys:String>
     <sys:String x:Key="Validation.button_missing_text">Add button text, or clear its URL.</sys:String>
     <sys:String x:Key="Validation.duplicate_application_id">Application ID is already used by another enabled activity.</sys:String>
+    <sys:String x:Key="Validation.duplicate_name">This name is used by another enabled activity. Discord merges activities with the same name into one card.</sys:String>
     <sys:String x:Key="Validation.multiple_playing">Only one Playing activity can be enabled.</sys:String>
     <sys:String x:Key="Validation.max_enabled">At most 5 enabled activities. Disable another one first.</sys:String>
     <sys:String x:Key="Validation.disabled_slot">This activity is disabled. Enable it before connecting.</sys:String>
     <sys:String x:Key="Validation.no_slots">No activity selected.</sys:String>
     <sys:String x:Key="Validation.type_required">Choose an activity type before connecting.</sys:String>
     <sys:String x:Key="Validation.empty_activity">Add a name, text, or an image before connecting. Discord does not show an empty activity.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">Invalid date. Use: year-month-day hour:minute</sys:String>
+    <sys:String x:Key="Validation.invalid_date">Date is incomplete or invalid. Type 12 digits only. Example: 2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Validation.invalid_timestamp">Enter a start date. Dates before 1970 are not supported.</sys:String>
+    <sys:String x:Key="Validation.invalid_timestamp_end">End date must be after the start date.</sys:String>
 
     <sys:String x:Key="Error.ConnectFailed">Could not connect to Discord. Make sure Discord is open.</sys:String>
     <sys:String x:Key="Error.ConnectFailedDetail">Connection failed: {0}</sys:String>

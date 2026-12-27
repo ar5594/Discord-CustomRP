@@ -247,6 +247,7 @@
                             </Grid>
                             <TextBlock x:Name="StatusTextBlock"
                                        Text="{Binding StatusText}"
+                                       FlowDirection="{Binding StatusFlowDirection}"
                                        FontSize="12"
                                        FontWeight="SemiBold"
                                        VerticalAlignment="Center"
@@ -309,38 +310,29 @@
                             </StackPanel>
                         </Border>
 
-                        <Border Background="{DynamicResource FieldBgBrush}"
-                                BorderBrush="{DynamicResource FieldBorderBrush}"
-                                BorderThickness="1"
-                                CornerRadius="8"
-                                Height="34"
-                                Padding="10,0"
-                                Margin="0,2,0,2"
-                                VerticalAlignment="Center"
-                                ToolTip="{DynamicResource Toolbar.DelayTooltip}">
-                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                <TextBlock Text="{DynamicResource Toolbar.Delay}" FontSize="12.5" VerticalAlignment="Center" />
-                                <TextBox x:Name="DelayBox"
-                                         Style="{StaticResource ThemedTextBox}"
-                                         FlowDirection="LeftToRight"
-                                         Width="44"
-                                         Height="24"
-                                         MinHeight="24"
-                                         Padding="2,0"
-                                         Margin="8,0,0,0"
-                                         FontSize="13"
-                                         TextAlignment="Center"
-                                         VerticalContentAlignment="Center"
-                                         Background="Transparent"
-                                         BorderThickness="0"
-                                         MaxLength="3"
-                                         InputMethod.IsInputMethodEnabled="False"
-                                         DataObject.Pasting="DelayBox_Pasting"
-                                         PreviewTextInput="DelayBox_PreviewTextInput"
-                                         GotKeyboardFocus="DelayBox_GotKeyboardFocus"
-                                         Text="{Binding MatchDelayText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
-                            </StackPanel>
-                        </Border>
+                        <StackPanel Orientation="Horizontal"
+                                    Margin="0,2,6,2"
+                                    VerticalAlignment="Center"
+                                    ToolTip="{DynamicResource Toolbar.DelayTooltip}">
+                            <TextBlock Text="{DynamicResource Toolbar.Delay}" FontSize="12.5" VerticalAlignment="Center" />
+                            <TextBox x:Name="DelayBox"
+                                     Style="{StaticResource InputTextBoxStyle}"
+                                     FlowDirection="LeftToRight"
+                                     Width="48"
+                                     Height="32"
+                                     MinHeight="32"
+                                     Padding="4,0"
+                                     Margin="8,0,0,0"
+                                     FontSize="13"
+                                     TextAlignment="Center"
+                                     VerticalContentAlignment="Center"
+                                     MaxLength="3"
+                                     InputMethod.IsInputMethodEnabled="False"
+                                     DataObject.Pasting="DelayBox_Pasting"
+                                     PreviewTextInput="DelayBox_PreviewTextInput"
+                                     GotKeyboardFocus="DelayBox_GotKeyboardFocus"
+                                     Text="{Binding MatchDelayText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
+                        </StackPanel>
                     </WrapPanel>
                 </Border>
 
@@ -495,12 +487,14 @@
                                                                 </Style>
                                                             </Ellipse.Style>
                                                         </Ellipse>
+                                                    </StackPanel>
+                                                    <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
                                                         <TextBlock Text="{Binding ApplicationId, Mode=OneWay}"
-                                                                   FontSize="10.5"
+                                                                   FontSize="10"
+                                                                   FlowDirection="LeftToRight"
                                                                    Foreground="{DynamicResource TextTertiaryBrush}"
-                                                                   Margin="8,0,0,0"
                                                                    VerticalAlignment="Center"
-                                                                   TextTrimming="CharacterEllipsis"
+                                                                   ToolTip="{DynamicResource Editor.ApplicationId}"
                                                                    Visibility="{Binding ApplicationId, Mode=OneWay, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
                                                     </StackPanel>
                                                 </StackPanel>
@@ -566,7 +560,7 @@
                                             <StackPanel Margin="0,0,0,12">
                                                 <TextBlock Text="{DynamicResource Editor.ActivityType}" Style="{StaticResource FieldLabelStyle}" />
                                                 <ComboBox x:Name="TypeCombo"
-                                                          Style="{StaticResource ThemedComboBox}"
+                                                          Style="{StaticResource InputComboBoxStyle}"
                                                           ItemsSource="{Binding TypeOptions}"
                                                           DisplayMemberPath="Name"
                                                           SelectedValuePath="Value"
@@ -591,7 +585,7 @@
                                             <StackPanel Grid.Column="2" Margin="0,0,0,12">
                                                 <TextBlock Text="{DynamicResource Editor.DisplayType}" Style="{StaticResource FieldLabelStyle}" />
                                                 <ComboBox x:Name="DisplayCombo"
-                                                          Style="{StaticResource ThemedComboBox}"
+                                                          Style="{StaticResource InputComboBoxStyle}"
                                                           ItemsSource="{Binding DisplayOptions}"
                                                           DisplayMemberPath="Name"
                                                           SelectedValuePath="Value"
@@ -891,12 +885,12 @@
                                             </Grid.ColumnDefinitions>
                                             <StackPanel>
                                                 <TextBlock Text="{DynamicResource Editor.PartySize}" Style="{StaticResource FieldLabelStyle}" />
-                                                <TextBox Style="{StaticResource ThemedTextBox}"
+                                                <TextBox Style="{StaticResource InputTextBoxStyle}"
                                                          Text="{Binding SelectedActivity.PartySize, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
                                             </StackPanel>
                                             <StackPanel Grid.Column="2">
                                                 <TextBlock Text="{DynamicResource Editor.PartyMax}" Style="{StaticResource FieldLabelStyle}" />
-                                                <TextBox Style="{StaticResource ThemedTextBox}"
+                                                <TextBox Style="{StaticResource InputTextBoxStyle}"
                                                          Text="{Binding SelectedActivity.PartyMax, Mode=TwoWay, UpdateSourceTrigger=LostFocus, ValidatesOnExceptions=True}" />
                                             </StackPanel>
                                         </Grid>
@@ -944,6 +938,8 @@
                                         <StackPanel Margin="0,10,0,0" Visibility="{Binding SelectedActivity.IsCustomTimestamp, Converter={StaticResource BoolToVis}}">
                                             <controls:FieldBox Label="{DynamicResource Editor.Ts.Start}"
                                                                Text="{Binding SelectedActivity.CustomStartText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                               Placeholder="{DynamicResource Editor.Ts.Placeholder}"
+                                                               MaxLength="16"
                                                                IsLtr="True"
                                                                FieldName="CustomTimestamp" />
                                             <Grid Margin="2,0,2,12">
@@ -957,10 +953,12 @@
                                             </Grid>
                                             <controls:FieldBox Label="{DynamicResource Editor.Ts.End}"
                                                                Text="{Binding SelectedActivity.CustomEndText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                               Placeholder="{DynamicResource Editor.Ts.Placeholder}"
+                                                               MaxLength="16"
                                                                IsLtr="True"
                                                                IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
                                                                FieldName="CustomTimestampEnd" />
-                                            <TextBlock Text="{DynamicResource Editor.Ts.FormatHint}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,2,0" FlowDirection="LeftToRight" HorizontalAlignment="Right" />
+                                            <TextBlock Text="{DynamicResource Editor.Ts.FormatHint}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,2,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -1193,7 +1191,7 @@
                                                      Content="{DynamicResource Settings.Arabic}"
                                                      IsChecked="{Binding IsArabic, Mode=TwoWay}" />
                                         <RadioButton Style="{StaticResource SegmentOptionStyle}" GroupName="LangGroup"
-                                                     Margin="2,0,0,0"
+                                                     Margin="3,0,0,0"
                                                      Content="{DynamicResource Settings.English}"
                                                      IsChecked="{Binding IsEnglish, Mode=TwoWay}" />
                                     </StackPanel>

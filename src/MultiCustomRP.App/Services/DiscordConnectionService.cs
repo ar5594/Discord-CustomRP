@@ -307,6 +307,8 @@ public sealed class DiscordConnectionService : IDisposable
             return Loc.Get("Error.InvalidImageSmall");
         if (build.ErrorMessage == PresenceBuildErrors.InvalidUrl)
             return Loc.Get("Error.InvalidUrl");
+        if (build.ErrorMessage == PresenceBuildErrors.InvalidTimestamp)
+            return Loc.Get("Validation.invalid_timestamp");
         if (!string.IsNullOrWhiteSpace(build.ErrorMessage))
             return build.ErrorMessage;
         return Loc.Get("Error.InvalidPresence");
