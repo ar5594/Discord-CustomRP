@@ -7,8 +7,10 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using MultiCustomRP.App.Controls;
+using MultiCustomRP.App.Services;
 using MultiCustomRP.App.ViewModels;
 using UiToggleSwitch = Wpf.Ui.Controls.ToggleSwitch;
+using WinForms = System.Windows.Forms;
 
 namespace MultiCustomRP.App;
 
@@ -20,6 +22,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
     private DispatcherTimer? _tickTimer;
     private bool _initialized;
     private bool _pulsing;
+    private WinForms.NotifyIcon? _trayIcon;
+    private WinForms.ToolStripMenuItem? _trayOpenItem;
+    private WinForms.ToolStripMenuItem? _trayReconnectItem;
+    private WinForms.ToolStripMenuItem? _trayDisconnectItem;
+    private WinForms.ToolStripMenuItem? _trayExitItem;
+    private bool _exitRequested;
 
     private Point _dragStartPoint;
     private ActivityItemViewModel? _dragCandidate;
@@ -59,6 +67,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         UpdateStatusVisual();
         UpdatePulse();
+        InitializeTray();
 
         _tickTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         _tickTimer.Tick += (_, _) => _vm.Tick();
@@ -66,11 +75,119 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
         _vm.Tick();
     }
 
+    private void Window_Closing(object? sender, CancelEventArgs e)
+    {
+        // The X button hides the window; the app and the presence keep running in the tray.
+        if (_exitRequested) return;
+        e.Cancel = true;
+        Hide();
+    }
+
     private void Window_Closed(object? sender, EventArgs e)
     {
         _tickTimer?.Stop();
         _vm.PropertyChanged -= Vm_PropertyChanged;
         _vm.Shutdown();
+
+        if (_trayIcon is not null)
+        {
+            _trayIcon.Visible = false;
+            _trayIcon.Dispose();
+            _trayIcon = null;
+        }
+    }
+
+    // ------------------------------------------------------------------ tray icon
+
+    private void InitializeTray()
+    {
+        var menu = new WinForms.ContextMenuStrip
+        {
+            Renderer = new WinForms.ToolStripProfessionalRenderer(new TrayMenuColors()),
+            ShowImageMargin = false,
+            BackColor = TrayMenuColors.Background,
+            ForeColor = TrayMenuColors.Text,
+            Padding = new WinForms.Padding(4),
+        };
+        menu.Opening += (_, _) => UpdateTrayMenuState();
+
+        _trayOpenItem = CreateTrayItem(() => ShowFromTray());
+        _trayReconnectItem = CreateTrayItem(ReconnectFromTray);
+        _trayDisconnectItem = CreateTrayItem(DisconnectFromTray);
+        _trayExitItem = CreateTrayItem(ExitFromTray);
+
+        menu.Items.Add(_trayOpenItem);
+        menu.Items.Add(new WinForms.ToolStripSeparator());
+        menu.Items.Add(_trayReconnectItem);
+        menu.Items.Add(_trayDisconnectItem);
+        menu.Items.Add(new WinForms.ToolStripSeparator());
+        menu.Items.Add(_trayExitItem);
+
+        System.Drawing.Icon icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!)
+            ?? System.Drawing.SystemIcons.Application;
+        _trayIcon = new WinForms.NotifyIcon
+        {
+            Icon = icon,
+            Text = "Multi-CustomRP",
+            Visible = true,
+            ContextMenuStrip = menu,
+        };
+        _trayIcon.DoubleClick += (_, _) => ShowFromTray();
+        UpdateTrayTexts();
+        UpdateTrayMenuState();
+    }
+
+    private static WinForms.ToolStripMenuItem CreateTrayItem(Action onClick)
+    {
+        var item = new WinForms.ToolStripMenuItem
+        {
+            ForeColor = TrayMenuColors.Text,
+            Padding = new WinForms.Padding(0, 4, 0, 4),
+        };
+        item.Click += (_, _) => onClick();
+        return item;
+    }
+
+    private void UpdateTrayTexts()
+    {
+        if (_trayOpenItem is not null) _trayOpenItem.Text = Loc.Get("Tray.Open", "Open");
+        if (_trayReconnectItem is not null) _trayReconnectItem.Text = Loc.Get("Tray.Reconnect", "Reconnect");
+        if (_trayDisconnectItem is not null) _trayDisconnectItem.Text = Loc.Get("Tray.Disconnect", "Disconnect");
+        if (_trayExitItem is not null) _trayExitItem.Text = Loc.Get("Tray.Exit", "Quit");
+    }
+
+    private void UpdateTrayMenuState()
+    {
+        if (_trayReconnectItem is not null) _trayReconnectItem.Enabled = !_vm.IsBusy;
+        if (_trayDisconnectItem is not null) _trayDisconnectItem.Enabled = !_vm.IsBusy && _vm.IsAnyConnected;
+    }
+
+    private async void ReconnectFromTray()
+    {
+        if (_vm.IsBusy) return;
+        await _vm.DisconnectAllCommand.ExecuteAsync(null);
+        await _vm.ConnectAllCommand.ExecuteAsync(null);
+        UpdateTrayMenuState();
+    }
+
+    private async void DisconnectFromTray()
+    {
+        if (_vm.IsBusy) return;
+        await _vm.DisconnectAllCommand.ExecuteAsync(null);
+        UpdateTrayMenuState();
+    }
+
+    private void ShowFromTray()
+    {
+        Show();
+        if (WindowState == WindowState.Minimized) WindowState = WindowState.Normal;
+        Activate();
+    }
+
+    private void ExitFromTray()
+    {
+        _exitRequested = true;
+        Close();
     }
 
     private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -108,6 +225,11 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             case nameof(MainViewModel.IsAnyConnected):
             case nameof(MainViewModel.IsDark):
                 UpdateStatusVisual();
+                UpdateTrayMenuState();
+                break;
+
+            case nameof(MainViewModel.IsBusy):
+                UpdateTrayMenuState();
                 break;
 
             case nameof(MainViewModel.ReduceMotion):
@@ -116,6 +238,7 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
             case nameof(MainViewModel.Language):
                 ContentRoot.FlowDirection = _vm.IsArabic ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+                UpdateTrayTexts();
                 FadeForLanguageChange();
                 break;
         }
@@ -416,6 +539,12 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
                 EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut },
             });
     }
+
+    private void CustomStartNow_Click(object sender, RoutedEventArgs e) =>
+        _vm.SelectedActivity?.SetCustomStartNow();
+
+    private void CustomEndNow_Click(object sender, RoutedEventArgs e) =>
+        _vm.SelectedActivity?.SetCustomEndNow();
 
     private void ContentRoot_LostFocus(object sender, RoutedEventArgs e)
     {
@@ -732,6 +861,29 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
             if (ActivitiesList.ItemContainerGenerator.ContainerFromItem(item) is ListBoxItem container)
                 DragDropHelper.SetInsert(container, InsertPosition.None);
         }
+    }
+
+    /// <summary>Dark tray menu colours, close to the Discord card colours.</summary>
+    private sealed class TrayMenuColors : WinForms.ProfessionalColorTable
+    {
+        public static readonly System.Drawing.Color Background = System.Drawing.Color.FromArgb(0x2B, 0x2D, 0x31);
+        public static readonly System.Drawing.Color Text = System.Drawing.Color.FromArgb(0xDB, 0xDE, 0xE1);
+        private static readonly System.Drawing.Color Hover = System.Drawing.Color.FromArgb(0x40, 0x43, 0x48);
+        private static readonly System.Drawing.Color Border = System.Drawing.Color.FromArgb(0x1F, 0x1F, 0x22);
+
+        public override System.Drawing.Color MenuBorder => Border;
+        public override System.Drawing.Color MenuItemBorder => Hover;
+        public override System.Drawing.Color MenuItemSelected => Hover;
+        public override System.Drawing.Color MenuItemSelectedGradientBegin => Hover;
+        public override System.Drawing.Color MenuItemSelectedGradientEnd => Hover;
+        public override System.Drawing.Color MenuItemPressedGradientBegin => Hover;
+        public override System.Drawing.Color MenuItemPressedGradientEnd => Hover;
+        public override System.Drawing.Color ToolStripDropDownBackground => Background;
+        public override System.Drawing.Color ImageMarginGradientBegin => Background;
+        public override System.Drawing.Color ImageMarginGradientMiddle => Background;
+        public override System.Drawing.Color ImageMarginGradientEnd => Background;
+        public override System.Drawing.Color SeparatorDark => Hover;
+        public override System.Drawing.Color SeparatorLight => Hover;
     }
 
     private static T? FindAncestor<T>(DependencyObject? start, Type? stopAt = null) where T : DependencyObject

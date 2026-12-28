@@ -42,6 +42,7 @@
     <sys:String x:Key="Toolbar.MatchOrderTooltip">يعرض الأنشطة بنفس ترتيب القائمة، مع تأخير لأنشطة الاستماع والمشاهدة.</sys:String>
     <sys:String x:Key="Toolbar.Delay">التأخير (ث)</sys:String>
     <sys:String x:Key="Toolbar.DelayTooltip">التأخير بين الأنشطة بالثواني (من 1 إلى 300).</sys:String>
+    <sys:String x:Key="Editor.Ts.NowTooltip">تعيين الوقت الحالي</sys:String>
     <sys:String x:Key="Toolbar.MockNote">الأزرار تعمل بحالة تجريبية فقط</sys:String>
 
     <sys:String x:Key="Editor.Identity">الهوية</sys:String>
@@ -73,6 +74,10 @@
     <sys:String x:Key="Upload.Failed">تعذر رفع الصورة: {0}</sys:String>
     <sys:String x:Key="Upload.TooLarge">حجم الصورة أكبر من 10 ميغابايت.</sys:String>
     <sys:String x:Key="Upload.Unsupported">نوع الصورة غير مدعوم. استخدم PNG أو JPG أو GIF أو WebP.</sys:String>
+    <sys:String x:Key="Tray.Open">فتح</sys:String>
+    <sys:String x:Key="Tray.Reconnect">إعادة الاتصال</sys:String>
+    <sys:String x:Key="Tray.Disconnect">قطع الاتصال</sys:String>
+    <sys:String x:Key="Tray.Exit">خروج</sys:String>
     <sys:String x:Key="Editor.Buttons">الأزرار</sys:String>
     <sys:String x:Key="Editor.ButtonsHint">زرّان يظهران أسفل بطاقة النشاط.</sys:String>
     <sys:String x:Key="Editor.Button1">الزر الأول</sys:String>
@@ -93,8 +98,9 @@
     <sys:String x:Key="Editor.Ts.Start">وقت البداية</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">إضافة وقت نهاية</sys:String>
     <sys:String x:Key="Editor.Ts.End">وقت النهاية</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">اكتب 12 رقمًا فقط، والشرطات والنقطتان تُضافان تلقائيًا.</sys:String>
-    <sys:String x:Key="Editor.Ts.Placeholder">2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">اكتب التاريخ (8 أرقام) والوقت (4 أرقام)، والشرطات والنقطتان تُضافان تلقائيًا.</sys:String>
+    <sys:String x:Key="Editor.Ts.DatePlaceholder">2026-12-27</sys:String>
+    <sys:String x:Key="Editor.Ts.TimePlaceholder">21:30</sys:String>
     <sys:String x:Key="Editor.NoSelection">اختر نشاطًا من القائمة لتعديله.</sys:String>
 
     <sys:String x:Key="Preview.Title">المعاينة الحية</sys:String>
@@ -155,7 +161,8 @@
     <sys:String x:Key="Validation.no_slots">لا يوجد نشاط محدد.</sys:String>
     <sys:String x:Key="Validation.type_required">اختر نوع النشاط قبل الاتصال.</sys:String>
     <sys:String x:Key="Validation.empty_activity">أضف اسمًا أو نصًا أو صورة قبل الاتصال. ديسكورد لا يعرض نشاطًا فارغًا.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">التاريخ غير مكتمل أو غير صحيح. اكتب 12 رقمًا فقط، مثال: 2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Validation.invalid_date">التاريخ غير مكتمل أو غير صحيح. اكتب 8 أرقام فقط، مثال: 2026-12-27</sys:String>
+    <sys:String x:Key="Validation.invalid_time">الوقت غير مكتمل أو غير صحيح. اكتب 4 أرقام فقط، مثال: 21:30</sys:String>
     <sys:String x:Key="Validation.invalid_timestamp">أدخل تاريخ البداية. التواريخ قبل 1970 غير مدعومة.</sys:String>
     <sys:String x:Key="Validation.invalid_timestamp_end">تاريخ النهاية يجب أن يكون بعد تاريخ البداية.</sys:String>
 

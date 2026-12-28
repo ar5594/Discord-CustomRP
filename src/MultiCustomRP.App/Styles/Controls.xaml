@@ -166,6 +166,74 @@
          and dropdown field uses these templates and state colors.
          ====================================================================== -->
 
+    <!-- Inner text box of FieldBox: no border and no focus visual of its own.
+         FieldBox draws the only border around the text. -->
+    <Style x:Key="FieldInputTextBoxStyle" TargetType="TextBox">
+        <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CaretBrush" Value="{DynamicResource InputTextBrush}" />
+        <Setter Property="SelectionBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Validation.ErrorTemplate" Value="{x:Null}" />
+        <Setter Property="IsUndoEnabled" Value="True" />
+        <Setter Property="ContextMenu" Value="{StaticResource TextEditContextMenu}" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="TextBox">
+                    <Grid>
+                        <Border CornerRadius="8"
+                                Background="Transparent"
+                                BorderThickness="0">
+                            <ScrollViewer x:Name="PART_ContentHost"
+                                          VerticalAlignment="Center"
+                                          Focusable="False"
+                                          HorizontalScrollBarVisibility="Hidden"
+                                          VerticalScrollBarVisibility="Hidden" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Standalone icon button that sits next to an input (for example: set current time) -->
+    <Style x:Key="NowButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="36" />
+        <Setter Property="Height" Value="36" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Background" Value="{DynamicResource InputBgBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource InputBorderHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource CardHoverBrush}" />
+                            <Setter Property="Opacity" Value="0.7" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter Property="Opacity" Value="0.55" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!-- FieldBox: labeled input with counter and inline error -->
     <Style TargetType="{x:Type controls:FieldBox}">
         <Setter Property="Foreground" Value="{DynamicResource InputTextBrush}" />
@@ -176,7 +244,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type controls:FieldBox}">
                     <StackPanel>
-                        <Grid Margin="2,0,2,5">
+                        <Grid x:Name="HeaderGrid" Margin="2,0,2,5">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
@@ -219,6 +287,8 @@
                                                IsHitTestVisible="False"
                                                Visibility="{Binding Text, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource StringEmptyToVis}}" />
                                     <TextBox x:Name="PART_TextBox"
+                                             Style="{StaticResource FieldInputTextBoxStyle}"
+                                             FocusVisualStyle="{x:Null}"
                                              Validation.ErrorTemplate="{x:Null}"
                                              IsUndoEnabled="True"
                                              IsReadOnly="{TemplateBinding IsReadOnly}"
@@ -237,24 +307,31 @@
                                 </Grid>
                             </Border>
                         </Grid>
-                        <StackPanel x:Name="ErrorPanel"
-                                    Orientation="Horizontal"
-                                    Margin="2,5,2,0"
-                                    Visibility="Collapsed">
+                        <Grid x:Name="ErrorPanel"
+                              Margin="2,5,2,0"
+                              Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
                             <Ellipse Width="5"
                                      Height="5"
                                      Fill="{DynamicResource DangerBrush}"
                                      VerticalAlignment="Top"
                                      Margin="0,6,0,0" />
                             <TextBlock x:Name="ErrorTextBlock"
+                                       Grid.Column="1"
                                        Text="{Binding ErrorText, RelativeSource={RelativeSource TemplatedParent}}"
                                        Foreground="{DynamicResource DangerBrush}"
                                        FontSize="11.5"
                                        TextWrapping="Wrap"
                                        Margin="6,0,0,0" />
-                        </StackPanel>
+                        </Grid>
                     </StackPanel>
                     <ControlTemplate.Triggers>
+                        <Trigger Property="Label" Value="">
+                            <Setter TargetName="HeaderGrid" Property="Visibility" Value="Collapsed" />
+                        </Trigger>
                         <DataTrigger Binding="{Binding IsMultiline, RelativeSource={RelativeSource TemplatedParent}}" Value="True">
                             <Setter TargetName="PART_TextBox" Property="TextWrapping" Value="Wrap" />
                             <Setter TargetName="PART_TextBox" Property="VerticalContentAlignment" Value="Top" />
@@ -614,17 +691,32 @@
     <Style x:Key="PreviewButtonStyle" TargetType="Button">
         <Setter Property="Background" Value="{DynamicResource PreviewButtonBgBrush}" />
         <Setter Property="Foreground" Value="{DynamicResource PreviewTextBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource PreviewDividerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
         <Setter Property="FontSize" Value="13" />
         <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="Height" Value="32" />
+        <Setter Property="Height" Value="34" />
+        <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Focusable" Value="False" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                    <Border x:Name="Bd"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="8">
                         <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10,0" RecognizesAccessKey="False" />
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Bd" Property="Background" Value="{DynamicResource PreviewButtonHoverBrush}" />
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter Property="Opacity" Value="0.85" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>

@@ -13,9 +13,10 @@
     <SolidColorBrush x:Key="InputBorderBrush" Color="#C8C8C8" />
     <SolidColorBrush x:Key="InputBorderHoverBrush" Color="#8E8E8E" />
     <SolidColorBrush x:Key="InputFocusBorderBrush" Color="#5865F2" />
-    <SolidColorBrush x:Key="InputFocusHaloBrush" Color="#335865F2" />
+    <!-- No outer halo on focus: the focus color is one blue border only. -->
+    <SolidColorBrush x:Key="InputFocusHaloBrush" Color="Transparent" />
     <SolidColorBrush x:Key="InputErrorBorderBrush" Color="#C42B1C" />
-    <SolidColorBrush x:Key="InputErrorHaloBrush" Color="#33C42B1C" />
+    <SolidColorBrush x:Key="InputErrorHaloBrush" Color="Transparent" />
     <SolidColorBrush x:Key="InputTextBrush" Color="#1B1B1B" />
     <SolidColorBrush x:Key="InputPlaceholderBrush" Color="#8A8A8A" />
     <SolidColorBrush x:Key="InputDisabledBgBrush" Color="#F0F0F0" />

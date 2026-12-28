@@ -42,6 +42,7 @@
     <sys:String x:Key="Toolbar.MatchOrderTooltip">Shows activities in list order, with a delay for Listening and Watching activities.</sys:String>
     <sys:String x:Key="Toolbar.Delay">Delay (s)</sys:String>
     <sys:String x:Key="Toolbar.DelayTooltip">Delay between activities in seconds (1 to 300).</sys:String>
+    <sys:String x:Key="Editor.Ts.NowTooltip">Set current time</sys:String>
     <sys:String x:Key="Toolbar.MockNote">Buttons use mock state only</sys:String>
 
     <sys:String x:Key="Editor.Identity">Identity</sys:String>
@@ -73,6 +74,10 @@
     <sys:String x:Key="Upload.Failed">Could not upload the image: {0}</sys:String>
     <sys:String x:Key="Upload.TooLarge">The image is larger than 10 MB.</sys:String>
     <sys:String x:Key="Upload.Unsupported">Unsupported image type. Use PNG, JPG, GIF or WebP.</sys:String>
+    <sys:String x:Key="Tray.Open">Open</sys:String>
+    <sys:String x:Key="Tray.Reconnect">Reconnect</sys:String>
+    <sys:String x:Key="Tray.Disconnect">Disconnect</sys:String>
+    <sys:String x:Key="Tray.Exit">Quit</sys:String>
     <sys:String x:Key="Editor.Buttons">Buttons</sys:String>
     <sys:String x:Key="Editor.ButtonsHint">Two buttons shown below the activity card.</sys:String>
     <sys:String x:Key="Editor.Button1">Button 1</sys:String>
@@ -93,8 +98,9 @@
     <sys:String x:Key="Editor.Ts.Start">Start time</sys:String>
     <sys:String x:Key="Editor.Ts.EndEnabled">Add end time</sys:String>
     <sys:String x:Key="Editor.Ts.End">End time</sys:String>
-    <sys:String x:Key="Editor.Ts.FormatHint">Type 12 digits only; dashes and colon are added for you.</sys:String>
-    <sys:String x:Key="Editor.Ts.Placeholder">2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Editor.Ts.FormatHint">Type the date (8 digits) and the time (4 digits); dashes and colon are added for you.</sys:String>
+    <sys:String x:Key="Editor.Ts.DatePlaceholder">2026-12-27</sys:String>
+    <sys:String x:Key="Editor.Ts.TimePlaceholder">21:30</sys:String>
     <sys:String x:Key="Editor.NoSelection">Select an activity from the list to edit it.</sys:String>
 
     <sys:String x:Key="Preview.Title">Live preview</sys:String>
@@ -155,7 +161,8 @@
     <sys:String x:Key="Validation.no_slots">No activity selected.</sys:String>
     <sys:String x:Key="Validation.type_required">Choose an activity type before connecting.</sys:String>
     <sys:String x:Key="Validation.empty_activity">Add a name, text, or an image before connecting. Discord does not show an empty activity.</sys:String>
-    <sys:String x:Key="Validation.invalid_date">Date is incomplete or invalid. Type 12 digits only. Example: 2026-12-27 21:30</sys:String>
+    <sys:String x:Key="Validation.invalid_date">Date is incomplete or invalid. Type 8 digits only. Example: 2026-12-27</sys:String>
+    <sys:String x:Key="Validation.invalid_time">Time is incomplete or invalid. Type 4 digits only. Example: 21:30</sys:String>
     <sys:String x:Key="Validation.invalid_timestamp">Enter a start date. Dates before 1970 are not supported.</sys:String>
     <sys:String x:Key="Validation.invalid_timestamp_end">End date must be after the start date.</sys:String>
 

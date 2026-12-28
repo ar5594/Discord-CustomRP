@@ -15,6 +15,7 @@
                  WindowBackdropType="Mica"
                  WindowStartupLocation="CenterScreen"
                  Loaded="Window_Loaded"
+                 Closing="Window_Closing"
                  Closed="Window_Closed"
                  SizeChanged="Window_SizeChanged"
                  PreviewKeyDown="Window_PreviewKeyDown">
@@ -936,12 +937,37 @@
                                         </Border>
 
                                         <StackPanel Margin="0,10,0,0" Visibility="{Binding SelectedActivity.IsCustomTimestamp, Converter={StaticResource BoolToVis}}">
-                                            <controls:FieldBox Label="{DynamicResource Editor.Ts.Start}"
-                                                               Text="{Binding SelectedActivity.CustomStartText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Editor.Ts.Placeholder}"
-                                                               MaxLength="16"
-                                                               IsLtr="True"
-                                                               FieldName="CustomTimestamp" />
+                                            <TextBlock Text="{DynamicResource Editor.Ts.Start}" Style="{StaticResource FieldLabelStyle}" />
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="104" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:FieldBox Label=""
+                                                                   Margin="0"
+                                                                   Text="{Binding SelectedActivity.CustomStartDateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Editor.Ts.DatePlaceholder}"
+                                                                   MaxLength="10"
+                                                                   IsLtr="True"
+                                                                   FieldName="CustomTimestamp" />
+                                                <controls:FieldBox Grid.Column="2"
+                                                                   Label=""
+                                                                   Margin="0"
+                                                                   Text="{Binding SelectedActivity.CustomStartTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Editor.Ts.TimePlaceholder}"
+                                                                   MaxLength="5"
+                                                                   IsLtr="True"
+                                                                   FieldName="CustomTimestampTime" />
+                                                <Button Grid.Column="4"
+                                                        Style="{StaticResource NowButtonStyle}"
+                                                        ToolTip="{DynamicResource Editor.Ts.NowTooltip}"
+                                                        Click="CustomStartNow_Click">
+                                                    <ui:SymbolIcon Symbol="Clock24" FontSize="17" />
+                                                </Button>
+                                            </Grid>
                                             <Grid Margin="2,0,2,12">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
@@ -951,13 +977,40 @@
                                                 <ui:ToggleSwitch Style="{StaticResource ThemedToggle}" IsChecked="{Binding SelectedActivity.CustomTimestampEndEnabled, Mode=TwoWay}" VerticalAlignment="Center" />
                                                 <TextBlock Grid.Column="2" Text="{DynamicResource Editor.Ts.EndEnabled}" FontSize="13" VerticalAlignment="Center" />
                                             </Grid>
-                                            <controls:FieldBox Label="{DynamicResource Editor.Ts.End}"
-                                                               Text="{Binding SelectedActivity.CustomEndText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                               Placeholder="{DynamicResource Editor.Ts.Placeholder}"
-                                                               MaxLength="16"
-                                                               IsLtr="True"
-                                                               IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
-                                                               FieldName="CustomTimestampEnd" />
+                                            <TextBlock Text="{DynamicResource Editor.Ts.End}" Style="{StaticResource FieldLabelStyle}" />
+                                            <Grid Margin="0,0,0,10">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="104" />
+                                                    <ColumnDefinition Width="8" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <controls:FieldBox Label=""
+                                                                   Margin="0"
+                                                                   Text="{Binding SelectedActivity.CustomEndDateText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Editor.Ts.DatePlaceholder}"
+                                                                   MaxLength="10"
+                                                                   IsLtr="True"
+                                                                   IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
+                                                                   FieldName="CustomTimestampEnd" />
+                                                <controls:FieldBox Grid.Column="2"
+                                                                   Label=""
+                                                                   Margin="0"
+                                                                   Text="{Binding SelectedActivity.CustomEndTimeText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                                   Placeholder="{DynamicResource Editor.Ts.TimePlaceholder}"
+                                                                   MaxLength="5"
+                                                                   IsLtr="True"
+                                                                   IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
+                                                                   FieldName="CustomTimestampEndTime" />
+                                                <Button Grid.Column="4"
+                                                        Style="{StaticResource NowButtonStyle}"
+                                                        ToolTip="{DynamicResource Editor.Ts.NowTooltip}"
+                                                        IsEnabled="{Binding SelectedActivity.CustomTimestampEndEnabled}"
+                                                        Click="CustomEndNow_Click">
+                                                    <ui:SymbolIcon Symbol="Clock24" FontSize="17" />
+                                                </Button>
+                                            </Grid>
                                             <TextBlock Text="{DynamicResource Editor.Ts.FormatHint}" FontSize="11" Foreground="{DynamicResource TextTertiaryBrush}" Margin="2,0,2,0" TextWrapping="Wrap" />
                                         </StackPanel>
                                     </StackPanel>
@@ -979,9 +1032,14 @@
                                 <RowDefinition Height="Auto" />
                                 <RowDefinition Height="*" />
                             </Grid.RowDefinitions>
-                            <StackPanel Margin="2,2,2,0">
-                                <TextBlock Text="{DynamicResource Preview.Title}" FontSize="16" FontWeight="SemiBold" />
-                                <TextBlock Text="{DynamicResource Preview.Caption}" FontSize="11.5" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,2,0,0" TextWrapping="Wrap" />
+                            <StackPanel Orientation="Horizontal" Margin="2,2,2,0">
+                                <Border Style="{StaticResource EditorIconBadgeStyle}">
+                                    <ui:SymbolIcon Symbol="Eye24" FontSize="15" Foreground="{DynamicResource AccentBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                </Border>
+                                <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{DynamicResource Preview.Title}" Style="{StaticResource EditorCardTitleStyle}" />
+                                    <TextBlock Text="{DynamicResource Preview.Caption}" Style="{StaticResource EditorHintStyle}" />
+                                </StackPanel>
                             </StackPanel>
 
                             <Grid Grid.Row="1" Margin="0,12,0,0">
@@ -989,22 +1047,43 @@
                                               controls:ScrollAssist.ContainWheel="True">
                                     <Border x:Name="PreviewCard"
                                             Background="{DynamicResource PreviewBgBrush}"
-                                            CornerRadius="12"
+                                            BorderBrush="{DynamicResource PreviewDividerBrush}"
+                                            BorderThickness="1"
+                                            CornerRadius="14"
                                             Padding="16"
+                                            Margin="2,2,2,8"
                                             FlowDirection="LeftToRight"
                                             VerticalAlignment="Top"
                                             Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}">
+                                        <Border.Effect>
+                                            <DropShadowEffect BlurRadius="14" ShadowDepth="2" Direction="270" Opacity="0.14" Color="#000000" />
+                                        </Border.Effect>
                                         <StackPanel x:Name="PreviewBody">
+                                            <!-- Header: activity type on the left, menu dots on the right, like Discord -->
+                                            <Grid Margin="0,0,0,12">
+                                                <TextBlock Text="{Binding SelectedActivity.PreviewVerb}"
+                                                           FontSize="14"
+                                                           FontWeight="SemiBold"
+                                                           Foreground="{DynamicResource PreviewTextBrush}"
+                                                           VerticalAlignment="Center"
+                                                           Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
+                                                <ui:SymbolIcon Symbol="MoreHorizontal24"
+                                                               FontSize="18"
+                                                               Foreground="{DynamicResource PreviewMutedBrush}"
+                                                               HorizontalAlignment="Right"
+                                                               VerticalAlignment="Center" />
+                                            </Grid>
+
                                             <Grid>
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="Auto" />
-                                                    <ColumnDefinition Width="14" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
 
-                                                <!-- Large image mock + small image badge -->
-                                                <Grid Width="72" Height="72" VerticalAlignment="Top">
-                                                    <Border Width="72" Height="72" CornerRadius="16">
+                                                <!-- Large image + small image badge; an empty slot stays blank -->
+                                                <Grid Width="80" Height="80" VerticalAlignment="Top" Margin="0,0,14,0">
+                                                    <Border Width="80" Height="80" CornerRadius="10"
+                                                            Visibility="{Binding SelectedActivity.ShowPreviewPlaceholder, Converter={StaticResource BoolToVis}}">
                                                         <Border.Background>
                                                             <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                                 <GradientStop Color="#5865F2" Offset="0" />
@@ -1012,25 +1091,25 @@
                                                             </LinearGradientBrush>
                                                         </Border.Background>
                                                         <TextBlock Text="{Binding SelectedActivity.PreviewInitial}"
-                                                                   FontSize="28"
+                                                                   FontSize="30"
                                                                    FontWeight="Bold"
                                                                    Foreground="White"
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center" />
                                                     </Border>
                                                     <!-- Configured large image URL, drawn over the placeholder -->
-                                                    <Border Width="72" Height="72"
-                                                            CornerRadius="16"
+                                                    <Border Width="80" Height="80"
+                                                            CornerRadius="10"
                                                             Background="{Binding SelectedActivity.PreviewLargeImage, Converter={StaticResource ImageToBrush}}" />
-                                                    <Border Width="26" Height="26"
-                                                            CornerRadius="13"
+                                                    <Border Width="28" Height="28"
+                                                            CornerRadius="14"
                                                             Background="{DynamicResource PreviewBgBrush}"
                                                             HorizontalAlignment="Right"
                                                             VerticalAlignment="Bottom"
-                                                            Margin="0,0,-4,-4"
-                                                            Visibility="{Binding SelectedActivity.HasSmallImage, Converter={StaticResource BoolToVis}}">
+                                                            Margin="0,0,-5,-5"
+                                                            Visibility="{Binding SelectedActivity.ShowSmallBadge, Converter={StaticResource BoolToVis}}">
                                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                            <Border Width="21" Height="21" CornerRadius="11">
+                                                            <Border Width="22" Height="22" CornerRadius="11">
                                                                 <Border.Background>
                                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                                         <GradientStop Color="#3FB950" Offset="0" />
@@ -1045,27 +1124,25 @@
                                                                            VerticalAlignment="Center" />
                                                             </Border>
                                                             <!-- Configured small image URL, drawn over the placeholder -->
-                                                            <Border Width="21" Height="21"
+                                                            <Border Width="22" Height="22"
                                                                     CornerRadius="11"
                                                                     Background="{Binding SelectedActivity.PreviewSmallImage, Converter={StaticResource ImageToBrush}}" />
                                                         </Grid>
                                                     </Border>
                                                 </Grid>
 
-                                                <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                                                    <StackPanel Orientation="Horizontal">
-                                                        <TextBlock Text="{Binding SelectedActivity.PreviewVerb}" FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}"
-                                                                   Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
-                                                        <TextBlock Text=" " FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}"
-                                                                   Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
-                                                        <TextBlock Text="{Binding SelectedActivity.PreviewName}" FontSize="12.5" FontWeight="SemiBold" Foreground="{DynamicResource PreviewTextBrush}" TextTrimming="CharacterEllipsis" />
-                                                    </StackPanel>
+                                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                    <TextBlock Text="{Binding SelectedActivity.PreviewName}"
+                                                               FontSize="16"
+                                                               FontWeight="SemiBold"
+                                                               Foreground="{DynamicResource PreviewTextBrush}"
+                                                               TextTrimming="CharacterEllipsis" />
 
                                                     <TextBlock Text="{Binding SelectedActivity.PreviewDetails}"
                                                                FontSize="14"
                                                                Foreground="{DynamicResource PreviewTextBrush}"
                                                                TextWrapping="Wrap"
-                                                               Margin="0,5,0,0"
+                                                               Margin="0,3,0,0"
                                                                Visibility="{Binding SelectedActivity.PreviewDetails, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
 
                                                     <TextBlock Text="{Binding SelectedActivity.PreviewState}"
@@ -1077,32 +1154,51 @@
 
                                                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0"
                                                                 Visibility="{Binding SelectedActivity.ShowParty, Converter={StaticResource BoolToVis}}">
-                                                        <ui:SymbolIcon Symbol="People24" FontSize="13" Foreground="{DynamicResource PreviewMutedBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Text="{Binding SelectedActivity.PartyText}" FontSize="12.5" Foreground="{DynamicResource PreviewMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                        <ui:SymbolIcon Symbol="People24" FontSize="14" Foreground="{DynamicResource PreviewMutedBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding SelectedActivity.PartyText}" FontSize="13" Foreground="{DynamicResource PreviewMutedBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                                     </StackPanel>
 
                                                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0"
                                                                 Visibility="{Binding SelectedActivity.HasTimestamp, Converter={StaticResource BoolToVis}}">
-                                                        <ui:SymbolIcon Symbol="Clock24" FontSize="13" Foreground="{DynamicResource PreviewTimeBrush}" VerticalAlignment="Center" />
-                                                        <TextBlock Text="{Binding SelectedActivity.TimestampText}" FontSize="12.5" Foreground="{DynamicResource PreviewTimeBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                        <ui:SymbolIcon Symbol="{Binding SelectedActivity.PreviewTimerSymbol}" FontSize="15" Foreground="{DynamicResource PreviewTimeBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding SelectedActivity.TimestampText}" FontSize="13" Foreground="{DynamicResource PreviewTimeBrush}" Margin="6,0,0,0" VerticalAlignment="Center" />
                                                     </StackPanel>
                                                 </StackPanel>
                                             </Grid>
 
-                                            <!-- Buttons -->
+                                            <!-- Buttons: one button fills the row; two buttons share it -->
                                             <Grid Margin="0,14,0,0">
                                                 <Grid.ColumnDefinitions>
                                                     <ColumnDefinition Width="*" />
                                                     <ColumnDefinition Width="8" />
                                                     <ColumnDefinition Width="*" />
                                                 </Grid.ColumnDefinitions>
-                                                <Button Style="{StaticResource PreviewButtonStyle}"
-                                                        Content="{Binding SelectedActivity.PreviewButton1Text}"
-                                                        Visibility="{Binding SelectedActivity.ShowButton1, Converter={StaticResource BoolToVis}}" />
-                                                <Button Grid.Column="2"
-                                                        Style="{StaticResource PreviewButtonStyle}"
-                                                        Content="{Binding SelectedActivity.PreviewButton2Text}"
-                                                        Visibility="{Binding SelectedActivity.ShowButton2, Converter={StaticResource BoolToVis}}" />
+                                                <Button Content="{Binding SelectedActivity.PreviewButton1Text}"
+                                                        Visibility="{Binding SelectedActivity.ShowButton1, Converter={StaticResource BoolToVis}}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PreviewButtonStyle}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding SelectedActivity.ShowButton2}" Value="False">
+                                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
+                                                <Button Content="{Binding SelectedActivity.PreviewButton2Text}"
+                                                        Visibility="{Binding SelectedActivity.ShowButton2, Converter={StaticResource BoolToVis}}">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PreviewButtonStyle}">
+                                                            <Setter Property="Grid.Column" Value="2" />
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding SelectedActivity.ShowButton1}" Value="False">
+                                                                    <Setter Property="Grid.Column" Value="0" />
+                                                                    <Setter Property="Grid.ColumnSpan" Value="3" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                </Button>
                                             </Grid>
                                         </StackPanel>
                                     </Border>

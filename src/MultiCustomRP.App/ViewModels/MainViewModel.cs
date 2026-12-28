@@ -473,7 +473,13 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     public bool IsBusy
     {
         get => _isBusy;
-        private set { if (_isBusy == value) return; _isBusy = value; NotifyCommands(); }
+        private set
+        {
+            if (_isBusy == value) return;
+            _isBusy = value;
+            OnPropertyChanged();
+            NotifyCommands();
+        }
     }
 
     public string StatusText

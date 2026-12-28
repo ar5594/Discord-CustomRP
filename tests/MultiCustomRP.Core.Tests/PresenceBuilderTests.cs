@@ -145,12 +145,35 @@ public sealed class PresenceBuilderTests
     }
 
     [Fact]
-    public void Build_Proxify_OnlyRewritesDiscordCdnHosts()
+    public void Build_Proxify_RewritesDiscordCdnAndCatboxHosts()
     {
         Assert.Equal("https://customrp.xyz/proxy/a/b.png", PresenceBuilder.Proxify("https://cdn.discordapp.com/a/b.png"));
         Assert.Equal("https://customrp.xyz/proxy/a/b.png", PresenceBuilder.Proxify("https://media.discordapp.net/a/b.png"));
+        Assert.Equal(
+            "https://images.weserv.nl/u4y0iw.gif?url=https%3A%2F%2Ffiles.catbox.moe%2Fu4y0iw.gif&n=-1&w=512&h=512&fit=contain&bg=transparent",
+            PresenceBuilder.Proxify("https://files.catbox.moe/u4y0iw.gif"));
+        Assert.Equal(
+            "https://images.weserv.nl/a.png?url=https%3A%2F%2Flitterbox.catbox.moe%2Fresources%2Fa.png&n=-1&w=512&h=512&fit=contain&bg=transparent",
+            PresenceBuilder.Proxify("https://litterbox.catbox.moe/resources/a.png"));
         Assert.Equal("https://example.com/a/b.png", PresenceBuilder.Proxify("https://example.com/a/b.png"));
+        Assert.Equal("asset_key", PresenceBuilder.Proxify("asset_key"));
         Assert.Equal("", PresenceBuilder.Proxify(""));
+        Assert.Equal("", PresenceBuilder.Proxify(null));
+    }
+
+    [Fact]
+    public void Build_CatboxGif_IsSentThroughImageProxyAndKeepsSavedLink()
+    {
+        var slot = BasicSlot();
+        slot.LargeImageKey = "https://files.catbox.moe/u4y0iw.gif";
+
+        var result = PresenceBuilder.Build(slot, Context());
+
+        Assert.True(result.Success);
+        Assert.Equal(
+            "https://images.weserv.nl/u4y0iw.gif?url=https%3A%2F%2Ffiles.catbox.moe%2Fu4y0iw.gif&n=-1&w=512&h=512&fit=contain&bg=transparent",
+            result.Presence!.Assets.LargeImageKey);
+        Assert.Equal("https://files.catbox.moe/u4y0iw.gif", slot.LargeImageKey);
     }
 
     [Fact]

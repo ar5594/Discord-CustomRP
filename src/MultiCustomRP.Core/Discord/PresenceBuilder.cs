@@ -244,12 +244,33 @@ public static partial class PresenceBuilder
     }
 
     /// <summary>Rewrites Discord CDN image links to customrp.xyz/proxy/ (kept from the old app).</summary>
+    /// <remarks>
+    /// Catbox links are blocked by Discord's image proxy, so they go through wsrv.nl.
+    /// The file name stays in the URL path so Discord sees the .gif extension and keeps
+    /// the animation. The n=-1 parameter keeps animated GIFs animated. The 512x512
+    /// contain resize makes small images large enough for Discord's large image slot.
+    /// </remarks>
     public static string Proxify(string? key)
     {
-        if (key is not null)
-            return DiscordCdnRegex().Replace(key, "//customrp.xyz/proxy/");
+        if (string.IsNullOrEmpty(key))
+            return key ?? "";
 
-        return key ?? "";
+        string proxied = DiscordCdnRegex().Replace(key, "//customrp.xyz/proxy/");
+
+        if (Uri.TryCreate(proxied, UriKind.Absolute, out Uri? uri) &&
+            (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) &&
+            (uri.Host.Equals("catbox.moe", StringComparison.OrdinalIgnoreCase) ||
+             uri.Host.EndsWith(".catbox.moe", StringComparison.OrdinalIgnoreCase)))
+        {
+            string fileName = Uri.UnescapeDataString(uri.Segments[^1]).Trim('/');
+            if (string.IsNullOrEmpty(fileName))
+                fileName = "image";
+            return "https://images.weserv.nl/" + Uri.EscapeDataString(fileName) +
+                   "?url=" + Uri.EscapeDataString(proxied) +
+                   "&n=-1&w=512&h=512&fit=contain&bg=transparent";
+        }
+
+        return proxied;
     }
 
     /// <summary>Normalises image keys that are full URLs; flags URLs too long for the mp:external format.</summary>

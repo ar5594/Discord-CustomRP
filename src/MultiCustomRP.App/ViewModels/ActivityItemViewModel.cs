@@ -19,7 +19,10 @@ namespace MultiCustomRP.App.ViewModels;
 /// </summary>
 public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorInfo
 {
-    private const string DateFormat = "yyyy-MM-dd HH:mm";
+    private const string DatePartFormat = "yyyy-MM-dd";
+    private const string TimePartFormat = "HH:mm";
+    public const string CustomStartTimeField = "CustomTimestampTime";
+    public const string CustomEndTimeField = "CustomTimestampEndTime";
     private static readonly DateTime UnsetDate = new(1969, 1, 1);
 
     private readonly MainViewModel _owner;
@@ -29,10 +32,14 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     private bool _isConnected;
     private bool _isConnecting;
     private bool _isDragging;
-    private string _customStartText;
-    private string _customEndText;
-    private string _customStartError = "";
-    private string _customEndError = "";
+    private string _customStartDateText = "";
+    private string _customStartTimeText = "";
+    private string _customEndDateText = "";
+    private string _customEndTimeText = "";
+    private string _customStartDateError = "";
+    private string _customStartTimeError = "";
+    private string _customEndDateError = "";
+    private string _customEndTimeError = "";
     private bool _showCustomDateErrors = true;
     private string _timestampText = "";
     private DateTime _connectedAtUtc;
@@ -54,8 +61,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     {
         Slot = slot;
         _owner = owner;
-        _customStartText = FormatDateOrEmpty(slot.CustomTimestamp);
-        _customEndText = FormatDateOrEmpty(slot.CustomTimestampEnd);
+        (_customStartDateText, _customStartTimeText) = FormatDatePartsOrEmpty(slot.CustomTimestamp);
+        (_customEndDateText, _customEndTimeText) = FormatDatePartsOrEmpty(slot.CustomTimestampEnd);
         _connectedAtUtc = owner.StartedAtUtc;
         _presenceUpdatedAtUtc = owner.StartedAtUtc;
         RefreshPreviewImages();
@@ -159,9 +166,9 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             if (value == (int)ActivityTimestampType.Custom && Slot.CustomTimestamp.Year < 1970)
             {
                 // An unset date is 1969-01-01, which Discord rejects. Start from now.
-                Slot.CustomTimestamp = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified);
-                _customStartText = FormatDate(Slot.CustomTimestamp);
-                OnPropertyChanged(nameof(CustomStartText));
+                FillCustomStartNow();
+                OnPropertyChanged(nameof(CustomStartDateText));
+                OnPropertyChanged(nameof(CustomStartTimeText));
             }
             Changed(nameof(Timestamps));
         }
@@ -180,21 +187,22 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
                     ? DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified)
                     : Slot.CustomTimestamp;
                 Slot.CustomTimestampEnd = start.AddHours(1);
-                _customEndText = FormatDate(Slot.CustomTimestampEnd);
-                OnPropertyChanged(nameof(CustomEndText));
+                (_customEndDateText, _customEndTimeText) = FormatDatePartsOrEmpty(Slot.CustomTimestampEnd);
+                OnPropertyChanged(nameof(CustomEndDateText));
+                OnPropertyChanged(nameof(CustomEndTimeText));
             }
             Changed(nameof(CustomTimestampEndEnabled));
         }
     }
 
-    public string CustomStartText
+    public string CustomStartDateText
     {
-        get => _customStartText;
+        get => _customStartDateText;
         set
         {
             string raw = value ?? "";
-            string formatted = FormatDateInput(raw);
-            if (_customStartText == formatted)
+            string formatted = FormatDatePartInput(raw);
+            if (_customStartDateText == formatted)
             {
                 // Snap back to the formatted value when the user types a letter or symbol.
                 if (raw != formatted)
@@ -202,59 +210,111 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
                 return;
             }
 
-            _customStartText = formatted;
+            _customStartDateText = formatted;
             _showCustomDateErrors = false;
             OnPropertyChanged();
-
-            if (TryParseCustomDate(formatted, out DateTime parsed))
-            {
-                _customStartError = "";
-                Slot.CustomTimestamp = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
-            }
-            else
-            {
-                _customStartError = formatted.Length == 0
-                    ? Loc.Get("Validation.required")
-                    : Loc.Get("Validation.invalid_date");
-            }
-
-            Changed(nameof(CustomStartText));
+            UpdateCustomStart();
         }
     }
 
-    public string CustomEndText
+    public string CustomStartTimeText
     {
-        get => _customEndText;
+        get => _customStartTimeText;
         set
         {
             string raw = value ?? "";
-            string formatted = FormatDateInput(raw);
-            if (_customEndText == formatted)
+            string formatted = FormatTimeInput(raw);
+            if (_customStartTimeText == formatted)
             {
                 if (raw != formatted)
                     OnPropertyChanged();
                 return;
             }
 
-            _customEndText = formatted;
+            _customStartTimeText = formatted;
             _showCustomDateErrors = false;
             OnPropertyChanged();
-
-            if (TryParseCustomDate(formatted, out DateTime parsed))
-            {
-                _customEndError = "";
-                Slot.CustomTimestampEnd = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
-            }
-            else
-            {
-                _customEndError = formatted.Length == 0
-                    ? Loc.Get("Validation.required")
-                    : Loc.Get("Validation.invalid_date");
-            }
-
-            Changed(nameof(CustomEndText));
+            UpdateCustomStart();
         }
     }
+
+    public string CustomEndDateText
+    {
+        get => _customEndDateText;
+        set
+        {
+            string raw = value ?? "";
+            string formatted = FormatDatePartInput(raw);
+            if (_customEndDateText == formatted)
+            {
+                if (raw != formatted)
+                    OnPropertyChanged();
+                return;
+            }
+
+            _customEndDateText = formatted;
+            _showCustomDateErrors = false;
+            OnPropertyChanged();
+            UpdateCustomEnd();
+        }
+    }
+
+    public string CustomEndTimeText
+    {
+        get => _customEndTimeText;
+        set
+        {
+            string raw = value ?? "";
+            string formatted = FormatTimeInput(raw);
+            if (_customEndTimeText == formatted)
+            {
+                if (raw != formatted)
+                    OnPropertyChanged();
+                return;
+            }
+
+            _customEndTimeText = formatted;
+            _showCustomDateErrors = false;
+            OnPropertyChanged();
+            UpdateCustomEnd();
+        }
+    }
+
+    private void UpdateCustomStart()
+    {
+        _customStartDateError = DatePartError(_customStartDateText);
+        _customStartTimeError = TimePartError(_customStartTimeText);
+        if (_customStartDateError.Length == 0 && _customStartTimeError.Length == 0 &&
+            TryParseDatePart(_customStartDateText, out DateTime date) &&
+            TryParseTimePart(_customStartTimeText, out TimeSpan time))
+        {
+            Slot.CustomTimestamp = DateTime.SpecifyKind(date.Date + time, DateTimeKind.Unspecified);
+        }
+        Changed(nameof(CustomStartDateText));
+    }
+
+    private void UpdateCustomEnd()
+    {
+        _customEndDateError = DatePartError(_customEndDateText);
+        _customEndTimeError = TimePartError(_customEndTimeText);
+        if (_customEndDateError.Length == 0 && _customEndTimeError.Length == 0 &&
+            TryParseDatePart(_customEndDateText, out DateTime date) &&
+            TryParseTimePart(_customEndTimeText, out TimeSpan time))
+        {
+            Slot.CustomTimestampEnd = DateTime.SpecifyKind(date.Date + time, DateTimeKind.Unspecified);
+        }
+        Changed(nameof(CustomEndDateText));
+    }
+
+    private static string DatePartError(string text) =>
+        text.Length == 0
+            ? Loc.Get("Validation.required")
+            : TryParseDatePart(text, out _) ? "" : Loc.Get("Validation.invalid_date");
+
+    private static string TimePartError(string text) =>
+        text.Length == 0
+            ? Loc.Get("Validation.required")
+            : TryParseTimePart(text, out _) ? "" : Loc.Get("Validation.invalid_time");
 
     public string LargeImageKey
     {
@@ -361,6 +421,16 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         _ => Wpf.Ui.Controls.SymbolRegular.Circle24,
     };
     public string PreviewVerb => KindName.Length == 0 ? "" : Loc.Get("Preview.Verb." + KindName);
+
+    /// <summary>Icon Discord shows next to the timer for this activity type.</summary>
+    public Wpf.Ui.Controls.SymbolRegular PreviewTimerSymbol => (ActivityType)Slot.Type switch
+    {
+        ActivityType.Playing => Wpf.Ui.Controls.SymbolRegular.Games24,
+        ActivityType.Listening => Wpf.Ui.Controls.SymbolRegular.MusicNote224,
+        ActivityType.Watching => Wpf.Ui.Controls.SymbolRegular.PlayCircle24,
+        ActivityType.Competing => Wpf.Ui.Controls.SymbolRegular.Games24,
+        _ => Wpf.Ui.Controls.SymbolRegular.Circle24,
+    };
     public bool IsPlaying => Slot.Type == (int)ActivityType.Playing;
     public bool IsCustomTimestamp => Slot.Timestamps == (int)ActivityTimestampType.Custom;
 
@@ -402,6 +472,19 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public bool HasSmallImage =>
         !string.IsNullOrWhiteSpace(Slot.SmallImageKey) || PreviewSmallInitial.Length > 0;
 
+    /// <summary>Shows the letter tile only for a non-URL asset key that has no loaded image yet.</summary>
+    public bool ShowPreviewPlaceholder
+    {
+        get
+        {
+            string key = (Slot.LargeImageKey ?? "").Trim();
+            return key.Length > 0 && _previewLargeImage is null && !PreviewImageLoader.IsImageUrl(key);
+        }
+    }
+
+    /// <summary>Small image badge sits on the large image, so it hides on an empty tile.</summary>
+    public bool ShowSmallBadge => HasSmallImage && (_previewLargeImage is not null || ShowPreviewPlaceholder);
+
     public bool ShowParty => IsPlaying && Slot.PartySize > 0 && Slot.PartyMax > 0;
     public string PartyText => Loc.Format("Preview.PartyFormat", "{0} of {1}", Slot.PartySize, Slot.PartyMax);
 
@@ -430,13 +513,13 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         switch (Slot.TimestampType)
         {
             case ActivityTimestampType.SinceLastConnection:
-                text = Elapsed(utcNow - _connectedAtUtc);
+                text = FormatDuration(utcNow - _connectedAtUtc);
                 break;
             case ActivityTimestampType.SinceStartup:
-                text = Elapsed(utcNow - _owner.StartedAtUtc);
+                text = FormatDuration(utcNow - _owner.StartedAtUtc);
                 break;
             case ActivityTimestampType.SincePresenceUpdate:
-                text = Elapsed(utcNow - _presenceUpdatedAtUtc);
+                text = FormatDuration(utcNow - _presenceUpdatedAtUtc);
                 break;
             case ActivityTimestampType.LocalTime:
                 text = localNow.ToString("HH:mm", CultureInfo.InvariantCulture);
@@ -449,20 +532,17 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
                 {
                     if (Slot.CustomTimestampEnd.Year < 1970 || Slot.CustomTimestampEnd <= start)
                         break;
-                    text = $"{Loc.Get("Preview.Remaining", "remaining")} {FormatDuration(Slot.CustomTimestampEnd - localNow)}";
+                    text = FormatDuration(Slot.CustomTimestampEnd - localNow);
                 }
                 else if (start <= localNow)
-                    text = Elapsed(localNow - start);
+                    text = FormatDuration(localNow - start);
                 else
-                    text = $"{Loc.Get("Preview.StartsIn", "starts in")} {FormatDuration(start - localNow)}";
+                    text = FormatDuration(start - localNow);
                 break;
         }
 
         TimestampText = text;
     }
-
-    private static string Elapsed(TimeSpan span) =>
-        $"{FormatDuration(span)} {Loc.Get("Preview.Elapsed", "elapsed")}";
 
     private static string FormatDuration(TimeSpan span)
     {
@@ -473,37 +553,72 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             : string.Create(CultureInfo.InvariantCulture, $"{span.Minutes:00}:{span.Seconds:00}");
     }
 
-    private static string FormatDate(DateTime value) => value.ToString(DateFormat, CultureInfo.InvariantCulture);
+    private static string FormatDatePart(DateTime value) => value.ToString(DatePartFormat, CultureInfo.InvariantCulture);
 
-    private static string FormatDateOrEmpty(DateTime value) => value == UnsetDate ? "" : FormatDate(value);
+    private static string FormatTimePart(DateTime value) => value.ToString(TimePartFormat, CultureInfo.InvariantCulture);
 
-    /// <summary>Keeps only digits and adds [-] [ ] [:] so the date always keeps its shape.</summary>
-    private static string FormatDateInput(string input)
+    private static (string Date, string Time) FormatDatePartsOrEmpty(DateTime value) =>
+        value == UnsetDate ? ("", "") : (FormatDatePart(value), FormatTimePart(value));
+
+    /// <summary>Keeps only digits and adds [-] so the date always keeps the shape yyyy-MM-dd.</summary>
+    private static string FormatDatePartInput(string input)
     {
-        var digits = new StringBuilder(12);
+        var digits = new StringBuilder(8);
         foreach (char c in input)
         {
-            if (char.IsAsciiDigit(c) && digits.Length < 12)
+            if (char.IsAsciiDigit(c) && digits.Length < 8)
                 digits.Append(c);
         }
 
         if (digits.Length == 0)
             return "";
 
-        var text = new StringBuilder(16);
+        var text = new StringBuilder(10);
         for (int i = 0; i < digits.Length; i++)
         {
             if (i == 4 || i == 6) text.Append('-');
-            else if (i == 8) text.Append(' ');
-            else if (i == 10) text.Append(':');
             text.Append(digits[i]);
         }
 
         return text.ToString();
     }
 
-    private static bool TryParseCustomDate(string text, out DateTime value) =>
-        DateTime.TryParseExact(text, DateFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
+    /// <summary>Keeps only digits and adds [:] so the time always keeps the shape HH:mm.</summary>
+    private static string FormatTimeInput(string input)
+    {
+        var digits = new StringBuilder(4);
+        foreach (char c in input)
+        {
+            if (char.IsAsciiDigit(c) && digits.Length < 4)
+                digits.Append(c);
+        }
+
+        if (digits.Length == 0)
+            return "";
+
+        var text = new StringBuilder(5);
+        for (int i = 0; i < digits.Length; i++)
+        {
+            if (i == 2) text.Append(':');
+            text.Append(digits[i]);
+        }
+
+        return text.ToString();
+    }
+
+    private static bool TryParseDatePart(string text, out DateTime value) =>
+        DateTime.TryParseExact(text, DatePartFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out value);
+
+    private static bool TryParseTimePart(string text, out TimeSpan value)
+    {
+        if (DateTime.TryParseExact(text, TimePartFormat, CultureInfo.InvariantCulture, DateTimeStyles.None, out DateTime parsed))
+        {
+            value = parsed.TimeOfDay;
+            return true;
+        }
+        value = default;
+        return false;
+    }
 
     // ------------------------------------------------------------------ validation
 
@@ -526,7 +641,9 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
                 list.Add(message);
         }
 
-        foreach (ValidationIssue issue in SlotValidator.Validate(Slot))
+        // Enabled activities also show the connect rules: a missing Application ID,
+        // a missing activity type, or an empty activity turns the field red at once.
+        foreach (ValidationIssue issue in SlotValidator.Validate(Slot, connectRequirements: Slot.Enabled))
         {
             // Hide the single-character error until focus leaves the field being edited.
             if (issue.Code == ValidationCodes.SingleCharacter && _deferredSingleCharFields.Contains(issue.Field))
@@ -534,10 +651,20 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             Add(issue.Field, Loc.ForIssue(issue));
         }
 
-        if (_showCustomDateErrors && _customStartError.Length > 0)
-            Add(nameof(Slot.CustomTimestamp), _customStartError);
-        if (_showCustomDateErrors && Slot.CustomTimestampEndEnabled && _customEndError.Length > 0)
-            Add(nameof(Slot.CustomTimestampEnd), _customEndError);
+        if (_showCustomDateErrors)
+        {
+            if (_customStartDateError.Length > 0)
+                Add(nameof(Slot.CustomTimestamp), _customStartDateError);
+            if (_customStartTimeError.Length > 0)
+                Add(CustomStartTimeField, _customStartTimeError);
+            if (Slot.CustomTimestampEndEnabled)
+            {
+                if (_customEndDateError.Length > 0)
+                    Add(nameof(Slot.CustomTimestampEnd), _customEndDateError);
+                if (_customEndTimeError.Length > 0)
+                    Add(CustomEndTimeField, _customEndTimeError);
+            }
+        }
 
         if (Slot.Enabled)
         {
@@ -585,11 +712,53 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     {
         if (Slot.TimestampType != ActivityTimestampType.Custom)
             return null;
-        if (_customStartError.Length > 0)
-            return new(nameof(Slot.CustomTimestamp), ValidationCodes.InvalidDate, _customStartError);
-        if (Slot.CustomTimestampEndEnabled && _customEndError.Length > 0)
-            return new(nameof(Slot.CustomTimestampEnd), ValidationCodes.InvalidDate, _customEndError);
+        if (_customStartDateError.Length > 0 || _customStartTimeError.Length > 0)
+            return new(nameof(Slot.CustomTimestamp), ValidationCodes.InvalidDate,
+                _customStartDateError.Length > 0 ? _customStartDateError : _customStartTimeError);
+        if (Slot.CustomTimestampEndEnabled && (_customEndDateError.Length > 0 || _customEndTimeError.Length > 0))
+            return new(nameof(Slot.CustomTimestampEnd), ValidationCodes.InvalidDate,
+                _customEndDateError.Length > 0 ? _customEndDateError : _customEndTimeError);
         return null;
+    }
+
+    /// <summary>Fills the Start date and time fields with the current local time.</summary>
+    public void SetCustomStartNow()
+    {
+        FillCustomStartNow();
+        _showCustomDateErrors = true;
+        OnPropertyChanged(nameof(CustomStartDateText));
+        OnPropertyChanged(nameof(CustomStartTimeText));
+        Changed(nameof(CustomStartDateText));
+    }
+
+    /// <summary>Fills the End date and time fields with the current local time.</summary>
+    public void SetCustomEndNow()
+    {
+        FillCustomEndNow();
+        _showCustomDateErrors = true;
+        OnPropertyChanged(nameof(CustomEndDateText));
+        OnPropertyChanged(nameof(CustomEndTimeText));
+        Changed(nameof(CustomEndDateText));
+    }
+
+    private void FillCustomStartNow()
+    {
+        DateTime now = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified);
+        Slot.CustomTimestamp = now;
+        _customStartDateText = FormatDatePart(now);
+        _customStartTimeText = FormatTimePart(now);
+        _customStartDateError = "";
+        _customStartTimeError = "";
+    }
+
+    private void FillCustomEndNow()
+    {
+        DateTime now = DateTime.SpecifyKind(DateTime.Now, DateTimeKind.Unspecified);
+        Slot.CustomTimestampEnd = now;
+        _customEndDateText = FormatDatePart(now);
+        _customEndTimeText = FormatTimePart(now);
+        _customEndDateError = "";
+        _customEndTimeError = "";
     }
 
     /// <summary>Focus left a date field: show its error now and keep the typed value.</summary>
@@ -617,7 +786,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     public void EndFieldEdit(string fieldName)
     {
         bool changed = _deferredSingleCharFields.Remove(fieldName);
-        if (fieldName is nameof(Slot.CustomTimestamp) or nameof(Slot.CustomTimestampEnd))
+        if (fieldName is nameof(Slot.CustomTimestamp) or nameof(Slot.CustomTimestampEnd)
+            or CustomStartTimeField or CustomEndTimeField)
         {
             _showCustomDateErrors = true;
             changed = true;
@@ -639,6 +809,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         OnPropertyChanged(nameof(PreviewState));
         OnPropertyChanged(nameof(PreviewSmallInitial));
         OnPropertyChanged(nameof(HasSmallImage));
+        OnPropertyChanged(nameof(ShowPreviewPlaceholder));
+        OnPropertyChanged(nameof(ShowSmallBadge));
         OnPropertyChanged(nameof(ShowParty));
         OnPropertyChanged(nameof(PartyText));
         OnPropertyChanged(nameof(ShowButton1));
@@ -770,6 +942,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             if (ReferenceEquals(_previewLargeImage, image)) return;
             _previewLargeImage = image;
             OnPropertyChanged(nameof(PreviewLargeImage));
+            OnPropertyChanged(nameof(ShowPreviewPlaceholder));
+            OnPropertyChanged(nameof(ShowSmallBadge));
         }
         else
         {

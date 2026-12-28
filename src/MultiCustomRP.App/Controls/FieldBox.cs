@@ -51,6 +51,7 @@ public sealed class FieldBox : Control
     public static readonly DependencyProperty FieldNameProperty =
         DependencyProperty.Register(nameof(FieldName), typeof(string), typeof(FieldBox), new PropertyMetadata("", OnFieldChanged));
 
+
     private static readonly DependencyPropertyKey ErrorTextPropertyKey =
         DependencyProperty.RegisterReadOnly(nameof(ErrorText), typeof(string), typeof(FieldBox), new PropertyMetadata(""));
     public static readonly DependencyProperty ErrorTextProperty = ErrorTextPropertyKey.DependencyProperty;
