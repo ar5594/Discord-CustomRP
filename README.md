@@ -95,7 +95,6 @@ dotnet test tests/MultiCustomRP.Core.Tests/MultiCustomRP.Core.Tests.csproj
 | `tests/MultiCustomRP.Core.Tests` | Unit tests for the core library |
 | `docs/screenshots` | Screenshots used in this README |
 | `docs/HOW_TO_USE.md` | Arabic step-by-step guide with FAQ |
-| `docs/how-to` | Images and prompts for the how-to video |
 
 ## Credits
 
