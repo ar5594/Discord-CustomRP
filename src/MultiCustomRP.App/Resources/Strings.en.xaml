@@ -66,7 +66,10 @@
     <sys:String x:Key="Editor.ImageUrl">Image URL</sys:String>
     <sys:String x:Key="Editor.UploadImage">Upload image</sys:String>
     <sys:String x:Key="Editor.UploadingImage">Uploading…</sys:String>
-    <sys:String x:Key="Tooltip.UploadImage">Pick an image from your PC. It is uploaded to catbox.moe to get a link and placed in the image field.</sys:String>
+    <sys:String x:Key="Tooltip.UploadImage">Pick an image from your PC. It is uploaded to a public image host to get a link and placed in the image field.</sys:String>
+    <sys:String x:Key="Editor.DeleteImage">Clear image</sys:String>
+    <sys:String x:Key="Tooltip.DeleteImage">Clear the image key, text and URL.</sys:String>
+    <sys:String x:Key="Tooltip.SwitchLanguage">Switch language</sys:String>
     <sys:String x:Key="Upload.DialogTitle">Choose an image</sys:String>
     <sys:String x:Key="Upload.Filter">Image files (*.png;*.jpg;*.jpeg;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.gif;*.webp</sys:String>
     <sys:String x:Key="Upload.Uploading">Uploading image…</sys:String>

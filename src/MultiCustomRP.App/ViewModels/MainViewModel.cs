@@ -35,9 +35,11 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     private int _connectedCount;
     private int _connectingCount;
     private bool _isBusy;
+    private bool _isConnectingBatch;
     private bool _isUploadingLargeImage;
     private bool _isUploadingSmallImage;
     private string _noticeText = "";
+    private string _noticeKind = "warning";
     private CancellationTokenSource? _noticeCts;
 
     public DateTime StartedAtUtc { get; } = DateTime.UtcNow;
@@ -56,6 +58,8 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         UpdateAllCommand = new AsyncRelayCommand(UpdateAllAsync, CanUpdateAll);
         UploadLargeImageCommand = new AsyncRelayCommand(() => UploadImageAsync(true), CanUploadImage);
         UploadSmallImageCommand = new AsyncRelayCommand(() => UploadImageAsync(false), CanUploadImage);
+        DeleteLargeImageCommand = new RelayCommand(() => DeleteImage(true), CanUploadImage);
+        DeleteSmallImageCommand = new RelayCommand(() => DeleteImage(false), CanUploadImage);
 
         BuildOptions();
 
@@ -269,6 +273,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             OnPropertyChanged();
             OnPropertyChanged(nameof(IsArabic));
             OnPropertyChanged(nameof(IsEnglish));
+            OnPropertyChanged(nameof(LanguageSwitchText));
             OnPropertyChanged(nameof(StatusFlowDirection));
             RefreshLocalization();
             RequestSave();
@@ -292,6 +297,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     }
 
     public void ToggleLanguage() => Language = _language == "ar" ? "en" : "ar";
+
+    /// <summary>Name of the language the switch button will change to.</summary>
+    public string LanguageSwitchText =>
+        IsArabic ? Loc.Get("Settings.English", "English") : Loc.Get("Settings.Arabic", "العربية");
 
     public bool ReduceMotion
     {
@@ -319,6 +328,10 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
     public IAsyncRelayCommand UploadLargeImageCommand { get; }
     public IAsyncRelayCommand UploadSmallImageCommand { get; }
+    public IRelayCommand DeleteLargeImageCommand { get; }
+    public IRelayCommand DeleteSmallImageCommand { get; }
+
+    public bool CanModifyImage => CanUploadImage();
 
     public bool IsUploadingLargeImage
     {
@@ -329,6 +342,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             _isUploadingLargeImage = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(UploadLargeImageText));
+            OnPropertyChanged(nameof(CanModifyImage));
             NotifyUploadCommands();
         }
     }
@@ -342,6 +356,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             _isUploadingSmallImage = value;
             OnPropertyChanged();
             OnPropertyChanged(nameof(UploadSmallImageText));
+            OnPropertyChanged(nameof(CanModifyImage));
             NotifyUploadCommands();
         }
     }
@@ -359,6 +374,27 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
     {
         UploadLargeImageCommand.NotifyCanExecuteChanged();
         UploadSmallImageCommand.NotifyCanExecuteChanged();
+        DeleteLargeImageCommand.NotifyCanExecuteChanged();
+        DeleteSmallImageCommand.NotifyCanExecuteChanged();
+    }
+
+    private void DeleteImage(bool large)
+    {
+        ActivityItemViewModel? item = SelectedActivity;
+        if (item is null || !CanUploadImage()) return;
+
+        if (large)
+        {
+            item.LargeImageKey = "";
+            item.LargeImageText = "";
+            item.LargeImageUrl = "";
+        }
+        else
+        {
+            item.SmallImageKey = "";
+            item.SmallImageText = "";
+            item.SmallImageUrl = "";
+        }
     }
 
     private async Task UploadImageAsync(bool large)
@@ -400,17 +436,24 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
         if (large) IsUploadingLargeImage = true;
         else IsUploadingSmallImage = true;
-        ShowNotice(Loc.Get("Upload.Uploading"));
+        ShowNotice(Loc.Get("Upload.Uploading"), "info");
 
+        byte[]? localBytes = null;
         try
         {
+            localBytes = await System.IO.File.ReadAllBytesAsync(path);
+            _ = item.ShowLocalPreviewAsync(localBytes, large);
+
             string url = await ImageUploadService.UploadAsync(path);
+            PreviewImageLoader.Seed(url, localBytes);
             if (large) item.LargeImageKey = url;
             else item.SmallImageKey = url;
-            ShowNotice(Loc.Get("Upload.Success"));
+            ShowNotice(Loc.Get("Upload.Success"), "success");
         }
         catch (Exception ex)
         {
+            if (localBytes is not null)
+                item.RestorePreviewFromKey(large);
             ShowNotice(Loc.Format("Upload.Failed", "Could not upload the image: {0}", ex.Message));
         }
         finally
@@ -466,7 +509,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
     public int ConnectedCount => _connectedCount;
     public int ConnectingCount => _connectingCount;
-    public bool IsConnecting => _connectingCount > 0;
+    public bool IsConnecting => _connectingCount > 0 || _isConnectingBatch;
     public bool IsAnyConnected => _connectedCount > 0;
     public int EnabledCount => Activities.Count(a => a.Slot.Enabled);
 
@@ -507,8 +550,16 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
 
     public bool HasNotice => _noticeText.Length > 0;
 
-    public void ShowNotice(string text)
+    /// <summary>Notice look: "warning" (default), "info" or "success".</summary>
+    public string NoticeKind => _noticeKind;
+
+    public void ShowNotice(string text, string kind = "warning")
     {
+        if (_noticeKind != kind)
+        {
+            _noticeKind = kind;
+            OnPropertyChanged(nameof(NoticeKind));
+        }
         NoticeText = text;
         _noticeCts?.Cancel();
         var cts = _noticeCts = new CancellationTokenSource();
@@ -751,6 +802,7 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         DisconnectAllCommand.NotifyCanExecuteChanged();
         UpdateAllCommand.NotifyCanExecuteChanged();
         NotifyUploadCommands();
+        OnPropertyChanged(nameof(CanModifyImage));
     }
 
     private ValidationIssue? FirstConnectIssue(ActivityItemViewModel item)
@@ -898,47 +950,58 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
             .ToList();
 
         IsBusy = true;
+        // Keep the status pulse running for the whole batch. Without this the pulse
+        // stops and restarts between activities, which makes it look jumpy.
+        _isConnectingBatch = true;
+        OnPropertyChanged(nameof(IsConnecting));
 
-        foreach (ActivityItemViewModel item in pending)
+        try
         {
-            item.IsConnecting = true;
-            RecomputeCounts();
-            NotifyCommands();
-
-            DateTime now = DateTime.UtcNow;
-            int index = Activities.IndexOf(item);
-            ConnectResult result = await _discord.ConnectAsync(item.Slot, index, now);
-            item.IsConnecting = false;
-
-            if (!result.Success)
+            foreach (ActivityItemViewModel item in pending)
             {
-                ShowNotice(Loc.Format("Error.ConnectFailedDetail", "Connection failed: {0}", result.Error));
-                break;
-            }
+                item.IsConnecting = true;
+                RecomputeCounts();
+                NotifyCommands();
 
-            if (Activities.Contains(item) && item.Slot.Enabled)
-            {
-                item.IsConnected = true;
-                item.ConnectedAtUtc = now;
-                item.PresenceUpdatedAtUtc = now;
-            }
-            else
-            {
-                _ = _discord.DisconnectAsync(item.Slot.SlotId);
-            }
+                DateTime now = DateTime.UtcNow;
+                int index = Activities.IndexOf(item);
+                ConnectResult result = await _discord.ConnectAsync(item.Slot, index, now);
+                item.IsConnecting = false;
 
-            RecomputeCounts();
-            NotifyCommands();
+                if (!result.Success)
+                {
+                    ShowNotice(Loc.Format("Error.ConnectFailedDetail", "Connection failed: {0}", result.Error));
+                    break;
+                }
 
-            bool isLast = ReferenceEquals(item, pending[^1]);
-            bool needsDelay = MatchOrder && !isLast &&
-                (item.Slot.ActivityType == ActivityType.Listening || item.Slot.ActivityType == ActivityType.Watching);
-            if (needsDelay)
-                await Task.Delay(Math.Clamp(MatchDelaySeconds, 1, 300) * 1000);
+                if (Activities.Contains(item) && item.Slot.Enabled)
+                {
+                    item.IsConnected = true;
+                    item.ConnectedAtUtc = now;
+                    item.PresenceUpdatedAtUtc = now;
+                }
+                else
+                {
+                    _ = _discord.DisconnectAsync(item.Slot.SlotId);
+                }
+
+                RecomputeCounts();
+                NotifyCommands();
+
+                bool isLast = ReferenceEquals(item, pending[^1]);
+                bool needsDelay = MatchOrder && !isLast &&
+                    (item.Slot.ActivityType == ActivityType.Listening || item.Slot.ActivityType == ActivityType.Watching);
+                if (needsDelay)
+                    await Task.Delay(Math.Clamp(MatchDelaySeconds, 1, 300) * 1000);
+            }
         }
-
-        IsBusy = false;
-        AfterConnectionChanged();
+        finally
+        {
+            _isConnectingBatch = false;
+            OnPropertyChanged(nameof(IsConnecting));
+            IsBusy = false;
+            AfterConnectionChanged();
+        }
     }
 
     private bool CanDisconnectAll() =>
@@ -953,7 +1016,9 @@ public sealed class MainViewModel : ObservableObject, INotifyDataErrorInfo
         foreach (ActivityItemViewModel item in list)
             item.IsConnecting = false;
 
-        await Task.WhenAll(list.Select(i => _discord.DisconnectAsync(i.Slot.SlotId)));
+        // Clean every tracked connection, including any orphaned after an unexpected
+        // Discord close that the UI no longer reflects.
+        await _discord.DisconnectAllTrackedAsync();
 
         foreach (ActivityItemViewModel item in list)
             item.IsConnected = false;

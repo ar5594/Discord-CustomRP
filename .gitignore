@@ -260,6 +260,11 @@ paket-files/
 __pycache__/
 *.pyc
 
+# Local-only how-to material (kept on the author's PC)
+docs/how-to/
+docs/HOW_TO_USE_PROMPT.md
+docs/Multi-CustomRP-howto-assets.zip
+
 # Custom stuff
 /MigrationBackup/542033ed/CustomRPC
 /CustomRPC/.appSecret

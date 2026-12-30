@@ -52,6 +52,8 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     private IReadOnlyList<TimeSpan>? _largeDelays;
     private int _largeFrameIndex;
     private DispatcherTimer? _largeTimer;
+    private bool _isLoadingLargePreview;
+    private bool _isLoadingSmallPreview;
     private IReadOnlyList<BitmapSource>? _smallFrames;
     private IReadOnlyList<TimeSpan>? _smallDelays;
     private int _smallFrameIndex;
@@ -463,11 +465,20 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             ? ""
             : Slot.SmallImageText.Trim()[0].ToString();
 
+    /// <summary>Green letter tile shows only while the small badge has no loaded image.</summary>
+    public bool ShowSmallInitial => _previewSmallImage is null && PreviewSmallInitial.Length > 0;
+
     /// <summary>Image shown in the preview large tile when the large image key is a URL; null keeps the letter placeholder.</summary>
     public ImageSource? PreviewLargeImage => _previewLargeImage;
 
     /// <summary>Image shown in the preview small badge when the small image key is a URL; null keeps the letter placeholder.</summary>
     public ImageSource? PreviewSmallImage => _previewSmallImage;
+
+    /// <summary>True while the large image URL is downloading or decoding.</summary>
+    public bool IsLoadingLargePreview => _isLoadingLargePreview;
+
+    /// <summary>True while the small image URL is downloading or decoding.</summary>
+    public bool IsLoadingSmallPreview => _isLoadingSmallPreview;
 
     public bool HasSmallImage =>
         !string.IsNullOrWhiteSpace(Slot.SmallImageKey) || PreviewSmallInitial.Length > 0;
@@ -808,6 +819,7 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         OnPropertyChanged(nameof(PreviewDetails));
         OnPropertyChanged(nameof(PreviewState));
         OnPropertyChanged(nameof(PreviewSmallInitial));
+        OnPropertyChanged(nameof(ShowSmallInitial));
         OnPropertyChanged(nameof(HasSmallImage));
         OnPropertyChanged(nameof(ShowPreviewPlaceholder));
         OnPropertyChanged(nameof(ShowSmallBadge));
@@ -840,16 +852,36 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
     private async Task LoadPreviewImageAsync(string url, bool large)
     {
         PreviewImage? image = null;
-        if (PreviewImageLoader.IsImageUrl(url))
+        bool isImageUrl = PreviewImageLoader.IsImageUrl(url);
+        if (isImageUrl && PreviewImageLoader.TryGetCached(url, out byte[]? cached) && cached is not null)
         {
-            byte[]? bytes = await PreviewImageLoader.DownloadAsync(url);
-            if (bytes is not null)
+            int cachedWidth = large ? 144 : 52;
+            var cacheDispatcher = System.Windows.Application.Current?.Dispatcher;
+            image = cacheDispatcher is not null && !cacheDispatcher.CheckAccess()
+                ? await cacheDispatcher.InvokeAsync(() => PreviewImageLoader.Decode(cached, cachedWidth))
+                : PreviewImageLoader.Decode(cached, cachedWidth);
+        }
+        else if (isImageUrl)
+        {
+            SetPreviewLoading(url, large, true);
+            for (int attempt = 0; attempt < 2 && image is null; attempt++)
             {
+                if (attempt > 0)
+                {
+                    await Task.Delay(1500).ConfigureAwait(false);
+                    if (!string.Equals(((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim(), url, StringComparison.Ordinal))
+                        return;
+                }
+
+                byte[]? bytes = await PreviewImageLoader.DownloadAsync(url).ConfigureAwait(false);
+                if (bytes is null) continue;
+
                 int pixelWidth = large ? 144 : 52;
                 var dispatcher = System.Windows.Application.Current?.Dispatcher;
                 image = dispatcher is not null && !dispatcher.CheckAccess()
                     ? await dispatcher.InvokeAsync(() => PreviewImageLoader.Decode(bytes, pixelWidth))
                     : PreviewImageLoader.Decode(bytes, pixelWidth);
+                break;
             }
         }
 
@@ -863,11 +895,55 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
         ApplyPreviewImage(url, large, image);
     }
 
+    /// <summary>Shows a picked local file at once while its upload runs in the background.</summary>
+    public async Task ShowLocalPreviewAsync(byte[] bytes, bool large)
+    {
+        int pixelWidth = large ? 144 : 52;
+        PreviewImage? image = await Task.Run(() => PreviewImageLoader.Decode(bytes, pixelWidth));
+        var dispatcher = System.Windows.Application.Current?.Dispatcher;
+        if (dispatcher is not null && !dispatcher.CheckAccess())
+            await dispatcher.InvokeAsync(() => ApplyPreviewFrames(large, image));
+        else
+            ApplyPreviewFrames(large, image);
+    }
+
+    /// <summary>Puts the saved key's image back after a failed upload.</summary>
+    public void RestorePreviewFromKey(bool large)
+    {
+        string url = ((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim();
+        _ = LoadPreviewImageAsync(url, large);
+    }
+
+    private void SetPreviewLoading(string url, bool large, bool loading)
+    {
+        if (!string.Equals(((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim(), url, StringComparison.Ordinal))
+            return;
+
+        if (large)
+        {
+            if (_isLoadingLargePreview == loading) return;
+            _isLoadingLargePreview = loading;
+            OnPropertyChanged(nameof(IsLoadingLargePreview));
+        }
+        else
+        {
+            if (_isLoadingSmallPreview == loading) return;
+            _isLoadingSmallPreview = loading;
+            OnPropertyChanged(nameof(IsLoadingSmallPreview));
+        }
+    }
+
     private void ApplyPreviewImage(string url, bool large, PreviewImage? image)
     {
         if (!string.Equals(((large ? Slot.LargeImageKey : Slot.SmallImageKey) ?? "").Trim(), url, StringComparison.Ordinal))
             return;
 
+        SetPreviewLoading(url, large, false);
+        ApplyPreviewFrames(large, image);
+    }
+
+    private void ApplyPreviewFrames(bool large, PreviewImage? image)
+    {
         if (large)
         {
             _largeTimer?.Stop();
@@ -951,6 +1027,7 @@ public sealed class ActivityItemViewModel : ObservableObject, INotifyDataErrorIn
             if (ReferenceEquals(_previewSmallImage, image)) return;
             _previewSmallImage = image;
             OnPropertyChanged(nameof(PreviewSmallImage));
+            OnPropertyChanged(nameof(ShowSmallInitial));
         }
     }
 

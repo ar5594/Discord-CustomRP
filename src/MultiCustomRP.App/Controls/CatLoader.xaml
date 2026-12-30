@@ -1,0 +1,40 @@
+<UserControl x:Class="MultiCustomRP.App.Controls.CatLoader"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Name="Root"
+             FlowDirection="LeftToRight"
+             IsHitTestVisible="False"
+             Focusable="False"
+             Background="Transparent">
+    <Viewbox Stretch="Uniform">
+        <Canvas Width="440" Height="440">
+            <Canvas.RenderTransform>
+                <TranslateTransform X="-100" Y="-100" />
+            </Canvas.RenderTransform>
+            <Path x:Name="HeadPath"
+                  Data="M169 143Q229 165 268 212Q320 202 372 212Q411 165 471 143Q496 210 490 280Q516 318 516 366C516 455 420 497 320 497S124 455 124 366Q124 318 150 280Q144 210 169 143Z"
+                  Stroke="#000000"
+                  StrokeThickness="12"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round" />
+            <Path x:Name="EyePath"
+                  Stroke="#000000"
+                  StrokeThickness="12"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round">
+                <Path.Data>
+                    <EllipseGeometry Center="250,350" RadiusX="20" RadiusY="38" />
+                </Path.Data>
+            </Path>
+            <Path x:Name="WinkPath"
+                  Data="M362 357Q390 331 419 357"
+                  Stroke="#000000"
+                  StrokeThickness="12"
+                  StrokeStartLineCap="Round"
+                  StrokeEndLineCap="Round"
+                  StrokeLineJoin="Round" />
+        </Canvas>
+    </Viewbox>
+</UserControl>

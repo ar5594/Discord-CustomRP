@@ -64,6 +64,8 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
         App.CurrentApp?.ApplyTheme(_vm.IsDark);
         App.CurrentApp?.ApplyLanguage(_vm.Language);
+        // The view model is built before the saved language is applied, so refresh its texts here.
+        _vm.RefreshLocalization();
 
         UpdateStatusVisual();
         UpdatePulse();
@@ -248,7 +250,33 @@ public partial class MainWindow : Wpf.Ui.Controls.FluentWindow
 
     private void ThemeButton_Click(object sender, RoutedEventArgs e) => _vm.IsDark = !_vm.IsDark;
 
-    private void LanguageButton_Click(object sender, RoutedEventArgs e) => _vm.ToggleLanguage();
+    private double _languageIconAngle;
+
+    private void LanguageButton_Click(object sender, RoutedEventArgs e)
+    {
+        _vm.ToggleLanguage();
+        AnimateLanguageGlobe();
+    }
+
+    private void AnimateLanguageGlobe()
+    {
+        if (_vm.ReduceMotion)
+        {
+            LanguageGlobeRotate.BeginAnimation(RotateTransform.AngleProperty, null);
+            LanguageGlobeRotate.Angle = 0;
+            _languageIconAngle = 0;
+            return;
+        }
+
+        double from = _languageIconAngle;
+        _languageIconAngle += 180;
+        var spin = new DoubleAnimation(from, _languageIconAngle, TimeSpan.FromMilliseconds(420))
+        {
+            EasingFunction = new CubicEase { EasingMode = EasingMode.EaseInOut },
+            FillBehavior = FillBehavior.HoldEnd,
+        };
+        LanguageGlobeRotate.BeginAnimation(RotateTransform.AngleProperty, spin);
+    }
 
     private void MotionButton_Click(object sender, RoutedEventArgs e) => _vm.ReduceMotion = !_vm.ReduceMotion;
 

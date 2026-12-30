@@ -48,7 +48,13 @@ public sealed class ImageSourceToBrushConverter : IValueConverter
     public object? Convert(object? value, Type targetType, object? parameter, CultureInfo culture)
     {
         if (value is not ImageSource source) return null;
-        var brush = new ImageBrush(source) { Stretch = Stretch.UniformToFill };
+        bool fit = string.Equals(parameter as string, "fit", StringComparison.OrdinalIgnoreCase);
+        var brush = new ImageBrush(source)
+        {
+            Stretch = fit ? Stretch.Uniform : Stretch.UniformToFill,
+            AlignmentX = AlignmentX.Center,
+            AlignmentY = AlignmentY.Center,
+        };
         if (brush.CanFreeze) brush.Freeze();
         return brush;
     }

@@ -2,6 +2,8 @@ using System.Collections.Concurrent;
 using System.Globalization;
 using System.IO;
 using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
@@ -32,10 +34,18 @@ public static class PreviewImageLoader
     // Hosts such as catbox.moe reset requests that have no User-Agent header.
     private static readonly HttpClient Http = CreateClient();
     private static readonly ConcurrentDictionary<string, Task<byte[]?>> Cache = new(StringComparer.Ordinal);
+    private static readonly string DiskCacheFolder = Path.Combine(
+        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+        "MultiCustomRP", "preview-cache");
+    // Keep the disk cache bounded: at most this many bytes and this many files.
+    private const long MaxDiskCacheBytes = 200L * 1024 * 1024;
+    private const int MaxDiskCacheFiles = 150;
+    private static readonly object DiskLock = new();
 
     private static HttpClient CreateClient()
     {
-        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+        // Large GIFs on catbox can take a minute or more on a slow connection.
+        var client = new HttpClient { Timeout = TimeSpan.FromSeconds(120) };
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Multi-CustomRP/2.0");
         return client;
     }
@@ -52,16 +62,161 @@ public static class PreviewImageLoader
         return Cache.GetOrAdd(key, _ => GetBytesAsync(key));
     }
 
+    /// <summary>Gets bytes already in memory, so the card can show them without a loading flash.</summary>
+    public static bool TryGetCached(string url, out byte[]? bytes)
+    {
+        bytes = null;
+        string key = url.Trim();
+        if (!Cache.TryGetValue(key, out Task<byte[]?>? task) || !task.IsCompletedSuccessfully)
+            return false;
+        byte[]? value = task.Result;
+        if (value is null || value.Length == 0) return false;
+        bytes = value;
+        return true;
+    }
+
+    /// <summary>Stores known bytes for a URL (for example, the local file that was just uploaded).</summary>
+    public static void Seed(string url, byte[] bytes)
+    {
+        if (bytes.Length == 0) return;
+        string key = url.Trim();
+        Cache[key] = Task.FromResult<byte[]?>(bytes);
+        SaveToDisk(key, bytes);
+    }
+
     private static async Task<byte[]?> GetBytesAsync(string url)
+    {
+        byte[]? disk = ReadFromDisk(url);
+        if (disk is not null) return disk;
+
+        // Slow hosts such as catbox can take minutes for a large GIF. The free
+        // wsrv.nl image proxy fetches and compresses the file in a few seconds.
+        string? proxyUrl = BuildProxyUrl(url);
+        if (proxyUrl is not null)
+        {
+            byte[]? proxied = await TryDownloadAsync(proxyUrl, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
+            if (proxied is not null && proxied.Length > 0)
+            {
+                SaveToDisk(url, proxied);
+                return proxied;
+            }
+        }
+
+        byte[]? direct = await TryDownloadAsync(url, TimeSpan.FromSeconds(120)).ConfigureAwait(false);
+        if (direct is not null && direct.Length > 0)
+        {
+            SaveToDisk(url, direct);
+            return direct;
+        }
+
+        // Evict failures so the next edit of the field tries again.
+        Cache.TryRemove(url, out _);
+        return null;
+    }
+
+    private static string DiskCachePath(string url)
+    {
+        byte[] hash = SHA256.HashData(Encoding.UTF8.GetBytes(url));
+        return Path.Combine(DiskCacheFolder, Convert.ToHexString(hash) + ".img");
+    }
+
+    private static byte[]? ReadFromDisk(string url)
     {
         try
         {
-            return await Http.GetByteArrayAsync(url).ConfigureAwait(false);
+            string path = DiskCachePath(url);
+            if (!File.Exists(path)) return null;
+            byte[] bytes = File.ReadAllBytes(path);
+            if (bytes.Length == 0) return null;
+            // Mark as recently used so cleanup removes the oldest unused files first.
+            try { File.SetLastWriteTimeUtc(path, DateTime.UtcNow); } catch { }
+            return bytes;
         }
         catch
         {
-            // Evict failures so the next edit of the field tries again.
-            Cache.TryRemove(url, out _);
+            return null;
+        }
+    }
+
+    private static void SaveToDisk(string url, byte[] bytes)
+    {
+        try
+        {
+            Directory.CreateDirectory(DiskCacheFolder);
+            string path = DiskCachePath(url);
+            File.WriteAllBytes(path, bytes);
+            PruneDiskCache(path);
+        }
+        catch
+        {
+            // A full or read-only disk must not stop the preview.
+        }
+    }
+
+    /// <summary>Deletes the oldest cached files when the cache passes its size or file limit.</summary>
+    private static void PruneDiskCache(string keepPath)
+    {
+        lock (DiskLock)
+        {
+            try
+            {
+                var files = new DirectoryInfo(DiskCacheFolder).GetFiles("*.img");
+                long total = 0;
+                foreach (FileInfo file in files) total += file.Length;
+
+                int count = files.Length;
+                if (total <= MaxDiskCacheBytes && count <= MaxDiskCacheFiles) return;
+
+                Array.Sort(files, (a, b) => a.LastWriteTimeUtc.CompareTo(b.LastWriteTimeUtc));
+                foreach (FileInfo file in files)
+                {
+                    if (total <= MaxDiskCacheBytes && count <= MaxDiskCacheFiles) break;
+                    if (string.Equals(file.FullName, keepPath, StringComparison.OrdinalIgnoreCase)) continue;
+                    try
+                    {
+                        long length = file.Length;
+                        file.Delete();
+                        total -= length;
+                        count--;
+                    }
+                    catch
+                    {
+                        // A file in use is skipped and retried next time.
+                    }
+                }
+            }
+            catch
+            {
+                // Cleanup must not stop the preview.
+            }
+        }
+    }
+
+    private static string? BuildProxyUrl(string url)
+    {
+        if (!Uri.TryCreate(url, UriKind.Absolute, out Uri? uri)) return null;
+        if (uri.Host.EndsWith("wsrv.nl", StringComparison.OrdinalIgnoreCase)) return null;
+        // wsrv.nl blocks pomf domains, so waiting for its error only slows the preview.
+        if (uri.Host.EndsWith("lain.la", StringComparison.OrdinalIgnoreCase)) return null;
+        // wsrv.nl wants the URL without the scheme; a full URL hangs.
+        // n=125 keeps all GIF frames (the default returns only the first frame).
+        string target = (uri.Host + uri.PathAndQuery).Replace("&", "%26");
+        return "https://wsrv.nl/?url=" + target + "&w=160&output=gif&n=125";
+    }
+
+    private static async Task<byte[]?> TryDownloadAsync(string url, TimeSpan timeout)
+    {
+        try
+        {
+            using var cts = new CancellationTokenSource(timeout);
+            using HttpResponseMessage response = await Http
+                .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cts.Token)
+                .ConfigureAwait(false);
+            if (!response.IsSuccessStatusCode) return null;
+            return await response.Content.ReadAsByteArrayAsync(cts.Token).ConfigureAwait(false);
+        }
+        catch
+        {
             return null;
         }
     }

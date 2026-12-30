@@ -59,6 +59,14 @@ public sealed class DiscordConnectionService : IDisposable
         if (!build.Success || build.Presence is null)
             return new ConnectResult(false, DescribeBuildError(build));
 
+        // If a previous connection for this slot is still tracked (e.g. orphaned after
+        // an unexpected Discord close), clean it up before starting a new one.
+        ActiveConnection? existing;
+        lock (_gate)
+            _connections.TryGetValue(slot.SlotId, out existing);
+        if (existing is not null)
+            await DisconnectAsync(slot.SlotId);
+
         ActiveConnection? connection;
         try
         {
@@ -121,7 +129,17 @@ public sealed class DiscordConnectionService : IDisposable
                     if (!active.ReadySignal.Task.IsCompleted)
                         active.ReadySignal.TrySetResult(false);
                     else if (!active.Closing)
+                    {
+                        // Unexpected close: free the client and its helper process so they
+                        // do not stay alive after the activity is disconnected.
+                        active.Closing = true;
+                        lock (_gate)
+                            _connections.Remove(active.SlotId);
+                        // Dispose off the callback thread to avoid re-entering DiscordRPC.
+                        _ = Task.Run(() => { try { client.Dispose(); } catch { } });
+                        PresenceHelper.Stop(active.Helper);
                         ConnectionLost?.Invoke(active.SlotId, Loc.Get("Error.ConnectionLost"));
+                    }
                 };
 
                 try
@@ -252,6 +270,17 @@ public sealed class DiscordConnectionService : IDisposable
             try { connection.Client.Dispose(); } catch { }
             PresenceHelper.Stop(connection.Helper);
         });
+    }
+
+    /// <summary>Disconnects every tracked connection, including any that are no longer
+    /// reflected in the UI (e.g. orphaned after an unexpected Discord close).</summary>
+    public async Task DisconnectAllTrackedAsync()
+    {
+        List<string> slotIds;
+        lock (_gate)
+            slotIds = _connections.Keys.ToList();
+
+        await Task.WhenAll(slotIds.Select(DisconnectAsync));
     }
 
     /// <summary>Clears and closes every connection synchronously (used when the app exits).</summary>

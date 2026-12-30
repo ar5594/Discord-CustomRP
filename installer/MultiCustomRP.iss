@@ -2,7 +2,7 @@
 ; Build: ISCC.exe installer\MultiCustomRP.iss (after dotnet publish to artifacts\publish\win-x64)
 
 #define AppName "Multi-CustomRP"
-#define AppVersion "2.0.0"
+#define AppVersion "2.0.1"
 #define AppPublisher "ar5594"
 #define AppExeName "MultiCustomRP.exe"
 #define AppId "{{B7E5D2C4-6F1A-4C39-9D7E-2A4B8C6D1E20}"
@@ -21,7 +21,7 @@ DefaultGroupName=Multi-CustomRP
 DisableProgramGroupPage=yes
 ShowLanguageDialog=no
 PrivilegesRequired=lowest
-PrivilegesRequiredOverridesAllowed=dialog commandline
+PrivilegesRequiredOverridesAllowed=commandline
 OutputDir=..\artifacts
 OutputBaseFilename=MultiCustomRP-Setup-{#AppVersion}-win-x64
 SetupIconFile=..\src\MultiCustomRP.App\Assets\logo.ico
@@ -39,9 +39,9 @@ WizardImageStretch=yes
 CloseApplications=yes
 RestartApplications=no
 AllowNoIcons=yes
-VersionInfoVersion=2.0.0.0
+VersionInfoVersion=2.0.1.0
 VersionInfoProductName=Multi-CustomRP
-VersionInfoProductVersion=2.0.0.0
+VersionInfoProductVersion=2.0.1.0
 VersionInfoDescription=Multi-CustomRP Setup
 
 [Languages]

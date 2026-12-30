@@ -66,7 +66,10 @@
     <sys:String x:Key="Editor.ImageUrl">رابط الصورة</sys:String>
     <sys:String x:Key="Editor.UploadImage">رفع صورة</sys:String>
     <sys:String x:Key="Editor.UploadingImage">جارٍ الرفع…</sys:String>
-    <sys:String x:Key="Tooltip.UploadImage">اختر صورة من جهازك. تُرفع الصورة إلى catbox.moe للحصول على رابط وتوضع في حقل الصورة.</sys:String>
+    <sys:String x:Key="Tooltip.UploadImage">اختر صورة من جهازك. تُرفع الصورة إلى موقع استضافة صور للحصول على رابط وتوضع في حقل الصورة.</sys:String>
+    <sys:String x:Key="Editor.DeleteImage">حذف الصورة</sys:String>
+    <sys:String x:Key="Tooltip.DeleteImage">احذف مفتاح الصورة ونصها ورابطها.</sys:String>
+    <sys:String x:Key="Tooltip.SwitchLanguage">تبديل اللغة</sys:String>
     <sys:String x:Key="Upload.DialogTitle">اختر صورة</sys:String>
     <sys:String x:Key="Upload.Filter">ملفات الصور (*.png;*.jpg;*.jpeg;*.gif;*.webp)|*.png;*.jpg;*.jpeg;*.gif;*.webp</sys:String>
     <sys:String x:Key="Upload.Uploading">جارٍ رفع الصورة…</sys:String>

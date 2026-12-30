@@ -386,17 +386,46 @@
 
                             <Border Grid.Row="1"
                                     Visibility="{Binding HasNotice, Converter={StaticResource BoolToVis}}"
-                                    Background="{DynamicResource DangerSoftBrush}"
                                     CornerRadius="6"
                                     Padding="8,6"
                                     Margin="0,0,0,8">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{DynamicResource DangerSoftBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding NoticeKind}" Value="success">
+                                                <Setter Property="Background" Value="{DynamicResource SuccessSoftBrush}" />
+                                            </DataTrigger>
+                                            <DataTrigger Binding="{Binding NoticeKind}" Value="info">
+                                                <Setter Property="Background" Value="{DynamicResource AccentSoftBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
                                 <Grid>
                                     <Grid.ColumnDefinitions>
                                         <ColumnDefinition Width="Auto" />
                                         <ColumnDefinition Width="6" />
                                         <ColumnDefinition Width="*" />
                                     </Grid.ColumnDefinitions>
-                                    <ui:SymbolIcon Symbol="Warning24" FontSize="14" Foreground="{DynamicResource WarningBrush}" VerticalAlignment="Top" Margin="0,1,0,0" />
+                                    <ui:SymbolIcon FontSize="14" VerticalAlignment="Top" Margin="0,1,0,0">
+                                        <ui:SymbolIcon.Style>
+                                            <Style TargetType="ui:SymbolIcon">
+                                                <Setter Property="Symbol" Value="Warning24" />
+                                                <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding NoticeKind}" Value="success">
+                                                        <Setter Property="Symbol" Value="CheckmarkCircle24" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding NoticeKind}" Value="info">
+                                                        <Setter Property="Symbol" Value="Info24" />
+                                                        <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </ui:SymbolIcon.Style>
+                                    </ui:SymbolIcon>
                                     <TextBlock Grid.Column="2" Text="{Binding NoticeText}" FontSize="11.5" TextWrapping="Wrap" />
                                 </Grid>
                             </Border>
@@ -690,19 +719,33 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{DynamicResource Editor.LargeImage}" Style="{StaticResource EditorSubTitleStyle}" Margin="0" VerticalAlignment="Center" />
-                                                    <Button Grid.Column="1"
-                                                            Style="{StaticResource SecondaryButtonStyle}"
-                                                            Command="{Binding UploadLargeImageCommand}"
-                                                            ToolTip="{DynamicResource Tooltip.UploadImage}"
-                                                            Height="30"
-                                                            MinHeight="30"
-                                                            Padding="10,4"
-                                                            FontSize="12.5">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
-                                                            <TextBlock Text="{Binding UploadLargeImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                                Foreground="#000000"
+                                                                Width="30"
+                                                                Height="30"
+                                                                MinHeight="30"
+                                                                Padding="0"
+                                                                Margin="0,0,6,0"
+                                                                Command="{Binding DeleteLargeImageCommand}"
+                                                                IsEnabled="{Binding CanModifyImage}"
+                                                                ToolTip="{DynamicResource Tooltip.DeleteImage}"
+                                                                AutomationProperties.Name="{DynamicResource Editor.DeleteImage}">
+                                                            <ui:SymbolIcon Symbol="Delete24" FontSize="15" />
+                                                        </Button>
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                                Command="{Binding UploadLargeImageCommand}"
+                                                                ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                                Height="30"
+                                                                MinHeight="30"
+                                                                Padding="10,4"
+                                                                FontSize="12.5">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
+                                                                <TextBlock Text="{Binding UploadLargeImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </StackPanel>
                                                 </Grid>
                                                 <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
                                                                    Text="{Binding SelectedActivity.LargeImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -742,19 +785,33 @@
                                                         <ColumnDefinition Width="Auto" />
                                                     </Grid.ColumnDefinitions>
                                                     <TextBlock Text="{DynamicResource Editor.SmallImage}" Style="{StaticResource EditorSubTitleStyle}" Margin="0" VerticalAlignment="Center" />
-                                                    <Button Grid.Column="1"
-                                                            Style="{StaticResource SecondaryButtonStyle}"
-                                                            Command="{Binding UploadSmallImageCommand}"
-                                                            ToolTip="{DynamicResource Tooltip.UploadImage}"
-                                                            Height="30"
-                                                            MinHeight="30"
-                                                            Padding="10,4"
-                                                            FontSize="12.5">
-                                                        <StackPanel Orientation="Horizontal">
-                                                            <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
-                                                            <TextBlock Text="{Binding UploadSmallImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
-                                                        </StackPanel>
-                                                    </Button>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                                Foreground="#000000"
+                                                                Width="30"
+                                                                Height="30"
+                                                                MinHeight="30"
+                                                                Padding="0"
+                                                                Margin="0,0,6,0"
+                                                                Command="{Binding DeleteSmallImageCommand}"
+                                                                IsEnabled="{Binding CanModifyImage}"
+                                                                ToolTip="{DynamicResource Tooltip.DeleteImage}"
+                                                                AutomationProperties.Name="{DynamicResource Editor.DeleteImage}">
+                                                            <ui:SymbolIcon Symbol="Delete24" FontSize="15" />
+                                                        </Button>
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}"
+                                                                Command="{Binding UploadSmallImageCommand}"
+                                                                ToolTip="{DynamicResource Tooltip.UploadImage}"
+                                                                Height="30"
+                                                                MinHeight="30"
+                                                                Padding="10,4"
+                                                                FontSize="12.5">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <ui:SymbolIcon Symbol="ArrowUpload24" FontSize="14" />
+                                                                <TextBlock Text="{Binding UploadSmallImageText}" Margin="6,0,0,0" VerticalAlignment="Center" />
+                                                            </StackPanel>
+                                                        </Button>
+                                                    </StackPanel>
                                                 </Grid>
                                                 <controls:FieldBox Label="{DynamicResource Editor.ImageKey}"
                                                                    Text="{Binding SelectedActivity.SmallImageKey, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
@@ -1067,11 +1124,6 @@
                                                            Foreground="{DynamicResource PreviewTextBrush}"
                                                            VerticalAlignment="Center"
                                                            Visibility="{Binding SelectedActivity.PreviewVerb, Converter={StaticResource StringEmptyToVis}, ConverterParameter=invert}" />
-                                                <ui:SymbolIcon Symbol="MoreHorizontal24"
-                                                               FontSize="18"
-                                                               Foreground="{DynamicResource PreviewMutedBrush}"
-                                                               HorizontalAlignment="Right"
-                                                               VerticalAlignment="Center" />
                                             </Grid>
 
                                             <Grid>
@@ -1097,10 +1149,19 @@
                                                                    HorizontalAlignment="Center"
                                                                    VerticalAlignment="Center" />
                                                     </Border>
-                                                    <!-- Configured large image URL, drawn over the placeholder -->
+                                                    <!-- Configured large image URL, drawn over the placeholder; fit shows the whole image -->
                                                     <Border Width="80" Height="80"
                                                             CornerRadius="10"
-                                                            Background="{Binding SelectedActivity.PreviewLargeImage, Converter={StaticResource ImageToBrush}}" />
+                                                            Background="{Binding SelectedActivity.PreviewLargeImage, Converter={StaticResource ImageToBrush}, ConverterParameter=fit}" />
+                                                    <!-- Loading overlay while the image URL downloads -->
+                                                    <Border Width="80" Height="80"
+                                                            CornerRadius="10"
+                                                            Background="{DynamicResource PreviewBgBrush}"
+                                                            Visibility="{Binding SelectedActivity.IsLoadingLargePreview, Converter={StaticResource BoolToVis}}">
+                                                        <controls:CatLoader Size="54"
+                                                                            HorizontalAlignment="Center"
+                                                                            VerticalAlignment="Center" />
+                                                    </Border>
                                                     <Border Width="28" Height="28"
                                                             CornerRadius="14"
                                                             Background="{DynamicResource PreviewBgBrush}"
@@ -1109,7 +1170,8 @@
                                                             Margin="0,0,-5,-5"
                                                             Visibility="{Binding SelectedActivity.ShowSmallBadge, Converter={StaticResource BoolToVis}}">
                                                         <Grid HorizontalAlignment="Center" VerticalAlignment="Center">
-                                                            <Border Width="22" Height="22" CornerRadius="11">
+                                                            <Border Width="22" Height="22" CornerRadius="11"
+                                                                    Visibility="{Binding SelectedActivity.ShowSmallInitial, Converter={StaticResource BoolToVis}}">
                                                                 <Border.Background>
                                                                     <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
                                                                         <GradientStop Color="#3FB950" Offset="0" />
@@ -1273,25 +1335,28 @@
                                     <TextBlock Text="{DynamicResource Settings.Language}" FontSize="14.5" FontWeight="SemiBold" />
                                     <TextBlock Text="{DynamicResource Settings.LanguageDesc}" FontSize="12" Foreground="{DynamicResource TextTertiaryBrush}" Margin="0,3,0,0" TextWrapping="Wrap" />
                                 </StackPanel>
-                                <Border Grid.Column="3"
-                                        Background="{DynamicResource FieldBgBrush}"
-                                        BorderBrush="{DynamicResource FieldBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="10"
-                                        Padding="3"
+                                <Button x:Name="LanguageSwitchButton"
+                                        Grid.Column="3"
+                                        Style="{StaticResource PrimaryButtonStyle}"
+                                        Click="LanguageButton_Click"
+                                        ToolTip="{DynamicResource Tooltip.SwitchLanguage}"
+                                        AutomationProperties.Name="{DynamicResource Tooltip.SwitchLanguage}"
                                         Margin="12,0,0,0"
                                         VerticalAlignment="Center">
                                     <StackPanel Orientation="Horizontal">
-                                        <RadioButton Style="{StaticResource SegmentOptionStyle}" GroupName="LangGroup"
-                                                     Margin="0"
-                                                     Content="{DynamicResource Settings.Arabic}"
-                                                     IsChecked="{Binding IsArabic, Mode=TwoWay}" />
-                                        <RadioButton Style="{StaticResource SegmentOptionStyle}" GroupName="LangGroup"
-                                                     Margin="3,0,0,0"
-                                                     Content="{DynamicResource Settings.English}"
-                                                     IsChecked="{Binding IsEnglish, Mode=TwoWay}" />
+                                        <ui:SymbolIcon x:Name="LanguageGlobeIcon"
+                                                       Symbol="Globe24"
+                                                       FontSize="16"
+                                                       RenderTransformOrigin="0.5,0.5">
+                                            <ui:SymbolIcon.RenderTransform>
+                                                <RotateTransform x:Name="LanguageGlobeRotate" Angle="0" />
+                                            </ui:SymbolIcon.RenderTransform>
+                                        </ui:SymbolIcon>
+                                        <TextBlock Text="{Binding LanguageSwitchText}"
+                                                   Margin="7,0,0,0"
+                                                   VerticalAlignment="Center" />
                                     </StackPanel>
-                                </Border>
+                                </Button>
                             </Grid>
                         </Border>
 
