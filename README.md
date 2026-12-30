@@ -8,7 +8,7 @@ Multi-CustomRP shows custom Discord Rich Presence activities. You can run up to 
 
 ## Download
 
-Go to the [Releases page](https://github.com/ar5594/Multi-CustomRP/releases/latest) and pick one file:
+Go to the [Releases page](https://github.com/ar5594/Discord-CustomRP/releases/latest) and pick one file:
 
 **Installer:** download `MultiCustomRP-Setup-2.0.1-win-x64.exe` and run it. It installs the app for your user, adds a Start Menu shortcut and an optional desktop shortcut, and includes an uninstaller. No admin rights needed.
 
